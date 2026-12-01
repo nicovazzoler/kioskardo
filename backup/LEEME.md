@@ -26,6 +26,9 @@ movimientos de caja y del stock. Si algo no coincide, la corrida falla y GitHub 
    .gitattributes                 <- .gitattributes
    ```
 
+   Si el backup ya estaba instalado y la app suma tablas nuevas, hay que volver a copiar los dos
+   `.sh`: el chequeo cuenta las tablas y las compara una por una.
+
    El `.gitattributes` hace falta si se suben desde Windows: sin él, los `.sh` pueden quedar con
    finales de línea de Windows y fallan en GitHub con `$'\r': command not found`.
 
@@ -68,10 +71,10 @@ la última caja cerrada dé lo mismo que antes.
 
 ## Qué se probó
 
-Contra PostgreSQL 16, con los mismos scripts:
+Contra PostgreSQL 16 y 17, con los mismos scripts:
 
 - `hacer_backup.sh` con una base con ventas y con una recién creada (solo el kiosko): las dos
-  dan un dump de 9 tablas que se restaura.
+  dan un dump de 11 tablas que se restaura.
 - Los cuatro casos de falla salen con error y **no dejan archivo**: sin `DATABASE_URL`, base
   inexistente, dump corrupto (cortado a propósito) y menos tablas de las esperadas.
 - `verificar_restore.sh` restaurando en un `postgres:16` de Docker, como hace el workflow: con
