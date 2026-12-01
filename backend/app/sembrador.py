@@ -51,7 +51,8 @@ CAMBIO_DE_TURNO = time(14, 30)
 MINIMO_VENTAS_HOY = 12
 
 # Misma corrida, mismos datos: las capturas no cambian solas entre sembradas.
-AZAR = random.Random(2026)
+SEMILLA_AZAR = 2026
+AZAR = random.Random(SEMILLA_AZAR)
 
 PESOS_MEDIOS = {
     MedioPago.EFECTIVO: 52,
@@ -464,6 +465,12 @@ def armar_presencias(
 
 
 def sembrar(sesion: Session) -> None:
+    # La demo siembra varias veces en el mismo proceso: sin esto, lo vendido en la vuelta
+    # anterior se suma a las compras de esta y el stock crece en cada reinicio.
+    AZAR.seed(SEMILLA_AZAR)
+    for articulo in CATALOGO:
+        articulo.vendido = Decimal(0)
+
     kiosko = obtener_kiosko(sesion)
     ahora = datetime.now(ARGENTINA)
     hoy = ahora.replace(hour=0, minute=0, second=0, microsecond=0)

@@ -32,7 +32,14 @@ vendiendo sin conexión: cuando vuelve internet, sincroniza solo.
 ## Pendiente
 
 - **Fase 6:** probar el ticket con la impresora que compre el kiosco (acentos, ancho, corte).
-- Más adelante: panel para un dueño con varios kioscos.
+- **Para usarlo en comercios**, en este orden:
+  1. Varios locales en la misma base, cada uno aislado del resto.
+  2. Login con Google para dueños y encargados; dispositivos vinculados a un local y revocables.
+     Reemplaza `CLAVE_ACCESO`.
+  3. Alta de local desde la app y demo temporal por visitante.
+  4. Exportar los datos de un local (Excel o CSV), dominio propio, privacidad y términos.
+  5. Funciones activables por local.
+- PIN por empleado, si hace falta saber quién hizo cada venta.
 
 ## Estructura
 
@@ -132,7 +139,8 @@ el frontend compilado. Backups: [backup/LEEME.md](backup/LEEME.md).
 | Variable | Valor |
 |---|---|
 | `DATABASE_URL` | URL de PostgreSQL. En Railway: `${{Postgres.DATABASE_URL}}` |
-| `CLAVE_ACCESO` | clave del kiosco. Obligatoria si la base no es local |
+| `CLAVE_ACCESO` | clave del kiosco. Obligatoria si la base no es local, salvo con `MODO_DEMO` |
+| `MODO_DEMO` | `1` para la demo pública: sin clave, con los datos de muestra al arrancar y todas las noches a las 05:00 (hora argentina). Código de admin fijo: 1234 |
 | `PORT` | la pone Railway |
 
 Sin `CLAVE_ACCESO`, la API no pide clave: sirve para desarrollar.

@@ -3,8 +3,9 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator
 
+from app.config import config
 from app.modelos import Categoria, MedioPago, TipoMovimientoCaja, Unidad
 
 Centavos = Annotated[int, Field(ge=0)]
@@ -49,6 +50,12 @@ class KioskoLeer(BaseModel):
     telefono: str | None
     pie_ticket: str | None
     codigo_admin_hash: str | None
+
+    # Sale de la config del servidor, no de la base.
+    @computed_field
+    @property
+    def demo(self) -> bool:
+        return config.modo_demo
 
 
 class CodigoAdminGuardar(BaseModel):
