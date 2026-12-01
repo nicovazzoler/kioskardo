@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { codigoCorrecto, hashearCodigo } from './codigoAdmin'
 import type { Kiosko } from './modelos'
 
-const KIOSKO: Kiosko = { id: 'kiosko-1', nombre: 'Kiosco', direccion: null, telefono: null, pie_ticket: null, codigo_admin_hash: null }
+const KIOSKO: Kiosko = { id: 'kiosko-1', nombre: 'Kiosco', direccion: null, telefono: null, pie_ticket: null, codigo_admin_hash: null, demo: false }
 
 describe('código de admin', () => {
   it('el hash es SHA-256 del id del kiosko y el código', async () => {

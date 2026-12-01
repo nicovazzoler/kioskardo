@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router'
+import { AvisoDemo } from '../components/AvisoDemo'
 import { EstadoConexion } from '../components/EstadoConexion'
 import { IconoAjustes, IconoCaja, IconoCandado, IconoInventario, IconoPantalla, IconoVenta } from '../components/Iconos'
 import { IngresoClave } from '../components/IngresoClave'
@@ -64,6 +65,7 @@ export function AppLayout() {
           </span>
           <EstadoConexion />
         </header>
+        <AvisoDemo />
         {/* Sin padding: cada página decide el suyo (la venta usa todo el alto y ancho). */}
         <main className="min-h-0 flex-1 overflow-y-auto">
           <Outlet />

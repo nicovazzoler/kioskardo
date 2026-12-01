@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { cambiarDesbloqueo, guardarCodigoAdmin, LARGO_CODIGO } from '../../lib/codigoAdmin'
+import { CODIGO_DEMO } from '../../lib/demo'
 import { botonPrimario, claseInput } from '../../lib/estilos'
 import type { Kiosko } from '../../lib/modelos'
 import { Campo } from '../Campos'
@@ -38,6 +39,17 @@ export function CambiarCodigo({ kiosko }: { kiosko: Kiosko }) {
     setter(valor.replace(/\D/g, '').slice(0, LARGO_CODIGO))
     setEstado('editando')
     setError(null)
+  }
+
+  if (kiosko.demo) {
+    return (
+      <div className="max-w-md space-y-1">
+        <h1 className="font-display text-3xl font-semibold tracking-tight">Código de admin</h1>
+        <p className="text-tenue">
+          En la demo el código es <strong className="font-display text-tinta">{CODIGO_DEMO}</strong> y no se puede cambiar.
+        </p>
+      </div>
+    )
   }
 
   return (

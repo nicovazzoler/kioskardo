@@ -18,6 +18,8 @@ export interface Kiosko extends KioskoGuardar {
   id: string
   // SHA-256 del código de admin. null: todavía no hay código y Admin queda abierto.
   codigo_admin_hash: string | null
+  // El servidor corre como demo pública (MODO_DEMO).
+  demo: boolean
 }
 
 export interface Empleado {
