@@ -27,6 +27,8 @@ CONSULTAS=(
     "SELECT count(*) FROM venta_items"
     "SELECT count(*) FROM venta_pagos"
     "SELECT count(*) FROM movimientos_caja"
+    "SELECT count(*) FROM empleados"
+    "SELECT count(*) FROM presencias"
     "SELECT coalesce(sum(total), 0) FROM ventas"
     "SELECT coalesce(sum(monto), 0) FROM venta_pagos"
     "SELECT coalesce(sum(monto), 0) FROM movimientos_caja"

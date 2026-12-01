@@ -45,7 +45,7 @@ backend/    FastAPI + SQLAlchemy + Alembic + PostgreSQL
 
 - Node 22+
 - Python 3.11+
-- PostgreSQL 16 (propio o con `docker compose up -d`)
+- PostgreSQL 16 o más nuevo (propio o con `docker compose up -d`; Railway usa la 17)
 
 ## Levantar en desarrollo
 
@@ -124,10 +124,57 @@ y siempre los mismos: la semilla del azar está fija, así que dos corridas dan 
 
 Escribe en la base que diga `DATABASE_URL` y, si no apunta a `localhost`, se niega a correr.
 
-## Deploy
+## Deploy en Railway
 
-En Railway, con el `Dockerfile` de la raíz.
-Backups diarios de la base con GitHub Actions: [backup/LEEME.md](backup/LEEME.md).
+Todo corre en una sola imagen: el backend sirve la API y también el frontend compilado, así que
+hay una sola URL y no hace falta configurar CORS. Lo que hay en el repo para esto:
+
+| Archivo | Qué hace |
+|---|---|
+| `Dockerfile` | Compila el frontend con Node y arma la imagen final con Python, el backend y el frontend compilado. Al arrancar corre las migraciones pendientes, crea el kiosko si no existe y levanta el servidor en el puerto que diga `PORT`. |
+| `railway.json` | Le dice a Railway que construya con ese `Dockerfile`, que la app está lista cuando `/api/salud` responde y que la reinicie si se cae. |
+| `backend/app/config.py` | Acepta la `DATABASE_URL` tal como la da Railway (`postgresql://`) y no arranca sin `CLAVE_ACCESO` si la base no es local. |
+
+### Primera vez
+
+1. En [railway.com](https://railway.com): **New Project → Database → PostgreSQL**.
+2. En ese mismo proyecto: **Create → GitHub Repo → `kioskardo`**. Railway encuentra el
+   `railway.json` y construye con el `Dockerfile`. Si este primer deploy falla porque todavía no
+   tiene las variables, es normal.
+3. En el servicio de la app, pestaña **Variables**:
+
+   | Variable | Valor |
+   |---|---|
+   | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` |
+   | `CLAVE_ACCESO` | una clave larga, la que se escribe en cada dispositivo la primera vez |
+
+   `DATABASE_URL` va como referencia y no copiada: usa la red interna de Railway y si cambia la
+   contraseña de la base se actualiza sola. `PORT` lo pone Railway y `FRONTEND_DIST`, el
+   `Dockerfile`. Al guardar las variables, Railway vuelve a deployar.
+4. **Settings → Networking → Generate Domain.** Queda una URL `https://…up.railway.app`. Si
+   pregunta el puerto, es el que aparece en los logs: `Uvicorn running on http://0.0.0.0:XXXX`.
+5. **Settings → Source:** que la rama sea `main`. Desde ahí, cada merge a `main` se deploya solo.
+6. Abrir la URL en la tablet, ingresar la clave y en **Admin** cargar los datos del negocio, los
+   empleados y el código. Desde Chrome, **Instalar app** la deja como un ícono más.
+7. Instalar los backups: [backup/LEEME.md](backup/LEEME.md). En el plan Hobby, Railway no hace
+   copias de la base.
+
+### En cada deploy
+
+Railway construye la imagen nueva y la arranca al lado de la que está andando. La nueva corre las
+migraciones y, recién cuando `/api/salud` responde, pasa a recibir el tráfico. Si algo falla, sigue
+la anterior. Los dispositivos toman la versión nueva al recargar la app.
+
+### A tener en cuenta
+
+- **Una sola réplica.** La pantalla del cliente y el escáner del celu dependen de salas que viven
+  en la memoria del servidor (ver [En vivo](#en-vivo)).
+- **La clave del kiosco** firma las sesiones: cambiarla en Railway cierra la sesión en todos los
+  dispositivos, que la vuelven a pedir.
+- **El código de admin** necesita https para calcularse en el dispositivo; la URL de Railway ya
+  lo tiene.
+- **El sembrador** se niega a correr contra una base que no sea `localhost`: los datos de muestra
+  nunca llegan a la base real.
 
 En desarrollo la API no pide clave. Para probar la pantalla de ingreso, agregar
 `CLAVE_ACCESO=una-clave` en `backend/.env`.
