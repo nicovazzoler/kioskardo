@@ -1,16 +1,28 @@
+import asyncio
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import Depends, FastAPI
 
 from app.config import config, es_base_local
+from app.demo import mantener_demo
 from app.frontend import servir_frontend
 from app.rutas import cajas, empleados, kioskos, productos, sesion, ventas, vivo
 from app.sesion import exigir_sesion
 
-if config.clave_acceso is None and not es_base_local(config.database_url):
+if config.clave_acceso is None and not config.modo_demo and not es_base_local(config.database_url):
     raise RuntimeError("Falta CLAVE_ACCESO: sin ella cualquiera con la URL podría usar la API.")
 
-app = FastAPI(title="Kioskardo API")
+
+@asynccontextmanager
+async def ciclo_de_vida(_: FastAPI):
+    tarea = asyncio.create_task(mantener_demo()) if config.modo_demo else None
+    yield
+    if tarea:
+        tarea.cancel()
+
+
+app = FastAPI(title="Kioskardo API", lifespan=ciclo_de_vida)
 protegida = [Depends(exigir_sesion)]
 app.include_router(productos.router, dependencies=protegida)
 app.include_router(cajas.router, dependencies=protegida)

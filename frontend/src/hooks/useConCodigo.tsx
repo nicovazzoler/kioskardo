@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { TecladoCodigo } from '../components/admin/TecladoCodigo'
 import { Modal } from '../components/Modal'
 import { codigoCorrecto } from '../lib/codigoAdmin'
+import { CODIGO_DEMO } from '../lib/demo'
 import { useKiosko } from '../lib/kiosko'
 
 interface Pedido {
@@ -25,7 +26,9 @@ export function useConCodigo() {
     <Modal titulo={pendiente.titulo} alCerrar={() => setPendiente(null)}>
       <div className="pb-2">
         {pendiente.detalle && <p className="mb-2 text-center text-tinta-suave">{pendiente.detalle}</p>}
-        <p className="mb-4 text-center text-sm text-tenue">Ingresá el código de admin</p>
+        <p className="mb-4 text-center text-sm text-tenue">
+          Ingresá el código de admin{kiosko.demo && ` (en la demo: ${CODIGO_DEMO})`}
+        </p>
         <TecladoCodigo
           alCompletar={async (codigo) => {
             if (!(await codigoCorrecto(kiosko, codigo))) return false
