@@ -6,6 +6,7 @@ import { ListaEmpleados } from '../components/admin/ListaEmpleados'
 import { TecladoCodigo } from '../components/admin/TecladoCodigo'
 import { TurnosYHoras } from '../components/admin/TurnosYHoras'
 import { cambiarDesbloqueo, codigoCorrecto, useAdminDesbloqueado } from '../lib/codigoAdmin'
+import { CODIGO_DEMO } from '../lib/demo'
 import { claseOpcion, rotulo } from '../lib/estilos'
 import { useKiosko } from '../lib/kiosko'
 import type { Kiosko } from '../lib/modelos'
@@ -47,7 +48,9 @@ function PedirCodigo({ kiosko }: { kiosko: Kiosko }) {
           return correcto
         }}
       />
-      <p className="max-w-sm text-center text-sm text-apagado">El mismo código se pide para anular una venta o cambiar un precio.</p>
+      <p className="max-w-sm text-center text-sm text-apagado">
+        {kiosko.demo ? `En la demo, el código es ${CODIGO_DEMO}.` : 'El mismo código se pide para anular una venta o cambiar un precio.'}
+      </p>
     </section>
   )
 }

@@ -13,6 +13,8 @@ class Config(BaseSettings):
     database_url: str = "postgresql+psycopg://kioskardo:kioskardo@localhost:5432/kioskardo"
     # Sin clave la API queda abierta, que sirve para desarrollar. Con base remota es obligatoria.
     clave_acceso: str | None = None
+    # Demo pública: no pide clave y vuelve a los datos de muestra al arrancar y cada noche.
+    modo_demo: bool = False
     # Carpeta del frontend compilado (npm run build). Sin ella, el backend sirve solo la API.
     frontend_dist: str | None = None
 
