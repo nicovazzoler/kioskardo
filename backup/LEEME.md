@@ -68,10 +68,10 @@ la última caja cerrada dé lo mismo que antes.
 
 ## Qué se probó
 
-Contra PostgreSQL 16, con los mismos scripts:
+Contra PostgreSQL 16 y 17, con los mismos scripts:
 
 - `hacer_backup.sh` con una base con ventas y con una recién creada (solo el kiosko): las dos
-  dan un dump de 9 tablas que se restaura.
+  dan un dump de 11 tablas que se restaura.
 - Los cuatro casos de falla salen con error y **no dejan archivo**: sin `DATABASE_URL`, base
   inexistente, dump corrupto (cortado a propósito) y menos tablas de las esperadas.
 - `verificar_restore.sh` restaurando en un `postgres:16` de Docker, como hace el workflow: con

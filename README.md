@@ -45,7 +45,7 @@ backend/    FastAPI + SQLAlchemy + Alembic + PostgreSQL
 
 - Node 22+
 - Python 3.11+
-- PostgreSQL 16 (propio o con `docker compose up -d`)
+- PostgreSQL 16 o más nuevo (propio o con `docker compose up -d`)
 
 ## Levantar en desarrollo
 
@@ -126,11 +126,16 @@ Escribe en la base que diga `DATABASE_URL` y, si no apunta a `localhost`, se nie
 
 ## Deploy
 
-En Railway, con el `Dockerfile` de la raíz.
-Backups diarios de la base con GitHub Actions: [backup/LEEME.md](backup/LEEME.md).
+Railway, con `Dockerfile` y `railway.json` en la raíz. Una sola imagen: el backend sirve la API y
+el frontend compilado. Backups: [backup/LEEME.md](backup/LEEME.md).
 
-En desarrollo la API no pide clave. Para probar la pantalla de ingreso, agregar
-`CLAVE_ACCESO=una-clave` en `backend/.env`.
+| Variable | Valor |
+|---|---|
+| `DATABASE_URL` | URL de PostgreSQL. En Railway: `${{Postgres.DATABASE_URL}}` |
+| `CLAVE_ACCESO` | clave del kiosco. Obligatoria si la base no es local |
+| `PORT` | la pone Railway |
+
+Sin `CLAVE_ACCESO`, la API no pide clave: sirve para desarrollar.
 
 ## Comandos útiles
 

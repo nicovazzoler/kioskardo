@@ -8,8 +8,8 @@
 set -euo pipefail
 
 DESTINO="${1:-.}"
-# Las 8 tablas de la app más alembic_version. Menos que eso es un dump cortado.
-MINIMO_TABLAS="${MINIMO_TABLAS:-9}"
+# Las 10 tablas de la app más alembic_version. Menos que eso es un dump cortado.
+MINIMO_TABLAS="${MINIMO_TABLAS:-11}"
 MINIMO_BYTES="${MINIMO_BYTES:-2000}"
 
 if [ -z "${DATABASE_URL:-}" ]; then
