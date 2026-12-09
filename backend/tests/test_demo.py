@@ -75,3 +75,10 @@ def test_en_demo_el_codigo_de_admin_no_se_cambia(cliente):
     respuesta = cliente.put("/api/kiosko/codigo-admin", json={"hash": None})
     assert respuesta.status_code == 403
     assert "1234" in respuesta.json()["detail"]
+
+
+@pytest.mark.usefixtures("en_demo")
+def test_la_demo_no_pide_entrar_aunque_haya_google_o_clave(cliente, monkeypatch):
+    monkeypatch.setattr(config, "google_client_id", "cliente.apps.googleusercontent.com")
+    monkeypatch.setattr(config, "clave_acceso", "kiosco123")
+    assert cliente.get("/api/productos").status_code == 200
