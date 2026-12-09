@@ -102,6 +102,8 @@ class Kiosko(Base):
     # SHA-256 del código de admin, calculado en el dispositivo. Sin código, Admin queda abierto.
     codigo_admin_hash: Mapped[str | None] = mapped_column(String(64))
     creado_en: Mapped[datetime] = columna_creado_en()
+    # De baja no se borra: los datos quedan y se puede reactivar desde el panel del sistema.
+    de_baja_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Empleado(Base):
