@@ -92,6 +92,15 @@ function PantallaEntrar({ clientId, alEntrar, error, alUsarClave }: { clientId: 
               Entrar con la clave del kiosco
             </button>
           )}
+          <p className="flex gap-3 text-xs text-apagado">
+            <Link to="/privacidad" className="hover:text-tinta">
+              Privacidad
+            </Link>
+            ·
+            <Link to="/terminos" className="hover:text-tinta">
+              Términos
+            </Link>
+          </p>
         </div>
       </div>
     </div>

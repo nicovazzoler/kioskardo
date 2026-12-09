@@ -37,6 +37,7 @@ def test_la_config_dice_como_se_entra(anonimo):
         "google_client_id": "cliente.apps.googleusercontent.com",
         "clave": False,
         "demo": False,
+        "contacto": None,
     }
 
 

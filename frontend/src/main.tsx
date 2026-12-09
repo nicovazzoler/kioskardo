@@ -10,6 +10,7 @@ import { iniciarSincronizacion } from './lib/sincronizacion'
 import { CajaPage } from './pages/CajaPage'
 import { EscanerPage } from './pages/EscanerPage'
 import { InventarioPage } from './pages/InventarioPage'
+import { PrivacidadPage, TerminosPage } from './pages/LegalPage'
 import { PantallaClientePage } from './pages/PantallaClientePage'
 import { SistemaPage } from './pages/SistemaPage'
 import { VentaPage } from './pages/VentaPage'
@@ -34,6 +35,8 @@ const router = createBrowserRouter([
     ],
   },
   { path: '/sistema', element: <SistemaPage /> },
+  { path: '/privacidad', element: <PrivacidadPage /> },
+  { path: '/terminos', element: <TerminosPage /> },
 ])
 
 iniciarSincronizacion()
