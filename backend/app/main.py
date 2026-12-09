@@ -4,14 +4,26 @@ from pathlib import Path
 
 from fastapi import Depends, FastAPI
 
-from app.config import config, es_base_local
+from app.config import config, es_base_local, requiere_sesion
 from app.demo import mantener_demo
 from app.frontend import servir_frontend
-from app.rutas import cajas, empleados, kioskos, productos, sesion, ventas, vivo
-from app.sesion import exigir_sesion
+from app.kiosko import obtener_kiosko_id
+from app.rutas import (
+    cajas,
+    cuenta,
+    dispositivos,
+    empleados,
+    kioskos,
+    productos,
+    sesion,
+    ventas,
+    vivo,
+)
 
-if config.clave_acceso is None and not config.modo_demo and not es_base_local(config.database_url):
-    raise RuntimeError("Falta CLAVE_ACCESO: sin ella cualquiera con la URL podría usar la API.")
+if not requiere_sesion() and not config.modo_demo and not es_base_local(config.database_url):
+    raise RuntimeError(
+        "Falta GOOGLE_CLIENT_ID o CLAVE_ACCESO: sin ellos cualquiera con la URL podría usar la API."
+    )
 
 
 @asynccontextmanager
@@ -23,13 +35,15 @@ async def ciclo_de_vida(_: FastAPI):
 
 
 app = FastAPI(title="Kioskardo API", lifespan=ciclo_de_vida)
-protegida = [Depends(exigir_sesion)]
+protegida = [Depends(obtener_kiosko_id)]
 app.include_router(productos.router, dependencies=protegida)
 app.include_router(cajas.router, dependencies=protegida)
 app.include_router(ventas.router, dependencies=protegida)
 app.include_router(kioskos.router, dependencies=protegida)
 app.include_router(empleados.router, dependencies=protegida)
+app.include_router(dispositivos.router, dependencies=protegida)
 app.include_router(sesion.router)
+app.include_router(cuenta.router)
 # Sin `protegida`: pide la clave en su primer mensaje (ver rutas/vivo.py).
 app.include_router(vivo.router)
 
@@ -37,6 +51,16 @@ app.include_router(vivo.router)
 @app.get("/api/salud")
 def salud() -> dict[str, bool]:
     return {"ok": True}
+
+
+@app.get("/api/config")
+def config_publica() -> dict[str, str | bool | None]:
+    """Lo que el frontend necesita antes de entrar: cómo se entra a este servidor."""
+    return {
+        "google_client_id": config.google_client_id,
+        "clave": config.clave_acceso is not None,
+        "demo": config.modo_demo,
+    }
 
 
 # Va al final: su ruta comodín no tiene que tapar las de la API.

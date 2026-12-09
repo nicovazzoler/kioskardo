@@ -6,7 +6,7 @@ from typing import Annotated, Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator
 
 from app.config import config
-from app.modelos import Categoria, MedioPago, TipoMovimientoCaja, Unidad
+from app.modelos import Categoria, MedioPago, Rol, TipoMovimientoCaja, Unidad, Uso
 
 Centavos = Annotated[int, Field(ge=0)]
 Cantidad = Annotated[Decimal, Field(ge=0, max_digits=12, decimal_places=3)]
@@ -295,3 +295,73 @@ class VentaLeer(BaseModel):
     creado_en: datetime
     items: list[VentaItemLeer]
     pagos: list[VentaPagoLeer]
+
+
+def sin_espacios_sobrantes(valor: str) -> str:
+    valor = " ".join(valor.split())
+    if not valor:
+        raise ValueError("No puede estar vacío")
+    return valor
+
+
+class ConGoogle(BaseModel):
+    # El token que Google le da al navegador después de elegir la cuenta.
+    credencial: str = Field(min_length=1, max_length=5000)
+
+
+class UsuarioLeer(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    nombre: str
+    email: str
+
+
+class LocalLeer(BaseModel):
+    id: uuid.UUID
+    nombre: str
+    direccion: str | None
+    rol: Rol
+    dispositivos: int
+
+
+class CuentaLeer(BaseModel):
+    usuario: UsuarioLeer
+    locales: list[LocalLeer]
+
+
+class LocalCrear(ConGoogle):
+    nombre: str = Field(min_length=1, max_length=120)
+    direccion: str | None = Field(default=None, max_length=200)
+
+    _nombre = field_validator("nombre")(sin_espacios_sobrantes)
+
+    @field_validator("direccion")
+    @classmethod
+    def vacio_es_none(cls, valor: str | None) -> str | None:
+        return " ".join(valor.split()) or None if valor else None
+
+
+class DispositivoGuardar(BaseModel):
+    nombre: str = Field(min_length=1, max_length=80)
+    uso: Uso
+
+    _nombre = field_validator("nombre")(sin_espacios_sobrantes)
+
+
+class DispositivoVincular(ConGoogle, DispositivoGuardar):
+    kiosko_id: uuid.UUID
+
+
+class DispositivoLeer(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    nombre: str
+    uso: Uso
+    usado_en: datetime
+    este: bool = False
+
+
+class DispositivoVinculado(BaseModel):
+    token: str
+    dispositivo: DispositivoLeer
