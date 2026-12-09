@@ -6,6 +6,7 @@ import { botonPrimario } from '../../lib/estilos'
 import { unirConY } from '../../lib/texto'
 import { Campo, InputPesos } from '../Campos'
 import { ElegirEmpleados } from '../turnos/ElegirEmpleados'
+import { ElegirQuienAtiende } from '../turnos/ElegirQuienAtiende'
 
 interface Props {
   // Sin valor se sugiere lo que se contó al cerrar el último turno en este dispositivo.
@@ -21,15 +22,25 @@ export function AbrirCaja({ montoSugerido, alAbrir, integrado = false }: Props) 
   const [sugerido] = useState(() => montoSugerido ?? leerUltimoContado())
   const [texto, setTexto] = useState(() => (sugerido ? centavosATexto(sugerido) : ''))
   const [elegidos, setElegidos] = useState<string[]>([])
+  const [preguntando, setPreguntando] = useState(false)
   const activos = (empleados ?? []).filter((e) => e.activo)
   const monto = texto.trim() ? parsearPesos(texto) : 0
-  const nombres = activos.filter((e) => elegidos.includes(e.id)).map((e) => e.nombre)
+  const enElTurno = activos.filter((e) => elegidos.includes(e.id))
+  const nombres = enElTurno.map((e) => e.nombre)
 
-  const abrir = async (evento: FormEvent) => {
+  const abrirComo = async (abiertaPor: string | null) => {
+    if (monto === null) return
+    await abrirCaja(monto, elegidos, abiertaPor)
+    alAbrir?.()
+  }
+
+  // Una sola persona sin PIN abre directo; si no, hay que decir quién abre (y poner su PIN).
+  const abrir = (evento: FormEvent) => {
     evento.preventDefault()
     if (monto === null) return
-    await abrirCaja(monto, elegidos)
-    alAbrir?.()
+    if (enElTurno.length === 0) void abrirComo(null)
+    else if (enElTurno.length === 1 && !enElTurno[0].pin_hash) void abrirComo(enElTurno[0].id)
+    else setPreguntando(true)
   }
 
   return (
@@ -57,6 +68,15 @@ export function AbrirCaja({ montoSugerido, alAbrir, integrado = false }: Props) 
       <button type="submit" disabled={monto === null} className={`${botonPrimario} w-full py-3`}>
         {nombres.length ? `Abrir turno con ${unirConY(nombres)}` : 'Abrir turno'}
       </button>
+      {preguntando && (
+        <ElegirQuienAtiende
+          candidatos={enElTurno}
+          titulo="¿Quién abre?"
+          detalle="Queda atendiendo la caja. Las ventas van a su nombre."
+          alElegir={(id) => void abrirComo(id)}
+          alCerrar={() => setPreguntando(false)}
+        />
+      )}
     </form>
   )
 }

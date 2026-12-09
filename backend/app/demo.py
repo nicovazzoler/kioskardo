@@ -5,14 +5,16 @@ import hashlib
 import logging
 from datetime import datetime, time, timedelta
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import SesionLocal
-from app.modelos import Kiosko
+from app.modelos import Empleado, Kiosko
 from app.sembrador import ARGENTINA, obtener_kiosko, sembrar, vaciar_datos
 from app.semilla import NOMBRE_KIOSKO
 
 # frontend/src/lib/demo.ts lo muestra en pantalla: si cambia acá, cambiarlo allá.
+# Es también el PIN de todos los empleados de la demo.
 CODIGO_ADMIN = "1234"
 HORA_REINICIO = time(5, 0)
 
@@ -32,6 +34,9 @@ def reiniciar(sesion: Session, kiosko: Kiosko) -> None:
     kiosko.pie_ticket = "¡Gracias por su compra!"
     kiosko.codigo_admin_hash = hashear_codigo(str(kiosko.id), CODIGO_ADMIN)
     sembrar(sesion, kiosko)
+    for empleado in sesion.scalars(select(Empleado).where(Empleado.kiosko_id == kiosko.id)):
+        empleado.pin_hash = hashear_codigo(str(empleado.id), CODIGO_ADMIN)
+    sesion.commit()
 
 
 def segundos_hasta_el_reinicio(ahora: datetime) -> float:

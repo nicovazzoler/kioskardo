@@ -460,6 +460,21 @@ def armar_presencias(
     return presencias
 
 
+def anotar_quien_atendio(caja: Caja, ventas: list[Venta], presencias: list[Presencia]) -> None:
+    """Abre el primero que llega. Cada venta es de alguien que estaba en ese momento; se elige
+    por el minuto y no con AZAR, para no correr la secuencia y que la demo siga dando lo mismo.
+    """
+    caja.abierta_por = presencias[0].empleado_id
+    for venta in ventas:
+        presentes = [
+            p.empleado_id
+            for p in presencias
+            if p.entrada <= venta.creado_en and (p.salida is None or venta.creado_en < p.salida)
+        ]
+        if presentes:
+            venta.empleado_id = presentes[venta.creado_en.minute % len(presentes)]
+
+
 def sembrar(sesion: Session, kiosko: Kiosko) -> None:
     # La demo siembra varias veces en el mismo proceso: sin esto, lo vendido en la vuelta
     # anterior se suma a las compras de esta y el stock crece en cada reinicio. El id es
@@ -528,9 +543,12 @@ def sembrar(sesion: Session, kiosko: Kiosko) -> None:
         )
         sesion.add_all(del_dia + movimientos)
         hasta = fin if es_hoy else cierre
-        sesion.add_all(armar_presencias(caja, empleados, apertura, hasta, atras))
+        presencias = armar_presencias(caja, empleados, apertura, hasta, atras)
+        sesion.add_all(presencias)
+        anotar_quien_atendio(caja, del_dia, presencias)
         if not es_hoy:
             cerrar_con_arqueo(caja, efectivo_esperado(caja, del_dia, movimientos), cierre)
+            caja.cerrada_por = presencias[-1].empleado_id
 
     # MovimientoStock no tiene relationship con Venta: hay que mandar las ventas a la base antes.
     sesion.flush()

@@ -26,6 +26,8 @@ export interface Empleado {
   id: string
   nombre: string
   activo: boolean
+  // SHA-256 de "{id}:{pin}". null: elegirlo para atender no pide nada.
+  pin_hash: string | null
 }
 
 // Un empleado en un turno (una caja): si entra tarde o se va antes, tiene sus propios horarios.
@@ -81,6 +83,9 @@ export interface Caja {
   monto_inicial: number
   monto_contado: number | null
   nota: string | null
+  // Quién atendía al abrir y al cerrar. null si no había empleados anotados.
+  abierta_por: string | null
+  cerrada_por: string | null
 }
 
 export interface ResumenCaja {
@@ -101,6 +106,8 @@ export interface CajaConResumen extends Caja {
 export interface Venta {
   id: string
   caja_id: string
+  // Quién atendía la caja. null si el turno no tenía empleados anotados.
+  empleado_id: string | null
   total: number
   anulada: boolean
   creado_en: string

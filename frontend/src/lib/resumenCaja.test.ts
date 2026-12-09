@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest'
 import type { Caja, MovimientoCaja, Venta } from './modelos'
 import { calcularResumen } from './resumenCaja'
 
-const caja: Caja = { id: 'c1', abierta_en: '', cerrada_en: null, monto_inicial: 1000000, monto_contado: null, nota: null }
+const caja: Caja = { id: 'c1', abierta_en: '', cerrada_en: null, monto_inicial: 1000000, monto_contado: null, nota: null, abierta_por: null, cerrada_por: null }
 
 function venta(total: number, pagos: [Venta['pagos'][number]['medio'], number][], anulada = false, cajaId = 'c1'): Venta {
   return {
     id: crypto.randomUUID(),
     caja_id: cajaId,
+    empleado_id: null,
     total,
     anulada,
     creado_en: '',

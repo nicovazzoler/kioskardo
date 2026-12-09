@@ -10,7 +10,12 @@ import { botonSecundario, rotulo } from '../../lib/estilos'
 import { IconoRecibo } from '../Iconos'
 import { ModalTicket } from '../ticket/ModalTicket'
 
-export function ListaVentas({ ventas }: { ventas: Venta[] }) {
+interface Props {
+  ventas: Venta[]
+  nombreDe: (empleadoId: string | null) => string | null
+}
+
+export function ListaVentas({ ventas, nombreDe }: Props) {
   const [ticket, setTicket] = useState<Venta | null>(null)
   const { conCodigo, modalCodigo } = useConCodigo()
 
@@ -27,10 +32,11 @@ export function ListaVentas({ ventas }: { ventas: Venta[] }) {
                 <span className={`min-w-0 flex-1 truncate ${venta.anulada ? 'text-apagado line-through' : ''}`}>
                   {venta.items.map((i) => i.nombre).join(', ')}
                 </span>
+                {venta.empleado_id && <span className="hidden w-20 shrink-0 truncate text-sm text-tinta-suave sm:block">{nombreDe(venta.empleado_id) ?? '—'}</span>}
                 {venta.anulada ? (
-                  <span className={`${rotulo} text-ambar`}>Anulada</span>
+                  <span className={`${rotulo} text-ambar sm:w-44 sm:shrink-0`}>Anulada</span>
                 ) : (
-                  <span className="hidden gap-3 sm:flex">
+                  <span className="hidden gap-3 sm:flex sm:w-44 sm:shrink-0">
                     {venta.pagos.map((p) => (
                       <span key={p.id} className={`${rotulo} ${MEDIOS_PAGO.find((m) => m.valor === p.medio)!.texto}`}>
                         {nombreMedio(p.medio)}
@@ -57,6 +63,7 @@ export function ListaVentas({ ventas }: { ventas: Venta[] }) {
                 </table>
                 <p className="text-tenue">
                   {venta.pagos.map((p) => `${nombreMedio(p.medio)} ${formatearPesos(p.monto)}`).join(' + ')}
+                  {venta.empleado_id && ` · Atendió ${nombreDe(venta.empleado_id) ?? '—'}`}
                 </p>
                 <div className="-ml-2 flex flex-wrap gap-2">
                   <button onClick={() => setTicket(venta)} className={`${botonSecundario} flex items-center gap-1.5 px-2 py-2`}>

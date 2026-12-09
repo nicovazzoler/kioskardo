@@ -49,13 +49,19 @@ def test_trae_una_hoja_por_tema(cliente):
 def test_los_numeros_coinciden_con_lo_cargado(cliente, caja, sesion):
     producto = nuevo_producto(cliente, categoria="golosinas", costo=30000)
     mover_stock(cliente, producto["id"], "compra", 10)
-    vender(cliente, caja, [item(producto, cantidad=3)], [pago(100000), pago(50000, "debito")])
+    juan = guardar_empleado(cliente, "Juan")
+    vender(
+        cliente,
+        caja,
+        [item(producto, cantidad=3)],
+        [pago(100000), pago(50000, "debito")],
+        empleado=juan,
+    )
     anulada = vender(cliente, caja, [item(producto)], [pago(50000)]).json()
     cliente.post(f"/api/ventas/{anulada['id']}/anular")
     movimiento(cliente, caja, "egreso", 20000, motivo="Hielo")
-    juan = guardar_empleado(cliente, "Juan")
     guardar_presencia(cliente, caja, juan, "2026-11-20T08:00:00-03:00", "2026-11-20T12:30:00-03:00")
-    cerrar(cliente, caja, contado=1075000, nota="Faltaron $50")
+    cerrar(cliente, caja, contado=1075000, nota="Faltaron $50", cerrada_por=juan)
 
     _, libro = bajar(cliente)
 
@@ -65,8 +71,8 @@ def test_los_numeros_coinciden_con_lo_cargado(cliente, caja, sesion):
     # Las dos ventas tienen la misma hora: se ordenan con la anulada al final.
     ventas = sorted(filas(libro, "Ventas"), key=anulada_al_final)
     assert [v[2:] for v in ventas] == [
-        [1500, 1000, 500, None, None, None, None],
-        [500, 500, None, None, None, None, "Sí"],
+        ["Juan", 1500, 1000, 500, None, None, None, None],
+        [None, 500, 500, None, None, None, None, "Sí"],
     ]
     assert ventas[0][0] == datetime(2026, 9, 30, 10, 0)
     assert (
@@ -83,7 +89,10 @@ def test_los_numeros_coinciden_con_lo_cargado(cliente, caja, sesion):
     ]
     # Inicial 10.000 + 1.000 en efectivo - 200 de egreso = 10.800 esperado; se contaron 10.750.
     turno = filas(libro, "Turnos")[0]
+    # La caja del fixture se abrió sin nadie: Abrió queda vacío.
     assert turno[2:] == [
+        "Juan",
+        None,
         "Juan",
         10000,
         1,

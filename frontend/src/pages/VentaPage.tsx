@@ -10,10 +10,12 @@ import { ModalMonto } from '../components/venta/ModalMonto'
 import { ModalPeso } from '../components/venta/ModalPeso'
 import { ModalVarios } from '../components/venta/ModalVarios'
 import { PanelVenta } from '../components/venta/PanelVenta'
+import { ElegirQuienAtiende } from '../components/turnos/ElegirQuienAtiende'
 import { Modal } from '../components/Modal'
 import { useCarrito, type ItemCarrito } from '../hooks/useCarrito'
 import { useEscaner } from '../hooks/useEscaner'
 import { useVivo } from '../hooks/useVivo'
+import { elegirQuienAtiende, useAtiende } from '../lib/atiende'
 import { useCajaAbierta } from '../lib/cajas'
 import { camaraDisponible } from '../lib/camara'
 import { formatearCantidad } from '../lib/cantidad'
@@ -21,6 +23,7 @@ import { CATEGORIAS, datosCategoria } from '../lib/categorias'
 import { db } from '../lib/db'
 import { formatearPesosCorto } from '../lib/dinero'
 import { botonPrimario, botonSecundario, rotulo } from '../lib/estilos'
+import { useEmpleados } from '../lib/empleados'
 import { describirLinea } from '../lib/lineaVenta'
 import type { Categoria, MedioPago, Producto, Venta, VentaPago } from '../lib/modelos'
 import { filtrarProductos } from '../lib/busqueda'
@@ -39,6 +42,7 @@ type ModalAbierto =
   | { tipo: 'camara' }
   | { tipo: 'ticket'; venta: Venta }
   | { tipo: 'hoja' }
+  | { tipo: 'atiende'; pagos?: VentaPago[] }
 
 
 // En PC/tablet con pistola conviene que el buscador tenga siempre el foco.
@@ -67,6 +71,8 @@ function PuntoDeVenta({ cajaId }: { cajaId: string }) {
   const [codigosDelCelu, setCodigosDelCelu] = useState<string[]>([])
   const procesandoDelCelu = useRef(false)
   const inputBusqueda = useRef<HTMLInputElement>(null)
+  const atiende = useAtiende(cajaId)
+  const empleados = useEmpleados()
   const { enviar: enviarEnVivo } = useVivo('caja', (mensaje) => {
     if (mensaje.tipo === 'codigo') setCodigosDelCelu((cola) => [...cola, mensaje.codigo])
   })
@@ -162,15 +168,17 @@ function PuntoDeVenta({ cajaId }: { cajaId: string }) {
     enviarEnVivo({ tipo: 'venta', venta: ventaEnVivo })
   }, [ventaEnVivo, enviarEnVivo])
 
-  const cobrar = async (pagos?: VentaPago[]) => {
+  // Con dos o más en el turno y nadie elegido, primero se pregunta quién atiende y después se cobra.
+  const cobrar = async (pagos?: VentaPago[], quien = atiende?.empleadoId ?? null) => {
     if (!hayItems) return
     if (!pagos && medio === 'efectivo' && recibido !== null && recibido < carrito.total) return
+    if (quien === null && atiende && atiende.presentes.length > 0) return setModal({ tipo: 'atiende', pagos })
     const definitivos = pagos ?? [
       // Sin "paga con" se toma como que pagó justo.
       { id: nuevoId(), medio, monto: carrito.total, recibido: medio === 'efectivo' ? (recibido ?? carrito.total) : null },
     ]
     const items = carrito.items.map(({ unidad: _unidad, ...item }) => item)
-    const venta = await registrarVenta(cajaId, items, definitivos)
+    const venta = await registrarVenta(cajaId, quien, items, definitivos)
     const efectivo = definitivos.find((p) => p.recibido !== null)
     setUltimaVenta({ venta, vuelto: efectivo ? efectivo.recibido! - efectivo.monto : 0 })
     carrito.vaciar()
@@ -405,6 +413,17 @@ function PuntoDeVenta({ cajaId }: { cajaId: string }) {
       )}
       {modal?.tipo === 'dos-medios' && <ModalDosMedios total={carrito.total} alCerrar={cerrarModal} alConfirmar={(pagos) => void cobrar(pagos)} />}
       {modal?.tipo === 'ticket' && <ModalTicket venta={modal.venta} alCerrar={cerrarModal} />}
+      {modal?.tipo === 'atiende' && atiende && empleados && (
+        <ElegirQuienAtiende
+          candidatos={empleados.filter((e) => atiende.presentes.includes(e.id))}
+          detalle="Antes de cobrar: esta venta y las que siguen quedan a su nombre."
+          alCerrar={cerrarModal}
+          alElegir={(id) => {
+            elegirQuienAtiende(cajaId, id)
+            void cobrar(modal.pagos, id)
+          }}
+        />
+      )}
       {modal?.tipo === 'crear' && (
         <FormularioProducto
           codigoInicial={modal.codigo}

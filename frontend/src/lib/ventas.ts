@@ -12,10 +12,11 @@ export function calcularTotal(items: Pick<VentaItem, 'subtotal'>[]): number {
   return items.reduce((suma, item) => suma + item.subtotal, 0)
 }
 
-export async function registrarVenta(cajaId: string, items: VentaItem[], pagos: VentaPago[]): Promise<Venta> {
+export async function registrarVenta(cajaId: string, empleadoId: string | null, items: VentaItem[], pagos: VentaPago[]): Promise<Venta> {
   const venta: Venta = {
     id: nuevoId(),
     caja_id: cajaId,
+    empleado_id: empleadoId,
     total: calcularTotal(items),
     anulada: false,
     creado_en: new Date().toISOString(),

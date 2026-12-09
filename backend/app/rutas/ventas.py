@@ -14,6 +14,7 @@ from app.modelos import (
     VentaItem,
     VentaPago,
 )
+from app.rutas.empleados import exigir_empleado
 
 router = APIRouter(prefix="/api/ventas", tags=["ventas"])
 
@@ -33,6 +34,7 @@ def registrar_venta(
     caja = sesion.get(Caja, datos.caja_id)
     if caja is None or caja.kiosko_id != kiosko_id:
         raise HTTPException(422, "La caja de la venta no existe")
+    exigir_empleado(sesion, kiosko_id, datos.empleado_id)
 
     ids_productos = {item.producto_id for item in datos.items if item.producto_id}
     encontrados = set(
@@ -49,6 +51,7 @@ def registrar_venta(
         id=venta_id,
         kiosko_id=kiosko_id,
         caja_id=caja.id,
+        empleado_id=datos.empleado_id,
         total=datos.total,
         creado_en=datos.creado_en,
         items=[VentaItem(**item.model_dump()) for item in datos.items],
