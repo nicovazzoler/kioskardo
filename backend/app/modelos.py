@@ -1,5 +1,5 @@
 """Montos en centavos (150050 = $1.500,50). Ids UUID generados en el cliente, para crear
-sin conexión. Todo cuelga de un kiosko_id, aunque hoy haya uno solo.
+sin conexión. Todo cuelga de un kiosko_id: cada kiosko es un local, aislado de los demás.
 """
 
 import enum
@@ -61,6 +61,19 @@ class MedioPago(enum.StrEnum):
 class TipoMovimientoCaja(enum.StrEnum):
     INGRESO = "ingreso"
     EGRESO = "egreso"
+
+
+class Rol(enum.StrEnum):
+    DUENIO = "duenio"
+    ENCARGADO = "encargado"
+
+
+class Uso(enum.StrEnum):
+    CAJA = "caja"
+    PANTALLA = "pantalla"
+    ESCANER = "escaner"
+    # El celu del dueño, para ver Admin desde cualquier lado.
+    PERSONAL = "personal"
 
 
 def columna_enum(tipo: type[enum.StrEnum]) -> Enum:
@@ -263,3 +276,47 @@ class MovimientoCaja(Base):
     monto: Mapped[int] = mapped_column(BigInteger)
     motivo: Mapped[str] = mapped_column(String(200))
     creado_en: Mapped[datetime] = columna_creado_en()
+
+
+class Usuario(Base):
+    """Dueño o encargado: entra con su cuenta de Google. Los empleados no tienen usuario."""
+
+    __tablename__ = "usuarios"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    # El id de la cuenta en Google: no cambia aunque cambie el email.
+    google_sub: Mapped[str] = mapped_column(String(255), unique=True)
+    email: Mapped[str] = mapped_column(String(320))
+    nombre: Mapped[str] = mapped_column(String(120))
+    creado_en: Mapped[datetime] = columna_creado_en()
+
+
+class Miembro(Base):
+    """Qué kioskos maneja cada usuario y con qué rol."""
+
+    __tablename__ = "miembros"
+
+    usuario_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("usuarios.id"), primary_key=True)
+    kiosko_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("kioskos.id"), primary_key=True)
+    rol: Mapped[Rol] = mapped_column(columna_enum(Rol))
+    creado_en: Mapped[datetime] = columna_creado_en()
+
+
+class Dispositivo(Base):
+    """Una tablet o celu vinculado a un kiosko. Del token se guarda el hash: con una copia de la
+    base no se puede entrar.
+    """
+
+    __tablename__ = "dispositivos"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    kiosko_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("kioskos.id"), index=True)
+    # Quién lo vinculó.
+    usuario_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("usuarios.id"))
+    nombre: Mapped[str] = mapped_column(String(80))
+    uso: Mapped[Uso] = mapped_column(columna_enum(Uso))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    creado_en: Mapped[datetime] = columna_creado_en()
+    usado_en: Mapped[datetime] = columna_creado_en()
+    # Desvinculado igual puede subir lo que vendió sin conexión; para leer, pide entrar de nuevo.
+    desvinculado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

@@ -1,16 +1,23 @@
 import uuid
+from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
-from fastapi import Depends, Header, HTTPException
+from fastapi import Depends, Header, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.config import config
+from app.config import config, requiere_sesion
+from app.cuentas import PREFIJO_DISPOSITIVO, hashear_token
 from app.db import obtener_sesion
-from app.modelos import Kiosko
+from app.modelos import Dispositivo, Kiosko
 from app.sesion import leer_token
 
 SesionDep = Annotated[Session, Depends(obtener_sesion)]
+
+# La lista de dispositivos muestra cuándo se usó cada uno: con una marca por hora alcanza.
+CADA_CUANTO_MARCAR_USO = timedelta(hours=1)
+
+SIN_SESION = HTTPException(401, "Hay que entrar de nuevo en este dispositivo")
 
 
 def primer_kiosko_id(sesion: Session) -> uuid.UUID:
@@ -20,30 +27,59 @@ def primer_kiosko_id(sesion: Session) -> uuid.UUID:
     return kiosko_id
 
 
-def kiosko_de_la_sesion(sesion: Session, token: str | None) -> uuid.UUID:
-    """El kiosko va en el token. Sin CLAVE_ACCESO (desarrollo y demo) no hay token y se usa el
-    primero; los tokens de antes de que hubiera varios kioskos no lo traen y también van al primero.
+def dispositivo_del_token(sesion: Session, token: str | None) -> Dispositivo | None:
+    if not token or not token.startswith(PREFIJO_DISPOSITIVO):
+        return None
+    return sesion.scalar(select(Dispositivo).where(Dispositivo.token_hash == hashear_token(token)))
+
+
+def kiosko_de_la_sesion(sesion: Session, token: str | None, es_lectura: bool = True) -> uuid.UUID:
+    """El kiosko sale del token: el de un dispositivo vinculado o el firmado con CLAVE_ACCESO.
+    Sin sesión (desarrollo, demo) se usa el primero.
     """
-    if config.clave_acceso is None:
+    if not requiere_sesion():
         return primer_kiosko_id(sesion)
-    contenido = leer_token(token or "")
+    if token and token.startswith(PREFIJO_DISPOSITIVO):
+        return _kiosko_del_dispositivo(sesion, token, es_lectura)
+    return _kiosko_de_la_clave(sesion, token)
+
+
+def _kiosko_del_dispositivo(sesion: Session, token: str, es_lectura: bool) -> uuid.UUID:
+    dispositivo = dispositivo_del_token(sesion, token)
+    # Desvinculado sube lo que vendió sin conexión, pero ya no lee nada.
+    if dispositivo is None or (dispositivo.desvinculado_en is not None and es_lectura):
+        raise SIN_SESION
+    ahora = datetime.now(UTC)
+    if dispositivo.usado_en < ahora - CADA_CUANTO_MARCAR_USO:
+        dispositivo.usado_en = ahora
+        sesion.commit()
+    return dispositivo.kiosko_id
+
+
+def _kiosko_de_la_clave(sesion: Session, token: str | None) -> uuid.UUID:
+    contenido = leer_token(token or "") if config.clave_acceso is not None else None
     if contenido is None:
-        raise HTTPException(401, "Hay que ingresar la clave del kiosco")
+        raise SIN_SESION
+    # Los tokens de antes de que hubiera varios kioskos no lo traen: van al primero.
     if "kiosko" not in contenido:
         return primer_kiosko_id(sesion)
     try:
         kiosko_id = uuid.UUID(contenido["kiosko"])
     except (ValueError, TypeError) as error:
-        raise HTTPException(401, "Hay que ingresar la clave del kiosco") from error
+        raise SIN_SESION from error
     if sesion.get(Kiosko, kiosko_id) is None:
-        raise HTTPException(401, "Hay que ingresar la clave del kiosco")
+        raise SIN_SESION
     return kiosko_id
 
 
+def token_del_pedido(authorization: str | None) -> str:
+    return (authorization or "").removeprefix("Bearer ")
+
+
 def obtener_kiosko_id(
-    sesion: SesionDep, authorization: Annotated[str | None, Header()] = None
+    request: Request, sesion: SesionDep, authorization: Annotated[str | None, Header()] = None
 ) -> uuid.UUID:
-    return kiosko_de_la_sesion(sesion, (authorization or "").removeprefix("Bearer "))
+    return kiosko_de_la_sesion(sesion, token_del_pedido(authorization), request.method == "GET")
 
 
 KioskoIdDep = Annotated[uuid.UUID, Depends(obtener_kiosko_id)]
