@@ -82,6 +82,8 @@ async function bajarDatos() {
   await db.transaction('rw', tablas, async () => {
     // Si mientras bajaban los datos se hizo un cambio local, no se pisa: se baja en el próximo ciclo.
     if ((await db.pendientes.filter((p) => !p.error).count()) > 0) return
+    // Una sola fila: si el servidor contesta por otro kiosko, la anterior no tiene que quedar.
+    await db.kiosko.clear()
     await db.kiosko.put(kiosko)
     await db.productos.clear()
     await db.productos.bulkPut(productos)

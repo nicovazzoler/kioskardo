@@ -1,5 +1,6 @@
 import os
 import uuid
+from contextlib import contextmanager
 
 import pytest
 from fastapi.testclient import TestClient
@@ -72,3 +73,19 @@ def caja(cliente):
     respuesta = cliente.put(f"/api/cajas/{uuid.uuid4()}", json={"monto_inicial": 1000000})
     assert respuesta.status_code == 200, respuesta.text
     return respuesta.json()
+
+
+@pytest.fixture
+def entrar(cliente):
+    # Con el `with`, todas las conexiones del test comparten un event loop, como en el servidor.
+    with cliente:
+
+        @contextmanager
+        def conectar(rol, token=None):
+            with cliente.websocket_connect("/api/vivo") as ws:
+                ws.send_json({"tipo": "hola", "rol": rol, "token": token})
+                # Después de la bienvenida el servidor ya lo tiene en la sala: no hay carreras.
+                assert ws.receive_json()["tipo"] == "cajas"
+                yield ws
+
+        yield conectar

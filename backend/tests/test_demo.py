@@ -22,7 +22,7 @@ def test_el_hash_del_codigo_coincide_con_el_del_frontend():
 
 def test_reiniciar_deja_los_datos_de_muestra_y_el_codigo(sesion, kiosko):
     kiosko.nombre = "Lo cambió un visitante"
-    demo.reiniciar(sesion)
+    demo.reiniciar(sesion, kiosko)
 
     assert sesion.scalar(select(func.count()).select_from(Producto)) == len(CATALOGO)
     assert sesion.scalar(select(func.count()).select_from(Empleado)) == 4
@@ -34,7 +34,7 @@ def test_reiniciar_deja_los_datos_de_muestra_y_el_codigo(sesion, kiosko):
 
 def test_reiniciar_varias_veces_no_infla_el_stock(sesion, kiosko):
     for _ in range(2):
-        demo.reiniciar(sesion)
+        demo.reiniciar(sesion, kiosko)
 
     # Lo que queda es lo que el catálogo dice que sobra, más lo que volvió por ventas anuladas.
     for articulo in CATALOGO:
