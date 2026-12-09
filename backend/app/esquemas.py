@@ -327,11 +327,14 @@ class LocalLeer(BaseModel):
 class CuentaLeer(BaseModel):
     usuario: UsuarioLeer
     locales: list[LocalLeer]
+    # Entra al panel del sistema.
+    admin: bool
 
 
 class LocalCrear(ConGoogle):
     nombre: str = Field(min_length=1, max_length=120)
     direccion: str | None = Field(default=None, max_length=200)
+    email_duenio: str = Field(min_length=3, max_length=320, pattern=r"^[^@\s]+@[^@\s]+$")
 
     _nombre = field_validator("nombre")(sin_espacios_sobrantes)
 
@@ -339,6 +342,23 @@ class LocalCrear(ConGoogle):
     @classmethod
     def vacio_es_none(cls, valor: str | None) -> str | None:
         return " ".join(valor.split()) or None if valor else None
+
+    @field_validator("email_duenio")
+    @classmethod
+    def en_minusculas(cls, valor: str) -> str:
+        return valor.strip().lower()
+
+
+class LocalDelSistema(BaseModel):
+    id: uuid.UUID
+    nombre: str
+    direccion: str | None
+    duenios: list[str]
+    # Emails invitados que todavía no entraron.
+    invitados: list[str]
+    dispositivos: int
+    usado_en: datetime | None
+    creado_en: datetime
 
 
 class DispositivoGuardar(BaseModel):

@@ -16,6 +16,7 @@ from app.rutas import (
     kioskos,
     productos,
     sesion,
+    sistema,
     ventas,
     vivo,
 )
@@ -44,6 +45,7 @@ app.include_router(empleados.router, dependencies=protegida)
 app.include_router(dispositivos.router, dependencies=protegida)
 app.include_router(sesion.router)
 app.include_router(cuenta.router)
+app.include_router(sistema.router)
 # Sin `protegida`: pide la clave en su primer mensaje (ver rutas/vivo.py).
 app.include_router(vivo.router)
 
