@@ -9,9 +9,6 @@ import hmac
 import json
 import time
 import uuid
-from typing import Annotated
-
-from fastapi import Header, HTTPException
 
 from app.config import config
 
@@ -47,12 +44,3 @@ def token_valido(token: str) -> bool:
 
 def clave_correcta(clave: str) -> bool:
     return hmac.compare_digest(clave.encode(), config.clave_acceso.encode())
-
-
-def sesion_valida(token: str | None) -> bool:
-    return config.clave_acceso is None or token_valido(token or "")
-
-
-def exigir_sesion(authorization: Annotated[str | None, Header()] = None) -> None:
-    if not sesion_valida((authorization or "").removeprefix("Bearer ")):
-        raise HTTPException(401, "Hay que ingresar la clave del kiosco")
