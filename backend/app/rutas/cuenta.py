@@ -53,7 +53,7 @@ def locales_de(sesion: Session, usuario: Usuario) -> list[LocalLeer]:
     filas = sesion.execute(
         select(Kiosko, Miembro.rol, activos)
         .join(Miembro, Miembro.kiosko_id == Kiosko.id)
-        .where(Miembro.usuario_id == usuario.id)
+        .where(Miembro.usuario_id == usuario.id, Kiosko.de_baja_en.is_(None))
         .order_by(Kiosko.creado_en)
     ).all()
     return [
@@ -74,7 +74,9 @@ def entrar(datos: ConGoogle, sesion: SesionDep) -> CuentaLeer:
 @router.post("/dispositivos")
 def vincular_dispositivo(datos: DispositivoVincular, sesion: SesionDep) -> DispositivoVinculado:
     usuario = usuario_de(sesion, datos.credencial)
-    if sesion.get(Miembro, (usuario.id, datos.kiosko_id)) is None:
+    kiosko = sesion.get(Kiosko, datos.kiosko_id)
+    miembro = sesion.get(Miembro, (usuario.id, datos.kiosko_id))
+    if miembro is None or kiosko is None or kiosko.de_baja_en is not None:
         raise HTTPException(404, "Local no encontrado")
     token, token_hash = nuevo_token_de_dispositivo()
     dispositivo = Dispositivo(

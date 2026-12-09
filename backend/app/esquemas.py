@@ -378,6 +378,7 @@ class LocalDelSistema(BaseModel):
     dispositivos: int
     usado_en: datetime | None
     creado_en: datetime
+    de_baja_en: datetime | None
 
 
 class DispositivoGuardar(BaseModel):
