@@ -133,6 +133,7 @@ el frontend compilado. Backups: [backup/LEEME.md](backup/LEEME.md).
 | `DATABASE_URL` | URL de PostgreSQL. En Railway: `${{Postgres.DATABASE_URL}}` |
 | `GOOGLE_CLIENT_ID` | ID de cliente OAuth (tipo "Aplicación web") de Google Cloud. Activa el ingreso con Google |
 | `ADMIN_EMAILS` | emails de Google, separados por coma, que entran a `/sistema` para crear locales e invitar a sus dueños |
+| `CONTACTO_EMAIL` | mail de contacto que muestran `/privacidad` y `/terminos`, y donde se piden los borrados |
 | `CLAVE_ACCESO` | clave única del kiosco, alternativa a Google para un solo local |
 | `MODO_DEMO` | `1` para la demo pública: sin ingreso, con los datos de muestra al arrancar y todas las noches a las 05:00 (hora argentina). Código de admin fijo: 1234 |
 | `PORT` | la pone Railway |
