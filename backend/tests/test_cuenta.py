@@ -5,35 +5,10 @@ la credencial es el nombre de la cuenta.
 import uuid
 from datetime import UTC, datetime, timedelta
 
-import pytest
-from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
-from app.config import config
-from app.cuentas import CuentaGoogle
 from app.main import app
 from app.modelos import Dispositivo
-from app.rutas import cuenta
-
-
-@pytest.fixture
-def con_google(monkeypatch):
-    monkeypatch.setattr(config, "google_client_id", "cliente.apps.googleusercontent.com")
-    monkeypatch.setattr(config, "admin_emails", "admin@ejemplo.com, Otro@Ejemplo.com")
-
-    def verificar(credencial):
-        if credencial == "trucha":
-            raise HTTPException(401, "No se pudo verificar la cuenta de Google")
-        return CuentaGoogle(
-            sub=f"sub-{credencial}", email=f"{credencial}@ejemplo.com", nombre=credencial.title()
-        )
-
-    monkeypatch.setattr(cuenta, "verificar_google", verificar)
-
-
-@pytest.fixture
-def anonimo(cliente, con_google):
-    return cliente
 
 
 def crear_local(cliente, credencial="marcelo", nombre="Kiosco Lucho"):

@@ -304,6 +304,13 @@ def sin_espacios_sobrantes(valor: str) -> str:
     return valor
 
 
+def email_en_minusculas(valor: str) -> str:
+    return valor.strip().lower()
+
+
+PATRON_EMAIL = r"^\s*[^@\s]+@[^@\s]+\s*$"
+
+
 class ConGoogle(BaseModel):
     # El token que Google le da al navegador después de elegir la cuenta.
     credencial: str = Field(min_length=1, max_length=5000)
@@ -334,19 +341,31 @@ class CuentaLeer(BaseModel):
 class LocalCrear(ConGoogle):
     nombre: str = Field(min_length=1, max_length=120)
     direccion: str | None = Field(default=None, max_length=200)
-    email_duenio: str = Field(min_length=3, max_length=320, pattern=r"^[^@\s]+@[^@\s]+$")
+    email_duenio: str = Field(min_length=3, max_length=320, pattern=PATRON_EMAIL)
 
     _nombre = field_validator("nombre")(sin_espacios_sobrantes)
+    _email = field_validator("email_duenio")(email_en_minusculas)
 
     @field_validator("direccion")
     @classmethod
     def vacio_es_none(cls, valor: str | None) -> str | None:
         return " ".join(valor.split()) or None if valor else None
 
-    @field_validator("email_duenio")
-    @classmethod
-    def en_minusculas(cls, valor: str) -> str:
-        return valor.strip().lower()
+
+class MiembroLeer(BaseModel):
+    email: str
+    # None mientras la invitación no se usó: todavía no se sabe el nombre.
+    nombre: str | None
+    rol: Rol
+    pendiente: bool
+
+
+class MiembroCambiar(ConGoogle):
+    """La credencial es la del dueño que hace el cambio; el email, el del encargado."""
+
+    email: str = Field(min_length=3, max_length=320, pattern=PATRON_EMAIL)
+
+    _email = field_validator("email")(email_en_minusculas)
 
 
 class LocalDelSistema(BaseModel):
