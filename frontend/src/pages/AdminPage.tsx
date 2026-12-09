@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { CambiarCodigo } from '../components/admin/CambiarCodigo'
 import { DatosNegocio } from '../components/admin/DatosNegocio'
 import { ListaDispositivos } from '../components/admin/ListaDispositivos'
+import { ListaEncargados } from '../components/admin/ListaEncargados'
 import { ListaEmpleados } from '../components/admin/ListaEmpleados'
 import { TecladoCodigo } from '../components/admin/TecladoCodigo'
 import { TurnosYHoras } from '../components/admin/TurnosYHoras'
@@ -17,6 +18,7 @@ import { leerToken } from '../lib/sesion'
 const SECCIONES = [
   { clave: 'turnos', nombre: 'Turnos y horas', corto: 'Turnos' },
   { clave: 'empleados', nombre: 'Empleados', corto: 'Empleados' },
+  { clave: 'encargados', nombre: 'Encargados', corto: 'Encargados' },
   { clave: 'dispositivos', nombre: 'Dispositivos', corto: 'Dispositivos' },
   { clave: 'negocio', nombre: 'Datos del negocio', corto: 'Negocio' },
   { clave: 'codigo', nombre: 'Código de admin', corto: 'Código' },
@@ -62,8 +64,8 @@ function PedirCodigo({ kiosko }: { kiosko: Kiosko }) {
 function PanelAdmin({ kiosko }: { kiosko: Kiosko }) {
   const [seccion, setSeccion] = useState<Seccion>('turnos')
   const navegar = useNavigate()
-  // Con la clave o en la demo no hay dispositivos vinculados.
-  const secciones = esTokenDeDispositivo(leerToken()) ? SECCIONES : SECCIONES.filter((s) => s.clave !== 'dispositivos')
+  // Con la clave o en la demo no hay cuentas de Google ni dispositivos vinculados.
+  const secciones = esTokenDeDispositivo(leerToken()) ? SECCIONES : SECCIONES.filter((s) => s.clave !== 'encargados' && s.clave !== 'dispositivos')
 
   const salir = () => {
     cambiarDesbloqueo(false)
@@ -106,6 +108,7 @@ function PanelAdmin({ kiosko }: { kiosko: Kiosko }) {
         )}
         {seccion === 'turnos' && <TurnosYHoras />}
         {seccion === 'empleados' && <ListaEmpleados />}
+        {seccion === 'encargados' && <ListaEncargados local={kiosko.nombre} />}
         {seccion === 'dispositivos' && <ListaDispositivos local={kiosko.nombre} />}
         {seccion === 'negocio' && <DatosNegocio kiosko={kiosko} />}
         {seccion === 'codigo' && <CambiarCodigo kiosko={kiosko} />}

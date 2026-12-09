@@ -1,4 +1,4 @@
-import { ErrorApi, pedirApi } from './api'
+import { ErrorApi, extraerMensaje, pedirApi } from './api'
 import { db, type Pendiente } from './db'
 import type { Caja, Empleado, Kiosko, MovimientoCaja, Presencia, Producto, Venta } from './modelos'
 
@@ -99,16 +99,6 @@ async function bajarDatos() {
     await db.presencias.clear()
     await db.presencias.bulkPut(presencias)
   })
-}
-
-// Los errores de FastAPI vienen como {"detail": "..."} o, en validaciones, {"detail": [...]}.
-function extraerMensaje(error: ErrorApi): string {
-  try {
-    const { detail } = JSON.parse(error.message)
-    return typeof detail === 'string' ? detail : 'Datos inválidos'
-  } catch {
-    return error.message
-  }
 }
 
 // Vuelve a traer el catálogo para deshacer lo que se había aplicado localmente.
