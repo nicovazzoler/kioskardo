@@ -41,13 +41,24 @@ def kiosko_de_la_sesion(sesion: Session, token: str | None, es_lectura: bool = T
         return primer_kiosko_id(sesion)
     if token and token.startswith(PREFIJO_DISPOSITIVO):
         return _kiosko_del_dispositivo(sesion, token, es_lectura)
-    return _kiosko_de_la_clave(sesion, token)
+    kiosko_id = _kiosko_de_la_clave(sesion, token)
+    if es_lectura and _de_baja(sesion, kiosko_id):
+        raise SIN_SESION
+    return kiosko_id
+
+
+def _de_baja(sesion: Session, kiosko_id: uuid.UUID) -> bool:
+    kiosko = sesion.get(Kiosko, kiosko_id)
+    return kiosko is not None and kiosko.de_baja_en is not None
 
 
 def _kiosko_del_dispositivo(sesion: Session, token: str, es_lectura: bool) -> uuid.UUID:
     dispositivo = dispositivo_del_token(sesion, token)
-    # Desvinculado sube lo que vendió sin conexión, pero ya no lee nada.
-    if dispositivo is None or (dispositivo.desvinculado_en is not None and es_lectura):
+    if dispositivo is None:
+        raise SIN_SESION
+    # Desvinculado o con el local de baja, sube lo que vendió sin conexión pero ya no lee nada.
+    bloqueado = dispositivo.desvinculado_en is not None or _de_baja(sesion, dispositivo.kiosko_id)
+    if bloqueado and es_lectura:
         raise SIN_SESION
     ahora = datetime.now(UTC)
     if dispositivo.usado_en < ahora - CADA_CUANTO_MARCAR_USO:
