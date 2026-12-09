@@ -320,3 +320,14 @@ class Dispositivo(Base):
     usado_en: Mapped[datetime] = columna_creado_en()
     # Desvinculado igual puede subir lo que vendió sin conexión; para leer, pide entrar de nuevo.
     desvinculado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Invitacion(Base):
+    """Un local esperando a su dueño: cuando esa cuenta de Google entra, pasa a ser miembro."""
+
+    __tablename__ = "invitaciones"
+
+    email: Mapped[str] = mapped_column(String(320), primary_key=True)
+    kiosko_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("kioskos.id"), primary_key=True)
+    rol: Mapped[Rol] = mapped_column(columna_enum(Rol))
+    creado_en: Mapped[datetime] = columna_creado_en()

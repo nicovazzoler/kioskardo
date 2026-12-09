@@ -1,5 +1,5 @@
-"""Entrar con Google, crear un local y vincular este dispositivo. No llevan token: cada pedido
-trae la credencial de Google, que dura una hora.
+"""Entrar con Google y vincular este dispositivo. No llevan token: cada pedido trae la credencial
+de Google, que dura una hora. Los locales los da de alta el admin del sistema (rutas/sistema.py).
 """
 
 import uuid
@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.config import es_admin
 from app.cuentas import nuevo_token_de_dispositivo, verificar_google
 from app.esquemas import (
     ConGoogle,
@@ -15,24 +16,30 @@ from app.esquemas import (
     DispositivoLeer,
     DispositivoVinculado,
     DispositivoVincular,
-    LocalCrear,
     LocalLeer,
 )
 from app.kiosko import SesionDep
-from app.modelos import Dispositivo, Kiosko, Miembro, Rol, Usuario
+from app.modelos import Dispositivo, Invitacion, Kiosko, Miembro, Usuario
 
 router = APIRouter(prefix="/api/cuenta", tags=["cuenta"])
 
 
 def usuario_de(sesion: Session, credencial: str) -> Usuario:
-    """El de esa cuenta de Google; la primera vez lo crea."""
+    """El de esa cuenta de Google; la primera vez lo crea. Acepta las invitaciones a su email."""
     cuenta = verificar_google(credencial)
     usuario = sesion.scalar(select(Usuario).where(Usuario.google_sub == cuenta.sub))
     if usuario is None:
         usuario = Usuario(google_sub=cuenta.sub)
         sesion.add(usuario)
-    usuario.email = cuenta.email
+    usuario.email = cuenta.email.lower()
     usuario.nombre = cuenta.nombre
+    sesion.flush()
+    for invitacion in sesion.scalars(select(Invitacion).where(Invitacion.email == usuario.email)):
+        if sesion.get(Miembro, (usuario.id, invitacion.kiosko_id)) is None:
+            sesion.add(
+                Miembro(usuario_id=usuario.id, kiosko_id=invitacion.kiosko_id, rol=invitacion.rol)
+            )
+        sesion.delete(invitacion)
     sesion.flush()
     return usuario
 
@@ -59,23 +66,8 @@ def locales_de(sesion: Session, usuario: Usuario) -> list[LocalLeer]:
 def entrar(datos: ConGoogle, sesion: SesionDep) -> CuentaLeer:
     usuario = usuario_de(sesion, datos.credencial)
     sesion.commit()
-    return CuentaLeer(usuario=usuario, locales=locales_de(sesion, usuario))
-
-
-@router.post("/locales")
-def crear_local(datos: LocalCrear, sesion: SesionDep) -> LocalLeer:
-    usuario = usuario_de(sesion, datos.credencial)
-    kiosko = Kiosko(nombre=datos.nombre, direccion=datos.direccion)
-    sesion.add(kiosko)
-    sesion.flush()
-    sesion.add(Miembro(usuario_id=usuario.id, kiosko_id=kiosko.id, rol=Rol.DUENIO))
-    sesion.commit()
-    return LocalLeer(
-        id=kiosko.id,
-        nombre=kiosko.nombre,
-        direccion=kiosko.direccion,
-        rol=Rol.DUENIO,
-        dispositivos=0,
+    return CuentaLeer(
+        usuario=usuario, locales=locales_de(sesion, usuario), admin=es_admin(usuario.email)
     )
 
 
