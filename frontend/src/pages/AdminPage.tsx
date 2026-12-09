@@ -2,18 +2,22 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { CambiarCodigo } from '../components/admin/CambiarCodigo'
 import { DatosNegocio } from '../components/admin/DatosNegocio'
+import { ListaDispositivos } from '../components/admin/ListaDispositivos'
 import { ListaEmpleados } from '../components/admin/ListaEmpleados'
 import { TecladoCodigo } from '../components/admin/TecladoCodigo'
 import { TurnosYHoras } from '../components/admin/TurnosYHoras'
 import { cambiarDesbloqueo, codigoCorrecto, useAdminDesbloqueado } from '../lib/codigoAdmin'
 import { CODIGO_DEMO } from '../lib/demo'
+import { esTokenDeDispositivo } from '../lib/dispositivo'
 import { claseOpcion, rotulo } from '../lib/estilos'
 import { useKiosko } from '../lib/kiosko'
 import type { Kiosko } from '../lib/modelos'
+import { leerToken } from '../lib/sesion'
 
 const SECCIONES = [
   { clave: 'turnos', nombre: 'Turnos y horas', corto: 'Turnos' },
   { clave: 'empleados', nombre: 'Empleados', corto: 'Empleados' },
+  { clave: 'dispositivos', nombre: 'Dispositivos', corto: 'Dispositivos' },
   { clave: 'negocio', nombre: 'Datos del negocio', corto: 'Negocio' },
   { clave: 'codigo', nombre: 'Código de admin', corto: 'Código' },
 ] as const
@@ -58,6 +62,8 @@ function PedirCodigo({ kiosko }: { kiosko: Kiosko }) {
 function PanelAdmin({ kiosko }: { kiosko: Kiosko }) {
   const [seccion, setSeccion] = useState<Seccion>('turnos')
   const navegar = useNavigate()
+  // Con la clave o en la demo no hay dispositivos vinculados.
+  const secciones = esTokenDeDispositivo(leerToken()) ? SECCIONES : SECCIONES.filter((s) => s.clave !== 'dispositivos')
 
   const salir = () => {
     cambiarDesbloqueo(false)
@@ -69,7 +75,7 @@ function PanelAdmin({ kiosko }: { kiosko: Kiosko }) {
       <nav aria-label="Secciones de admin" className="md:w-44 md:shrink-0">
         <p className={`${rotulo} hidden pt-3 pb-2.5 text-apagado md:block`}>Admin</p>
         <ul className="flex gap-5 overflow-x-auto border-b border-linea md:block md:border-b-0">
-          {SECCIONES.map(({ clave, nombre, corto }) => (
+          {secciones.map(({ clave, nombre, corto }) => (
             <li key={clave} className="shrink-0 md:border-t md:border-linea md:last:border-b">
               <button
                 onClick={() => setSeccion(clave)}
@@ -100,6 +106,7 @@ function PanelAdmin({ kiosko }: { kiosko: Kiosko }) {
         )}
         {seccion === 'turnos' && <TurnosYHoras />}
         {seccion === 'empleados' && <ListaEmpleados />}
+        {seccion === 'dispositivos' && <ListaDispositivos local={kiosko.nombre} />}
         {seccion === 'negocio' && <DatosNegocio kiosko={kiosko} />}
         {seccion === 'codigo' && <CambiarCodigo kiosko={kiosko} />}
       </div>

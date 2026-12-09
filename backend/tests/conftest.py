@@ -25,6 +25,7 @@ def sin_clave(monkeypatch):
     # Una CLAVE_ACCESO en el .env de desarrollo no tiene que romper los tests que no la prueban.
     monkeypatch.setattr(config, "clave_acceso", None)
     monkeypatch.setattr(config, "google_client_id", None)
+    monkeypatch.setattr(config, "admin_emails", None)
 
 
 @pytest.fixture

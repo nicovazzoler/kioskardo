@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Campo } from '../components/Campos'
+import { ElegirUso } from '../components/cuenta/FilaOpcion'
 import { IconoCamara, IconoPantalla } from '../components/Iconos'
 import { VistaTicket } from '../components/ticket/VistaTicket'
 import { camaraDisponible } from '../lib/camara'
-import { claseOpcion } from '../lib/estilos'
+import { cambiarEsteDispositivo, listarDispositivos, useEsteDispositivo, type Dispositivo, type Uso } from '../lib/dispositivo'
+import { claseInput, claseOpcion, rotulo } from '../lib/estilos'
 import { guardarColumnas, imprimir, leerColumnas, PAPELES } from '../lib/impresora'
 import { useKiosko } from '../lib/kiosko'
 import { armarTicket } from '../lib/ticket'
@@ -12,13 +14,78 @@ import { VENTA_DE_EJEMPLO } from '../lib/ventaDeEjemplo'
 
 // Lo que depende de este dispositivo. Lo del negocio (datos del ticket, empleados, código) está en Admin.
 export function AjustesPage() {
+  const dispositivo = useEsteDispositivo()
+  const kiosko = useKiosko()
+  const vinculado = !!dispositivo
+
+  useEffect(() => {
+    if (vinculado) listarDispositivos().catch(() => {})
+  }, [vinculado])
+
   return (
     <section className="mx-auto max-w-5xl p-4 md:p-6">
       <h1 className="font-display text-3xl font-semibold tracking-tight">Ajustes</h1>
-      <p className="mt-1 text-sm text-tenue">De este dispositivo. Los datos del ticket se cambian en Admin.</p>
-      <Impresora />
-      <OtrosDispositivos />
+      <p className="mt-1 text-sm text-tenue">
+        De este dispositivo{kiosko ? ` · ${kiosko.nombre}` : ''}. Los datos del ticket se cambian en Admin.
+      </p>
+      {dispositivo ? (
+        <EsteDispositivo key={dispositivo.id} dispositivo={dispositivo} />
+      ) : (
+        <>
+          <Impresora />
+          <OtrosDispositivos />
+        </>
+      )}
     </section>
+  )
+}
+
+function EsteDispositivo({ dispositivo }: { dispositivo: Dispositivo }) {
+  const [nombre, setNombre] = useState(dispositivo.nombre)
+  const [error, setError] = useState<string | null>(null)
+
+  const guardar = async (cambios: { nombre?: string; uso?: Uso }) => {
+    setError(null)
+    try {
+      await cambiarEsteDispositivo({ nombre: dispositivo.nombre, uso: dispositivo.uso, ...cambios })
+    } catch {
+      setError('Sin conexión: el cambio no se guardó.')
+    }
+  }
+
+  const guardarNombre = () => {
+    const limpio = nombre.trim()
+    if (limpio && limpio !== dispositivo.nombre) void guardar({ nombre: limpio })
+    else setNombre(dispositivo.nombre)
+  }
+
+  return (
+    <>
+      <div className="mt-5 space-y-4 border-t border-linea pt-5">
+        <p className={`${rotulo} text-tenue`}>Este dispositivo es</p>
+        <ElegirUso valor={dispositivo.uso} alCambiar={(uso) => void guardar({ uso })} />
+        <div className="max-w-sm">
+          <Campo etiqueta="Nombre" ayuda="Se desvincula desde Admin → Dispositivos, en este o en otro.">
+            <input value={nombre} onChange={(e) => setNombre(e.target.value)} onBlur={guardarNombre} maxLength={80} className={claseInput()} />
+          </Campo>
+        </div>
+        {error && <p className="text-sm text-error">{error}</p>}
+        {dispositivo.uso === 'pantalla' && (
+          <Link to="/pantalla" className="inline-block font-semibold text-ambar hover:text-tinta">
+            Abrir la pantalla del cliente →
+          </Link>
+        )}
+        {dispositivo.uso === 'escaner' &&
+          (camaraDisponible ? (
+            <Link to="/escaner" className="inline-block font-semibold text-ambar hover:text-tinta">
+              Abrir el escáner →
+            </Link>
+          ) : (
+            <p className="text-sm text-apagado">El escáner necesita Chrome en Android.</p>
+          ))}
+      </div>
+      {dispositivo.uso === 'caja' ? <Impresora /> : <p className="mt-6 text-sm text-tenue">La impresora se configura en la caja.</p>}
+    </>
   )
 }
 
