@@ -323,7 +323,7 @@ class Dispositivo(Base):
 
 
 class Invitacion(Base):
-    """Un local esperando a su dueño: cuando esa cuenta de Google entra, pasa a ser miembro."""
+    """Una cuenta de Google invitada a un local: cuando entra la primera vez, pasa a ser miembro."""
 
     __tablename__ = "invitaciones"
 

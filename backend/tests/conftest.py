@@ -3,15 +3,18 @@ import uuid
 from contextlib import contextmanager
 
 import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
 from app import sesion as modulo_sesion
 from app.config import config
+from app.cuentas import CuentaGoogle
 from app.db import Base, obtener_sesion
 from app.main import app
 from app.modelos import Kiosko
+from app.rutas import cuenta
 
 URL_TEST = os.environ.get(
     "TEST_DATABASE_URL",
@@ -91,3 +94,23 @@ def entrar(cliente):
                 yield ws
 
         yield conectar
+
+
+@pytest.fixture
+def con_google(monkeypatch):
+    monkeypatch.setattr(config, "google_client_id", "cliente.apps.googleusercontent.com")
+    monkeypatch.setattr(config, "admin_emails", "admin@ejemplo.com, Otro@Ejemplo.com")
+
+    def verificar(credencial):
+        if credencial == "trucha":
+            raise HTTPException(401, "No se pudo verificar la cuenta de Google")
+        return CuentaGoogle(
+            sub=f"sub-{credencial}", email=f"{credencial}@ejemplo.com", nombre=credencial.title()
+        )
+
+    monkeypatch.setattr(cuenta, "verificar_google", verificar)
+
+
+@pytest.fixture
+def anonimo(cliente, con_google):
+    return cliente

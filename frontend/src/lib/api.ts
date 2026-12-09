@@ -22,3 +22,13 @@ export async function pedirApi<T>(ruta: string, opciones?: RequestInit): Promise
   }
   return respuesta.json() as Promise<T>
 }
+
+// Los errores de FastAPI vienen como {"detail": "..."} o, en validaciones, {"detail": [...]}.
+export function extraerMensaje(error: ErrorApi): string {
+  try {
+    const { detail } = JSON.parse(error.message)
+    return typeof detail === 'string' ? detail : 'Datos inválidos'
+  } catch {
+    return error.message
+  }
+}
