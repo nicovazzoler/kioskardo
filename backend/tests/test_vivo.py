@@ -1,5 +1,3 @@
-from contextlib import contextmanager
-
 import pytest
 from starlette.websockets import WebSocketDisconnect
 
@@ -19,22 +17,6 @@ VENTA = {
     "recibido": 500000,
     "cobrada": None,
 }
-
-
-@pytest.fixture
-def entrar(cliente):
-    # Con el `with`, todas las conexiones del test comparten un event loop, como en el servidor.
-    with cliente:
-
-        @contextmanager
-        def conectar(rol, token=None):
-            with cliente.websocket_connect("/api/vivo") as ws:
-                ws.send_json({"tipo": "hola", "rol": rol, "token": token})
-                # Después de la bienvenida el servidor ya lo tiene en la sala: no hay carreras.
-                assert ws.receive_json()["tipo"] == "cajas"
-                yield ws
-
-        yield conectar
 
 
 def esperar_al_servidor(ws):
@@ -98,14 +80,14 @@ def test_un_mensaje_que_no_se_entiende_no_corta_la_conexion(entrar):
         esperar_al_servidor(caja)
 
 
-def test_con_clave_hay_que_mandar_el_token(cliente, con_clave, entrar):
+def test_con_clave_hay_que_mandar_el_token(cliente, kiosko, con_clave, entrar):
     with cliente.websocket_connect("/api/vivo") as ws:
         ws.send_json({"tipo": "hola", "rol": "pantalla"})
         with pytest.raises(WebSocketDisconnect) as cierre:
             ws.receive_json()
     assert cierre.value.code == 4401
 
-    with entrar("pantalla", token=crear_token()) as pantalla:
+    with entrar("pantalla", token=crear_token(kiosko.id)) as pantalla:
         esperar_al_servidor(pantalla)
 
 

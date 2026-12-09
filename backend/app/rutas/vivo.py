@@ -1,12 +1,11 @@
 import asyncio
 import uuid
-from typing import Annotated
 
-from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import ValidationError
+from sqlalchemy.orm import Session
 
-from app.kiosko import SesionDep, obtener_kiosko_id
-from app.sesion import sesion_valida
+from app.kiosko import SesionDep, kiosko_de_la_sesion
 from app.vivo import Hola, salas
 
 router = APIRouter(tags=["vivo"])
@@ -16,22 +15,26 @@ ESPERA_HOLA_SEGUNDOS = 10
 CIERRE_SIN_SESION = 4401
 
 
-def kiosko_de_la_sala(sesion: SesionDep) -> uuid.UUID:
-    kiosko_id = obtener_kiosko_id(sesion)
-    # La sesión dura lo que el WebSocket (horas): sin el commit retiene una transacción abierta.
-    sesion.commit()
-    return kiosko_id
+def kiosko_de_la_sala(sesion: Session, token: str | None) -> uuid.UUID | None:
+    try:
+        return kiosko_de_la_sesion(sesion, token)
+    except HTTPException:
+        return None
+    finally:
+        # La sesión dura lo que el WebSocket (horas): sin el commit retiene una transacción abierta.
+        sesion.commit()
 
 
 @router.websocket("/api/vivo")
-async def vivo(websocket: WebSocket, kiosko_id: Annotated[uuid.UUID, Depends(kiosko_de_la_sala)]):
+async def vivo(websocket: WebSocket, sesion: SesionDep):
     await websocket.accept()
     try:
         hola = await _esperar_hola(websocket)
         if hola is None:
             await websocket.close(1008, "El primer mensaje tiene que ser hola")
             return
-        if not sesion_valida(hola.token):
+        kiosko_id = kiosko_de_la_sala(sesion, hola.token)
+        if kiosko_id is None:
             await websocket.close(CIERRE_SIN_SESION, "Hay que ingresar la clave del kiosco")
             return
 
