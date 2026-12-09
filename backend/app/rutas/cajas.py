@@ -21,6 +21,7 @@ from app.esquemas import (
 from app.kiosko import KioskoIdDep, SesionDep
 from app.modelos import Caja, Empleado, MovimientoCaja, Presencia, Venta
 from app.resumen import calcular_resumen
+from app.rutas.empleados import exigir_empleado
 
 router = APIRouter(prefix="/api/cajas", tags=["cajas"])
 
@@ -81,7 +82,13 @@ def abrir_caja(
             raise HTTPException(404, "Caja no encontrada")
         return existente
 
-    caja = Caja(id=caja_id, kiosko_id=kiosko_id, monto_inicial=datos.monto_inicial)
+    exigir_empleado(sesion, kiosko_id, datos.abierta_por)
+    caja = Caja(
+        id=caja_id,
+        kiosko_id=kiosko_id,
+        monto_inicial=datos.monto_inicial,
+        abierta_por=datos.abierta_por,
+    )
     if datos.abierta_en is not None:
         caja.abierta_en = datos.abierta_en
     sesion.add(caja)
@@ -106,6 +113,8 @@ def cerrar_caja(
     caja = buscar_caja(sesion, kiosko_id, caja_id)
     # Si ya estaba cerrada es un reintento: se devuelve como quedó, sin pisar el arqueo.
     if caja.cerrada_en is None:
+        exigir_empleado(sesion, kiosko_id, datos.cerrada_por)
+        caja.cerrada_por = datos.cerrada_por
         caja.cerrada_en = datos.cerrada_en or datetime.now(UTC)
         caja.monto_contado = datos.monto_contado
         caja.nota = datos.nota

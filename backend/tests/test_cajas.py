@@ -21,9 +21,14 @@ def resumen(cliente, caja):
     return cliente.get(f"/api/cajas/{caja['id']}").json()["resumen"]
 
 
-def cerrar(cliente, caja, contado, nota=None):
+def cerrar(cliente, caja, contado, nota=None, cerrada_por=None):
     return cliente.post(
-        f"/api/cajas/{caja['id']}/cerrar", json={"monto_contado": contado, "nota": nota}
+        f"/api/cajas/{caja['id']}/cerrar",
+        json={
+            "monto_contado": contado,
+            "nota": nota,
+            "cerrada_por": cerrada_por and cerrada_por["id"],
+        },
     )
 
 

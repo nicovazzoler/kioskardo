@@ -107,7 +107,7 @@ class Kiosko(Base):
 
 
 class Empleado(Base):
-    """No tiene usuario ni clave: se lo marca al abrir el turno para saber quién trabajó."""
+    """No tiene usuario: se lo marca al abrir el turno y atiende la caja con su PIN, si tiene."""
 
     __tablename__ = "empleados"
 
@@ -116,6 +116,8 @@ class Empleado(Base):
     nombre: Mapped[str] = mapped_column(String(80))
     # Dar de baja no borra: sus horas tienen que seguir apareciendo en el historial.
     activo: Mapped[bool] = mapped_column(server_default=text("true"))
+    # SHA-256 de "{id}:{pin}", como el código de admin. None: elegirlo para atender no pide nada.
+    pin_hash: Mapped[str | None] = mapped_column(String(64))
     creado_en: Mapped[datetime] = columna_creado_en()
 
 
@@ -190,6 +192,9 @@ class Caja(Base):
     # Lo que se contó físicamente al cerrar. El esperado se calcula con ventas y movimientos.
     monto_contado: Mapped[int | None] = mapped_column(BigInteger)
     nota: Mapped[str | None] = mapped_column(String(500))
+    # Quién atendía al abrir y al cerrar (el que hizo el arqueo). None si no había empleados.
+    abierta_por: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("empleados.id"))
+    cerrada_por: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("empleados.id"))
 
 
 class Presencia(Base):
@@ -216,6 +221,8 @@ class Venta(Base):
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     kiosko_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("kioskos.id"))
     caja_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("cajas.id"), index=True)
+    # Quién atendía la caja. None en las ventas de un turno sin empleados anotados.
+    empleado_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("empleados.id"))
     total: Mapped[int] = mapped_column(BigInteger)
     anulada: Mapped[bool] = mapped_column(default=False)
     creado_en: Mapped[datetime] = columna_creado_en()

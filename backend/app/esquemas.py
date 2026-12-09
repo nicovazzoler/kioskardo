@@ -66,6 +66,8 @@ class CodigoAdminGuardar(BaseModel):
 class EmpleadoGuardar(BaseModel):
     nombre: str = Field(min_length=1, max_length=80)
     activo: bool = True
+    # Sin el campo, el PIN queda como estaba: un pedido viejo de la cola no lo borra.
+    pin_hash: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
     @field_validator("nombre")
     @classmethod
@@ -164,6 +166,7 @@ class CajaAbrir(BaseModel):
     monto_inicial: Centavos
     # Viene del cliente: si se abrió sin conexión, la hora real es la del dispositivo.
     abierta_en: datetime | None = None
+    abierta_por: uuid.UUID | None = None
 
 
 class CajaLeer(BaseModel):
@@ -175,12 +178,15 @@ class CajaLeer(BaseModel):
     monto_inicial: int
     monto_contado: int | None
     nota: str | None
+    abierta_por: uuid.UUID | None
+    cerrada_por: uuid.UUID | None
 
 
 class CajaCerrar(BaseModel):
     monto_contado: Centavos
     nota: str | None = Field(default=None, max_length=500)
     cerrada_en: datetime | None = None
+    cerrada_por: uuid.UUID | None = None
 
 
 class ResumenCaja(BaseModel):
@@ -250,6 +256,7 @@ class VentaPagoCrear(BaseModel):
 class VentaCrear(BaseModel):
     caja_id: uuid.UUID
     creado_en: datetime
+    empleado_id: uuid.UUID | None = None
     items: list[VentaItemCrear] = Field(min_length=1)
     pagos: list[VentaPagoCrear] = Field(min_length=1)
 
@@ -290,6 +297,7 @@ class VentaLeer(BaseModel):
 
     id: uuid.UUID
     caja_id: uuid.UUID
+    empleado_id: uuid.UUID | None
     total: int
     anulada: bool
     creado_en: datetime

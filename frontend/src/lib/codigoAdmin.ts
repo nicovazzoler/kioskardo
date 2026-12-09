@@ -7,10 +7,11 @@ export const LARGO_CODIGO = 4
 
 // Es un freno para los empleados, no seguridad: el hash viaja a cada dispositivo para poder
 // pedir el código sin conexión, y 4 dígitos se adivinan probando las 10.000 combinaciones.
-export async function hashearCodigo(kioskoId: string, codigo: string): Promise<string> {
+// `id` es el del kiosko para el código de admin y el del empleado para su PIN.
+export async function hashearCodigo(id: string, codigo: string): Promise<string> {
   // crypto.subtle solo existe con https o en localhost.
   if (!crypto.subtle) throw new Error('El código necesita que la app se abra con https')
-  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${kioskoId}:${codigo}`))
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${id}:${codigo}`))
   return [...new Uint8Array(hash)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 

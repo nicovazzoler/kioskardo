@@ -3,7 +3,7 @@ import { AvisoDemo } from '../components/AvisoDemo'
 import { EstadoConexion } from '../components/EstadoConexion'
 import { IconoAjustes, IconoCaja, IconoCandado, IconoInventario, IconoPantalla, IconoVenta } from '../components/Iconos'
 import { Ingreso } from '../components/cuenta/Ingreso'
-import { IndicadorTurno } from '../components/turnos/IndicadorTurno'
+import { AtiendeCompacto, IndicadorTurno } from '../components/turnos/IndicadorTurno'
 import { useNecesitaClave } from '../lib/sesion'
 
 const SECCIONES = [
@@ -63,7 +63,10 @@ export function AppLayout() {
             <img src="/logo.svg" alt="" className="h-7 w-7" />
             Kioskardo
           </span>
-          <EstadoConexion />
+          <span className="flex min-w-0 items-center gap-4">
+            <AtiendeCompacto />
+            <EstadoConexion />
+          </span>
         </header>
         <AvisoDemo />
         {/* Sin padding: cada página decide el suyo (la venta usa todo el alto y ancho). */}
