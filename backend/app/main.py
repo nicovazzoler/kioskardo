@@ -13,6 +13,7 @@ from app.rutas import (
     cuenta,
     dispositivos,
     empleados,
+    exportar,
     kioskos,
     miembros,
     productos,
@@ -45,6 +46,7 @@ app.include_router(kioskos.router, dependencies=protegida)
 app.include_router(empleados.router, dependencies=protegida)
 app.include_router(dispositivos.router, dependencies=protegida)
 app.include_router(miembros.router, dependencies=protegida)
+app.include_router(exportar.router, dependencies=protegida)
 app.include_router(sesion.router)
 app.include_router(cuenta.router)
 app.include_router(sistema.router)
