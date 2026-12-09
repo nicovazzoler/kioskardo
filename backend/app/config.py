@@ -17,6 +17,8 @@ class Config(BaseSettings):
     google_client_id: str | None = None
     # Emails de Google que entran al panel del sistema, separados por coma.
     admin_emails: str | None = None
+    # Mail que muestran las páginas de privacidad y términos para consultas y pedidos de borrado.
+    contacto_email: str | None = None
     # Demo pública: no pide clave y vuelve a los datos de muestra al arrancar y cada noche.
     modo_demo: bool = False
     # Carpeta del frontend compilado (npm run build). Sin ella, el backend sirve solo la API.
@@ -28,7 +30,7 @@ class Config(BaseSettings):
         # Railway la da como postgresql:// y SQLAlchemy, sin el "+psycopg", busca otro driver.
         return re.sub(r"^postgres(ql)?://", "postgresql+psycopg://", url)
 
-    @field_validator("clave_acceso", "google_client_id", "frontend_dist")
+    @field_validator("clave_acceso", "google_client_id", "contacto_email", "frontend_dist")
     @classmethod
     def vacio_es_none(cls, valor: str | None) -> str | None:
         return valor or None

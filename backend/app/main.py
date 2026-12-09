@@ -66,6 +66,7 @@ def config_publica() -> dict[str, str | bool | None]:
         "google_client_id": config.google_client_id,
         "clave": config.clave_acceso is not None,
         "demo": config.modo_demo,
+        "contacto": config.contacto_email,
     }
 
 
