@@ -25,6 +25,7 @@ export interface LocalDelSistema {
   dispositivos: number
   usado_en: string | null
   creado_en: string
+  de_baja_en: string | null
 }
 
 // La credencial es el ID token que devuelve el botón de Google: vale una hora.
@@ -47,4 +48,11 @@ export function listarLocalesDelSistema(credencial: string): Promise<LocalDelSis
 
 export function crearLocal(credencial: string, datos: { nombre: string; direccion: string | null; email_duenio: string }) {
   return pedirApi<LocalDelSistema>('/sistema/locales', { method: 'POST', body: JSON.stringify({ credencial, ...datos }) })
+}
+
+export function cambiarBaja(credencial: string, kioskoId: string, deBaja: boolean): Promise<LocalDelSistema> {
+  return pedirApi<LocalDelSistema>(`/sistema/locales/${kioskoId}/${deBaja ? 'baja' : 'reactivar'}`, {
+    method: 'POST',
+    body: JSON.stringify({ credencial }),
+  })
 }
