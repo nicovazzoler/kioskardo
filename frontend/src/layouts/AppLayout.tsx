@@ -2,7 +2,7 @@ import { NavLink, Outlet } from 'react-router'
 import { AvisoDemo } from '../components/AvisoDemo'
 import { EstadoConexion } from '../components/EstadoConexion'
 import { IconoAjustes, IconoCaja, IconoCandado, IconoInventario, IconoPantalla, IconoVenta } from '../components/Iconos'
-import { IngresoClave } from '../components/IngresoClave'
+import { Ingreso } from '../components/cuenta/Ingreso'
 import { IndicadorTurno } from '../components/turnos/IndicadorTurno'
 import { useNecesitaClave } from '../lib/sesion'
 
@@ -71,7 +71,7 @@ export function AppLayout() {
           <Outlet />
         </main>
       </div>
-      {necesitaClave && <IngresoClave />}
+      {necesitaClave && <Ingreso />}
     </div>
   )
 }
