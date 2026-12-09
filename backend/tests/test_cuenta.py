@@ -19,6 +19,7 @@ from app.rutas import cuenta
 @pytest.fixture
 def con_google(monkeypatch):
     monkeypatch.setattr(config, "google_client_id", "cliente.apps.googleusercontent.com")
+    monkeypatch.setattr(config, "admin_emails", "admin@ejemplo.com, Otro@Ejemplo.com")
 
     def verificar(credencial):
         if credencial == "trucha":
@@ -36,11 +37,12 @@ def anonimo(cliente, con_google):
 
 
 def crear_local(cliente, credencial="marcelo", nombre="Kiosco Lucho"):
-    respuesta = cliente.post(
-        "/api/cuenta/locales", json={"credencial": credencial, "nombre": nombre}
-    )
+    """Lo da de alta el admin y el dueño entra con Google: queda como miembro."""
+    datos = {"credencial": "admin", "nombre": nombre, "email_duenio": f"{credencial}@ejemplo.com"}
+    respuesta = cliente.post("/api/sistema/locales", json=datos)
     assert respuesta.status_code == 200, respuesta.text
-    return respuesta.json()
+    locales = cliente.post("/api/cuenta/google", json={"credencial": credencial}).json()["locales"]
+    return next(local for local in locales if local["nombre"] == nombre)
 
 
 def vincular(cliente, local, credencial="marcelo", nombre="Tablet del mostrador", uso="caja"):
@@ -69,6 +71,7 @@ def test_la_primera_vez_crea_el_usuario_sin_locales(anonimo):
     assert respuesta.json() == {
         "usuario": {"nombre": "Marcelo", "email": "marcelo@ejemplo.com"},
         "locales": [],
+        "admin": False,
     }
 
 
@@ -76,11 +79,37 @@ def test_una_credencial_que_no_verifica_da_401(anonimo):
     assert anonimo.post("/api/cuenta/google", json={"credencial": "trucha"}).status_code == 401
 
 
-def test_crear_un_local_lo_deja_como_duenio(anonimo):
-    local = crear_local(anonimo)
-    assert local["rol"] == "duenio"
-    locales = anonimo.post("/api/cuenta/google", json={"credencial": "marcelo"}).json()["locales"]
-    assert [(x["nombre"], x["dispositivos"]) for x in locales] == [("Kiosco Lucho", 0)]
+def test_el_admin_da_de_alta_un_local_y_el_duenio_lo_ve_al_entrar(anonimo):
+    datos = {"credencial": "admin", "nombre": "Kiosco Lucho", "email_duenio": "Marcelo@Ejemplo.com"}
+    creado = anonimo.post("/api/sistema/locales", json=datos).json()
+    assert (creado["duenios"], creado["invitados"]) == ([], ["marcelo@ejemplo.com"])
+
+    cuenta = anonimo.post("/api/cuenta/google", json={"credencial": "marcelo"}).json()
+    assert [(x["nombre"], x["rol"], x["dispositivos"]) for x in cuenta["locales"]] == [
+        ("Kiosco Lucho", "duenio", 0)
+    ]
+    listado = anonimo.post("/api/sistema/locales/listar", json={"credencial": "admin"}).json()
+    lucho = next(local for local in listado if local["nombre"] == "Kiosco Lucho")
+    assert (lucho["duenios"], lucho["invitados"]) == (["marcelo@ejemplo.com"], [])
+
+
+def test_si_el_duenio_ya_tiene_cuenta_queda_como_miembro_en_el_acto(anonimo):
+    anonimo.post("/api/cuenta/google", json={"credencial": "marcelo"})
+    datos = {"credencial": "admin", "nombre": "Kiosco Lucho", "email_duenio": "marcelo@ejemplo.com"}
+    assert anonimo.post("/api/sistema/locales", json=datos).json()["duenios"] == [
+        "marcelo@ejemplo.com"
+    ]
+
+
+def test_el_panel_del_sistema_es_solo_para_los_admins(anonimo):
+    datos = {"credencial": "marcelo", "nombre": "Propio", "email_duenio": "marcelo@ejemplo.com"}
+    assert anonimo.post("/api/sistema/locales", json=datos).status_code == 403
+    assert (
+        anonimo.post("/api/sistema/locales/listar", json={"credencial": "marcelo"}).status_code
+        == 403
+    )
+    assert anonimo.post("/api/cuenta/google", json={"credencial": "admin"}).json()["admin"] is True
+    assert anonimo.post("/api/cuenta/google", json={"credencial": "otro"}).json()["admin"] is True
 
 
 def test_un_dispositivo_vinculado_usa_su_local(anonimo):

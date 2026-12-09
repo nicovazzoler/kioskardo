@@ -15,6 +15,8 @@ class Config(BaseSettings):
     clave_acceso: str | None = None
     # ID del cliente OAuth de Google. Con él, dueños y encargados entran con su cuenta de Google.
     google_client_id: str | None = None
+    # Emails de Google que entran al panel del sistema, separados por coma.
+    admin_emails: str | None = None
     # Demo pública: no pide clave y vuelve a los datos de muestra al arrancar y cada noche.
     modo_demo: bool = False
     # Carpeta del frontend compilado (npm run build). Sin ella, el backend sirve solo la API.
@@ -37,6 +39,11 @@ def requiere_sesion() -> bool:
     if config.modo_demo:
         return False
     return config.clave_acceso is not None or config.google_client_id is not None
+
+
+def es_admin(email: str) -> bool:
+    admins = {e.strip().lower() for e in (config.admin_emails or "").split(",") if e.strip()}
+    return email.lower() in admins
 
 
 def es_base_local(url: str) -> bool:

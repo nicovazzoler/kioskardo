@@ -56,3 +56,13 @@ export function periodos(ahora = new Date()): Periodo[] {
     { clave: 'mes-anterior', nombre: nombreDelMes(inicioDelAnterior), desde: inicioDelAnterior, hasta: inicioDelMes },
   ]
 }
+
+// "ahora", "hoy 11:20", "ayer 18:05" o "hace 23 días", contando días de Argentina.
+export function cuandoSeUso(iso: string, ahora = new Date()): string {
+  if (minutosEntre(iso, ahora) < 5) return 'ahora'
+  const diaArgentino = (fecha: Date) => Math.floor((fecha.getTime() - DESFASE_MS) / 86_400_000)
+  const dias = diaArgentino(ahora) - diaArgentino(new Date(iso))
+  if (dias === 0) return `hoy ${formatearHora(iso)}`
+  if (dias === 1) return `ayer ${formatearHora(iso)}`
+  return `hace ${dias} días`
+}
