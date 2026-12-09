@@ -33,7 +33,9 @@ class Config(BaseSettings):
 
 
 def requiere_sesion() -> bool:
-    """Sin clave ni Google (desarrollo, demo) la API queda abierta y hay un solo kiosko."""
+    """La demo y el desarrollo sin clave ni Google quedan abiertos, con un solo kiosko."""
+    if config.modo_demo:
+        return False
     return config.clave_acceso is not None or config.google_client_id is not None
 
 
