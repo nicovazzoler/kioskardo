@@ -1,15 +1,15 @@
 import { Outlet } from 'react-router'
-import { IngresoClave } from '../components/IngresoClave'
+import { Ingreso } from '../components/cuenta/Ingreso'
 import { useNecesitaClave } from '../lib/sesion'
 
-// Para las pantallas que van en otro dispositivo: sin menú, pero con el ingreso de la clave.
+// Para las pantallas que van en otro dispositivo: sin menú, pero con el ingreso.
 export function SinMenuLayout() {
   const necesitaClave = useNecesitaClave()
 
   return (
     <>
       <Outlet />
-      {necesitaClave && <IngresoClave />}
+      {necesitaClave && <Ingreso />}
     </>
   )
 }

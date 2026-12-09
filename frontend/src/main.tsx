@@ -11,6 +11,7 @@ import { CajaPage } from './pages/CajaPage'
 import { EscanerPage } from './pages/EscanerPage'
 import { InventarioPage } from './pages/InventarioPage'
 import { PantallaClientePage } from './pages/PantallaClientePage'
+import { SistemaPage } from './pages/SistemaPage'
 import { VentaPage } from './pages/VentaPage'
 
 const router = createBrowserRouter([
@@ -32,6 +33,7 @@ const router = createBrowserRouter([
       { path: '/escaner', element: <EscanerPage /> },
     ],
   },
+  { path: '/sistema', element: <SistemaPage /> },
 ])
 
 iniciarSincronizacion()

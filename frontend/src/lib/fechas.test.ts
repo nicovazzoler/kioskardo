@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatearDia, formatearDuracion, formatearHora, periodos } from './fechas'
+import { cuandoSeUso, formatearDia, formatearDuracion, formatearHora, periodos } from './fechas'
 
 describe('formatearHora', () => {
   it('muestra la hora de Argentina sin importar la zona del dispositivo', () => {
@@ -38,5 +38,18 @@ describe('periodos', () => {
   it('los meses van de medianoche a medianoche en Argentina', () => {
     expect([mes.nombre, mes.desde.toISOString(), mes.hasta.toISOString()]).toEqual(['Noviembre', '2026-11-01T03:00:00.000Z', '2026-12-01T03:00:00.000Z'])
     expect([anterior.nombre, anterior.desde.toISOString()]).toEqual(['Octubre', '2026-10-01T03:00:00.000Z'])
+  })
+})
+
+describe('cuandoSeUso', () => {
+  // Miércoles 9 de diciembre de 2026, 00:30 en Argentina.
+  const ahora = new Date('2026-12-09T03:30:00Z')
+
+  it('cuenta los días de Argentina, no los de UTC', () => {
+    expect(cuandoSeUso('2026-12-09T03:28:00Z', ahora)).toBe('ahora')
+    expect(cuandoSeUso('2026-12-09T03:10:00Z', ahora)).toBe('hoy 00:10')
+    // 02:50 UTC del 9 es 23:50 del 8 en Argentina.
+    expect(cuandoSeUso('2026-12-09T02:50:00Z', ahora)).toBe('ayer 23:50')
+    expect(cuandoSeUso('2026-11-16T15:00:00Z', ahora)).toBe('hace 23 días')
   })
 })

@@ -131,11 +131,15 @@ el frontend compilado. Backups: [backup/LEEME.md](backup/LEEME.md).
 | Variable | Valor |
 |---|---|
 | `DATABASE_URL` | URL de PostgreSQL. En Railway: `${{Postgres.DATABASE_URL}}` |
-| `CLAVE_ACCESO` | clave del kiosco. Obligatoria si la base no es local, salvo con `MODO_DEMO` |
-| `MODO_DEMO` | `1` para la demo pública: sin clave, con los datos de muestra al arrancar y todas las noches a las 05:00 (hora argentina). Código de admin fijo: 1234 |
+| `GOOGLE_CLIENT_ID` | ID de cliente OAuth (tipo "Aplicación web") de Google Cloud. Activa el ingreso con Google |
+| `ADMIN_EMAILS` | emails de Google, separados por coma, que entran a `/sistema` para crear locales e invitar a sus dueños |
+| `CLAVE_ACCESO` | clave única del kiosco, alternativa a Google para un solo local |
+| `MODO_DEMO` | `1` para la demo pública: sin ingreso, con los datos de muestra al arrancar y todas las noches a las 05:00 (hora argentina). Código de admin fijo: 1234 |
 | `PORT` | la pone Railway |
 
-Sin `CLAVE_ACCESO`, la API no pide clave: sirve para desarrollar.
+Fuera de la demo y con una base que no es local, hace falta `GOOGLE_CLIENT_ID` o `CLAVE_ACCESO`. Sin ninguna de las dos, la API no pide ingreso: sirve para desarrollar.
+
+En Google Cloud, el cliente OAuth necesita la URL de la app en "Orígenes autorizados de JavaScript".
 
 ## Comandos útiles
 
