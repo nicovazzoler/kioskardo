@@ -13,6 +13,8 @@ class Config(BaseSettings):
     database_url: str = "postgresql+psycopg://kioskardo:kioskardo@localhost:5432/kioskardo"
     # Sin clave la API queda abierta, que sirve para desarrollar. Con base remota es obligatoria.
     clave_acceso: str | None = None
+    # ID del cliente OAuth de Google. Con él, dueños y encargados entran con su cuenta de Google.
+    google_client_id: str | None = None
     # Demo pública: no pide clave y vuelve a los datos de muestra al arrancar y cada noche.
     modo_demo: bool = False
     # Carpeta del frontend compilado (npm run build). Sin ella, el backend sirve solo la API.
@@ -24,10 +26,15 @@ class Config(BaseSettings):
         # Railway la da como postgresql:// y SQLAlchemy, sin el "+psycopg", busca otro driver.
         return re.sub(r"^postgres(ql)?://", "postgresql+psycopg://", url)
 
-    @field_validator("clave_acceso", "frontend_dist")
+    @field_validator("clave_acceso", "google_client_id", "frontend_dist")
     @classmethod
     def vacio_es_none(cls, valor: str | None) -> str | None:
         return valor or None
+
+
+def requiere_sesion() -> bool:
+    """Sin clave ni Google (desarrollo, demo) la API queda abierta y hay un solo kiosko."""
+    return config.clave_acceso is not None or config.google_client_id is not None
 
 
 def es_base_local(url: str) -> bool:

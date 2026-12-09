@@ -1,0 +1,144 @@
+"""Login con Google y dispositivos vinculados. Google se reemplaza por una verificación falsa:
+la credencial es el nombre de la cuenta.
+"""
+
+import uuid
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from fastapi import HTTPException
+from fastapi.testclient import TestClient
+
+from app.config import config
+from app.cuentas import CuentaGoogle
+from app.main import app
+from app.modelos import Dispositivo
+from app.rutas import cuenta
+
+
+@pytest.fixture
+def con_google(monkeypatch):
+    monkeypatch.setattr(config, "google_client_id", "cliente.apps.googleusercontent.com")
+
+    def verificar(credencial):
+        if credencial == "trucha":
+            raise HTTPException(401, "No se pudo verificar la cuenta de Google")
+        return CuentaGoogle(
+            sub=f"sub-{credencial}", email=f"{credencial}@ejemplo.com", nombre=credencial.title()
+        )
+
+    monkeypatch.setattr(cuenta, "verificar_google", verificar)
+
+
+@pytest.fixture
+def anonimo(cliente, con_google):
+    return cliente
+
+
+def crear_local(cliente, credencial="marcelo", nombre="Kiosco Lucho"):
+    respuesta = cliente.post(
+        "/api/cuenta/locales", json={"credencial": credencial, "nombre": nombre}
+    )
+    assert respuesta.status_code == 200, respuesta.text
+    return respuesta.json()
+
+
+def vincular(cliente, local, credencial="marcelo", nombre="Tablet del mostrador", uso="caja"):
+    respuesta = cliente.post(
+        "/api/cuenta/dispositivos",
+        json={"credencial": credencial, "kiosko_id": local["id"], "nombre": nombre, "uso": uso},
+    )
+    assert respuesta.status_code == 200, respuesta.text
+    datos = respuesta.json()
+    return TestClient(app, headers={"Authorization": f"Bearer {datos['token']}"}), datos[
+        "dispositivo"
+    ]
+
+
+def test_la_config_dice_como_se_entra(anonimo):
+    assert anonimo.get("/api/config").json() == {
+        "google_client_id": "cliente.apps.googleusercontent.com",
+        "clave": False,
+        "demo": False,
+    }
+
+
+def test_la_primera_vez_crea_el_usuario_sin_locales(anonimo):
+    respuesta = anonimo.post("/api/cuenta/google", json={"credencial": "marcelo"})
+    assert respuesta.status_code == 200
+    assert respuesta.json() == {
+        "usuario": {"nombre": "Marcelo", "email": "marcelo@ejemplo.com"},
+        "locales": [],
+    }
+
+
+def test_una_credencial_que_no_verifica_da_401(anonimo):
+    assert anonimo.post("/api/cuenta/google", json={"credencial": "trucha"}).status_code == 401
+
+
+def test_crear_un_local_lo_deja_como_duenio(anonimo):
+    local = crear_local(anonimo)
+    assert local["rol"] == "duenio"
+    locales = anonimo.post("/api/cuenta/google", json={"credencial": "marcelo"}).json()["locales"]
+    assert [(x["nombre"], x["dispositivos"]) for x in locales] == [("Kiosco Lucho", 0)]
+
+
+def test_un_dispositivo_vinculado_usa_su_local(anonimo):
+    local = crear_local(anonimo)
+    tablet, dispositivo = vincular(anonimo, local)
+    assert dispositivo["este"] is True
+    assert tablet.get("/api/kiosko").json()["nombre"] == "Kiosco Lucho"
+    assert tablet.get("/api/productos").json() == []
+    assert [(d["nombre"], d["este"]) for d in tablet.get("/api/dispositivos").json()] == [
+        ("Tablet del mostrador", True)
+    ]
+
+
+def test_sin_token_o_con_uno_que_no_existe_no_se_entra(anonimo):
+    assert anonimo.get("/api/productos").status_code == 401
+    falso = TestClient(app, headers={"Authorization": "Bearer d1.no-existe"})
+    assert falso.get("/api/productos").status_code == 401
+
+
+def test_no_se_vincula_a_un_local_ajeno(anonimo):
+    local = crear_local(anonimo, credencial="marcelo")
+    respuesta = anonimo.post(
+        "/api/cuenta/dispositivos",
+        json={"credencial": "otro", "kiosko_id": local["id"], "nombre": "Celu", "uso": "caja"},
+    )
+    assert respuesta.status_code == 404
+
+
+def test_un_desvinculado_sube_lo_pendiente_pero_ya_no_lee(anonimo):
+    local = crear_local(anonimo)
+    tablet, _ = vincular(anonimo, local)
+    celu, del_celu = vincular(anonimo, local, nombre="Celu de Ana", uso="escaner")
+
+    assert tablet.post(f"/api/dispositivos/{del_celu['id']}/desvincular").status_code == 200
+    assert celu.get("/api/productos").status_code == 401
+    producto = {"nombre": "Vendido sin conexión", "precio_venta": 100}
+    assert celu.put(f"/api/productos/{uuid.uuid4()}", json=producto).status_code == 200
+    assert [d["nombre"] for d in tablet.get("/api/dispositivos").json()] == ["Tablet del mostrador"]
+
+
+def test_no_se_desvincula_un_dispositivo_de_otro_local(anonimo):
+    tablet, _ = vincular(anonimo, crear_local(anonimo, credencial="marcelo"))
+    _, ajeno = vincular(anonimo, crear_local(anonimo, credencial="jose"), credencial="jose")
+    assert tablet.post(f"/api/dispositivos/{ajeno['id']}/desvincular").status_code == 404
+
+
+def test_cambiar_el_uso_de_este_dispositivo(anonimo):
+    tablet, _ = vincular(anonimo, crear_local(anonimo))
+    respuesta = tablet.put("/api/dispositivos/este", json={"nombre": "Tablet", "uso": "pantalla"})
+    assert respuesta.status_code == 200
+    assert respuesta.json()["uso"] == "pantalla"
+
+
+def test_el_uso_se_marca_a_lo_sumo_una_vez_por_hora(anonimo, sesion):
+    tablet, dispositivo = vincular(anonimo, crear_local(anonimo))
+    guardado = sesion.get(Dispositivo, uuid.UUID(dispositivo["id"]))
+    guardado.usado_en = datetime.now(UTC) - timedelta(days=2)
+    sesion.flush()
+    tablet.get("/api/productos")
+    sesion.refresh(guardado)
+    assert guardado.usado_en > datetime.now(UTC) - timedelta(minutes=1)
