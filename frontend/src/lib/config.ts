@@ -4,6 +4,7 @@ export interface ConfigServidor {
   google_client_id: string | null
   clave: boolean
   demo: boolean
+  contacto: string | null
 }
 
 let pedido: Promise<ConfigServidor> | null = null

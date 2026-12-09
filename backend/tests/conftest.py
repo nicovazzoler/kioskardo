@@ -29,6 +29,7 @@ def sin_clave(monkeypatch):
     monkeypatch.setattr(config, "clave_acceso", None)
     monkeypatch.setattr(config, "google_client_id", None)
     monkeypatch.setattr(config, "admin_emails", None)
+    monkeypatch.setattr(config, "contacto_email", None)
 
 
 @pytest.fixture
