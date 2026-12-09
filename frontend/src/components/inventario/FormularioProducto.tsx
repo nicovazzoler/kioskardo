@@ -65,8 +65,9 @@ export function FormularioProducto({ productoId, codigoInicial, alCerrar, alEdit
   const producto = useLiveQuery(() => (productoId ? db.productos.get(productoId) : undefined), [productoId])
   const esAlta = !productoId
 
-  // Mientras el producto carga desde IndexedDB, no se muestra el formulario vacío.
-  if (!esAlta && !producto) return null
+  // Al cambiar de producto, useLiveQuery devuelve un instante el anterior. El formulario arma sus
+  // campos una sola vez al montarse: si se muestra antes de tiempo, edita el producto equivocado.
+  if (!esAlta && producto?.id !== productoId) return null
 
   const titulo = esAlta ? 'Nuevo producto' : 'Editar producto'
   const contenido = (
