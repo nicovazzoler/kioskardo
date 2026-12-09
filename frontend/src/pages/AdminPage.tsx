@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { CambiarCodigo } from '../components/admin/CambiarCodigo'
 import { DatosNegocio } from '../components/admin/DatosNegocio'
+import { DescargarDatos } from '../components/admin/DescargarDatos'
 import { ListaDispositivos } from '../components/admin/ListaDispositivos'
 import { ListaEncargados } from '../components/admin/ListaEncargados'
 import { ListaEmpleados } from '../components/admin/ListaEmpleados'
@@ -22,6 +23,7 @@ const SECCIONES = [
   { clave: 'dispositivos', nombre: 'Dispositivos', corto: 'Dispositivos' },
   { clave: 'negocio', nombre: 'Datos del negocio', corto: 'Negocio' },
   { clave: 'codigo', nombre: 'Código de admin', corto: 'Código' },
+  { clave: 'datos', nombre: 'Tus datos', corto: 'Datos' },
 ] as const
 
 type Seccion = (typeof SECCIONES)[number]['clave']
@@ -112,6 +114,7 @@ function PanelAdmin({ kiosko }: { kiosko: Kiosko }) {
         {seccion === 'dispositivos' && <ListaDispositivos local={kiosko.nombre} />}
         {seccion === 'negocio' && <DatosNegocio kiosko={kiosko} />}
         {seccion === 'codigo' && <CambiarCodigo kiosko={kiosko} />}
+        {seccion === 'datos' && <DescargarDatos />}
       </div>
     </section>
   )
