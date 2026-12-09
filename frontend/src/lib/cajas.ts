@@ -48,6 +48,14 @@ export async function cerrarCaja(caja: Caja, montoContado: number, nota: string 
 }
 
 // Lo que se contó al cerrar el último turno en este dispositivo: es con lo que arranca el siguiente.
+export function olvidarUltimoContado() {
+  try {
+    localStorage.removeItem(CLAVE_ULTIMO_CONTADO)
+  } catch {
+    // Sin almacenamiento no había nada guardado.
+  }
+}
+
 export function leerUltimoContado(): number | null {
   try {
     const guardado = localStorage.getItem(CLAVE_ULTIMO_CONTADO)

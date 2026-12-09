@@ -8,6 +8,7 @@ from datetime import datetime, time, timedelta
 from sqlalchemy.orm import Session
 
 from app.db import SesionLocal
+from app.modelos import Kiosko
 from app.sembrador import ARGENTINA, obtener_kiosko, sembrar, vaciar_datos
 from app.semilla import NOMBRE_KIOSKO
 
@@ -23,15 +24,14 @@ def hashear_codigo(kiosko_id: str, codigo: str) -> str:
     return hashlib.sha256(f"{kiosko_id}:{codigo}".encode()).hexdigest()
 
 
-def reiniciar(sesion: Session) -> None:
-    vaciar_datos(sesion)
-    kiosko = obtener_kiosko(sesion)
+def reiniciar(sesion: Session, kiosko: Kiosko) -> None:
+    vaciar_datos(sesion, kiosko.id)
     kiosko.nombre = NOMBRE_KIOSKO
     kiosko.direccion = "Av. Siempreviva 742"
     kiosko.telefono = None
     kiosko.pie_ticket = "¡Gracias por su compra!"
     kiosko.codigo_admin_hash = hashear_codigo(str(kiosko.id), CODIGO_ADMIN)
-    sembrar(sesion)
+    sembrar(sesion, kiosko)
 
 
 def segundos_hasta_el_reinicio(ahora: datetime) -> float:
@@ -43,7 +43,7 @@ def segundos_hasta_el_reinicio(ahora: datetime) -> float:
 
 def _reiniciar_con_sesion_propia() -> None:
     with SesionLocal() as sesion:
-        reiniciar(sesion)
+        reiniciar(sesion, obtener_kiosko(sesion))
 
 
 async def mantener_demo() -> None:
