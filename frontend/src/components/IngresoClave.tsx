@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { ErrorApi, pedirApi } from '../lib/api'
 import { botonPrimario, claseInput } from '../lib/estilos'
-import { guardarToken } from '../lib/sesion'
-import { sincronizar } from '../lib/sincronizacion'
+import { entrarConToken } from '../lib/locales'
 
 export function IngresoClave() {
   const [clave, setClave] = useState('')
@@ -15,8 +14,7 @@ export function IngresoClave() {
     setEnviando(true)
     try {
       const { token } = await pedirApi<{ token: string }>('/sesion', { method: 'POST', body: JSON.stringify({ clave }) })
-      guardarToken(token)
-      void sincronizar()
+      await entrarConToken(token)
     } catch (e) {
       setError(e instanceof ErrorApi && e.status === 401 ? 'Clave incorrecta' : 'No hay conexión con el servidor')
       setClave('')

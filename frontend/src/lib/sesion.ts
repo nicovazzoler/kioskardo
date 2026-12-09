@@ -22,6 +22,18 @@ export function guardarToken(token: string) {
   avisar(false)
 }
 
+// El token es "contenido.firma", con el contenido en base64url. Los de antes de que hubiera
+// varios kioskos no traen el kiosko: null.
+export function kioskoDelToken(token: string): string | null {
+  try {
+    const base64 = token.split('.')[0].replaceAll('-', '+').replaceAll('_', '/')
+    const contenido = JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')))
+    return typeof contenido.kiosko === 'string' ? contenido.kiosko : null
+  } catch {
+    return null
+  }
+}
+
 // La llama la API cuando el servidor contesta 401: la pantalla muestra el ingreso de la clave.
 export function pedirClave() {
   avisar(true)

@@ -184,6 +184,8 @@ def registrar_movimiento(
     caja = buscar_caja(sesion, kiosko_id, caja_id)
     existente = sesion.get(MovimientoCaja, datos.id)
     if existente is not None:
+        if existente.kiosko_id != kiosko_id:
+            raise HTTPException(404, "Movimiento no encontrado")
         return existente
 
     movimiento = MovimientoCaja(**datos.model_dump(), caja_id=caja.id, kiosko_id=kiosko_id)

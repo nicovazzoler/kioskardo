@@ -42,5 +42,6 @@ def guardar_codigo_admin(
 def reiniciar_demo(sesion: SesionDep, kiosko_id: KioskoIdDep) -> KioskoLeer:
     if not config.modo_demo:
         raise HTTPException(404)
-    demo.reiniciar(sesion)
-    return sesion.get(Kiosko, kiosko_id)
+    kiosko = sesion.get(Kiosko, kiosko_id)
+    demo.reiniciar(sesion, kiosko)
+    return kiosko

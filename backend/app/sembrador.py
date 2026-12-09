@@ -225,7 +225,8 @@ def exigir_base_local(url_texto: str) -> None:
 
 
 def obtener_kiosko(sesion: Session) -> Kiosko:
-    kiosko = sesion.scalar(select(Kiosko).limit(1))
+    """El primero, el mismo que usa la API sin clave (app/kiosko.py). Si no hay, lo crea."""
+    kiosko = sesion.scalar(select(Kiosko).order_by(Kiosko.creado_en).limit(1))
     if kiosko is None:
         kiosko = Kiosko(nombre=NOMBRE_KIOSKO)
         sesion.add(kiosko)
@@ -233,27 +234,22 @@ def obtener_kiosko(sesion: Session) -> Kiosko:
     return kiosko
 
 
-def vaciar_datos(sesion: Session) -> None:
-    """Borra todo menos el kiosko, en orden de claves foráneas."""
-    for modelo in (
-        MovimientoStock,
-        VentaPago,
-        VentaItem,
-        Venta,
-        MovimientoCaja,
-        Presencia,
-        Caja,
-        Empleado,
-        Producto,
-    ):
-        sesion.execute(delete(modelo))
+def vaciar_datos(sesion: Session, kiosko_id: uuid.UUID) -> None:
+    """Borra todo lo del kiosko menos el kiosko, en orden de claves foráneas."""
+    # Los ítems y los pagos no tienen kiosko_id: cuelgan de sus ventas.
+    ventas = select(Venta.id).where(Venta.kiosko_id == kiosko_id)
+    sesion.execute(delete(MovimientoStock).where(MovimientoStock.kiosko_id == kiosko_id))
+    sesion.execute(delete(VentaPago).where(VentaPago.venta_id.in_(ventas)))
+    sesion.execute(delete(VentaItem).where(VentaItem.venta_id.in_(ventas)))
+    for modelo in (Venta, MovimientoCaja, Presencia, Caja, Empleado, Producto):
+        sesion.execute(delete(modelo).where(modelo.kiosko_id == kiosko_id))
     sesion.flush()
 
 
-def hay_datos(sesion: Session) -> bool:
+def hay_datos(sesion: Session, kiosko_id: uuid.UUID) -> bool:
     return bool(
-        sesion.scalar(select(func.count()).select_from(Producto))
-        or sesion.scalar(select(func.count()).select_from(Venta))
+        sesion.scalar(select(func.count()).where(Producto.kiosko_id == kiosko_id))
+        or sesion.scalar(select(func.count()).where(Venta.kiosko_id == kiosko_id))
     )
 
 
@@ -464,14 +460,14 @@ def armar_presencias(
     return presencias
 
 
-def sembrar(sesion: Session) -> None:
+def sembrar(sesion: Session, kiosko: Kiosko) -> None:
     # La demo siembra varias veces en el mismo proceso: sin esto, lo vendido en la vuelta
-    # anterior se suma a las compras de esta y el stock crece en cada reinicio.
+    # anterior se suma a las compras de esta y el stock crece en cada reinicio. El id es
+    # nuevo en cada vuelta porque es la clave primaria: dos kioskos no pueden compartirlo.
     AZAR.seed(SEMILLA_AZAR)
     for articulo in CATALOGO:
         articulo.vendido = Decimal(0)
-
-    kiosko = obtener_kiosko(sesion)
+        articulo.id = uuid.uuid4()
     ahora = datetime.now(ARGENTINA)
     hoy = ahora.replace(hour=0, minute=0, second=0, microsecond=0)
 
@@ -586,14 +582,15 @@ def main() -> None:
 
     exigir_base_local(config.database_url)
     with SesionLocal() as sesion:
-        if hay_datos(sesion):
+        kiosko = obtener_kiosko(sesion)
+        if hay_datos(sesion, kiosko.id):
             if not argumentos.rehacer:
                 raise SystemExit(
                     "La base ya tiene productos o ventas. Para reemplazarlos: "
                     "python -m app.sembrador --rehacer"
                 )
-            vaciar_datos(sesion)
-        sembrar(sesion)
+            vaciar_datos(sesion, kiosko.id)
+        sembrar(sesion, kiosko)
 
 
 if __name__ == "__main__":
