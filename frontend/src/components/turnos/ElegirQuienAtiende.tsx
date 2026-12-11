@@ -37,7 +37,7 @@ export function ElegirQuienAtiende({ candidatos, actual = null, titulo = 'Â¿QuiÃ
                 onClick={() => elegir(empleado)}
                 aria-pressed={elegido?.id === empleado.id}
                 className={`flex w-full flex-col items-start rounded-lg border px-4 py-3 text-left ${
-                  elegido?.id === empleado.id ? 'border-ambar bg-elevado font-bold' : 'border-borde hover:border-tenue'
+                  elegido?.id === empleado.id ? 'border-acento bg-elevado font-bold' : 'border-borde hover:border-tenue'
                 }`}
               >
                 <span>{empleado.nombre}</span>

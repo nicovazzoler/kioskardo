@@ -26,12 +26,19 @@ class LineaEnVivo(BaseModel):
     cantidad: str = Field(max_length=20)
     detalle: str = Field(max_length=100)
     subtotal: Centavos
+    # Solo para pintar la línea en la pantalla del cliente.
+    categoria: str | None = Field(default=None, max_length=20)
 
 
 class VentaCobrada(BaseModel):
     id: str = Field(max_length=64)
     total: Centavos
     vuelto: Centavos
+
+
+class Atiende(BaseModel):
+    id: str = Field(max_length=64)
+    nombre: str = Field(max_length=100)
 
 
 class VentaEnVivo(BaseModel):
@@ -41,6 +48,7 @@ class VentaEnVivo(BaseModel):
     recibido: Centavos | None
     # La venta que se acaba de cobrar, hasta que se empieza otra.
     cobrada: VentaCobrada | None
+    atiende: Atiende | None = None
 
 
 class MensajeVenta(BaseModel):

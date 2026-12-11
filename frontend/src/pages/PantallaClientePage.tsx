@@ -1,10 +1,16 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
+import { Avatar } from '../components/Avatar'
 import { EstadoSala } from '../components/EstadoSala'
+import { IconoEfectivo, IconoTilde } from '../components/Iconos'
 import { usePantallaEncendida } from '../hooks/usePantallaEncendida'
 import { useVivo } from '../hooks/useVivo'
+import { CATEGORIAS, datosCategoria } from '../lib/categorias'
+import { db } from '../lib/db'
 import { formatearPesosCorto } from '../lib/dinero'
 import { botonSecundario } from '../lib/estilos'
 import { useKiosko } from '../lib/kiosko'
+import { MEDIOS_PAGO } from '../lib/mediosPago'
 import type { VentaEnVivo } from '../lib/vivo'
 
 const SALUDO_DESPUES_DE_MS = 20_000
@@ -30,16 +36,26 @@ export function PantallaClientePage() {
     return () => clearTimeout(espera)
   }, [idCobrada])
 
+  const atiende = venta?.atiende ?? null
+
   return (
-    <div className="flex h-full flex-col bg-fondo text-tinta">
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-6 py-5 md:px-10">
-        <span className="flex min-w-0 items-center gap-3">
-          <img src="/logo.svg" alt="" className="h-10 w-10 shrink-0" />
-          <span className="truncate font-display text-2xl font-semibold tracking-tight md:text-3xl">{kiosko?.nombre ?? 'Kioskardo'}</span>
+    <div className="relative flex h-full flex-col gap-6 overflow-hidden bg-fondo px-6 py-5 text-tinta md:px-10 md:py-9">
+      <header className="relative flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <span className="flex min-w-0 items-center gap-3.5">
+          <img src="/logo.svg" alt="" className="h-11 w-11 shrink-0" />
+          <span className="truncate text-xl font-bold md:text-[22px]">{kiosko?.nombre ?? 'Kioskardo'}</span>
         </span>
         <span className="flex shrink-0 items-center gap-4">
           <EstadoSala estado={estado} cajas={cajas} />
           <BotonPantallaCompleta />
+          {atiende && (
+            <span className="flex h-12 items-center gap-2.5 rounded-full bg-tarjeta pr-[18px] pl-1.5">
+              <Avatar id={atiende.id} nombre={atiende.nombre} />
+              <span className="text-lg text-tenue">
+                Te atiende <b className="text-tinta">{atiende.nombre.split(' ')[0]}</b>
+              </span>
+            </span>
+          )}
         </span>
       </header>
 
@@ -48,10 +64,7 @@ export function PantallaClientePage() {
       ) : cobrada && cobrada.id !== graciasVencidas ? (
         <Gracias total={cobrada.total} vuelto={cobrada.vuelto} />
       ) : (
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-          <p className="font-display text-6xl font-semibold tracking-tight md:text-7xl">¡Hola!</p>
-          <p className="text-2xl text-tenue">Esperando la próxima venta…</p>
-        </div>
+        <Hola />
       )}
     </div>
   )
@@ -60,6 +73,7 @@ export function PantallaClientePage() {
 function VentaEnCurso({ venta }: { venta: VentaEnVivo }) {
   const lista = useRef<HTMLUListElement>(null)
   const vuelto = venta.recibido !== null && venta.recibido >= venta.total ? venta.recibido - venta.total : null
+  const unidades = venta.items.length
 
   // El último producto que se agrega queda abajo: la lista baja sola para que se vea.
   useEffect(() => {
@@ -67,49 +81,149 @@ function VentaEnCurso({ venta }: { venta: VentaEnVivo }) {
   }, [venta.items.length])
 
   return (
-    <>
-      <ul ref={lista} className="min-h-0 flex-1 divide-y divide-linea overflow-y-auto px-6 md:px-10">
-        {venta.items.map((linea) => (
-          <li key={linea.id} className="flex items-center gap-3 py-4 md:gap-4">
-            <span className="w-16 shrink-0 text-lg font-bold text-ambar tabular-nums md:w-20 md:text-2xl">{linea.cantidad}</span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-xl font-semibold md:text-3xl">{linea.nombre}</p>
-              <p className="text-tenue md:text-lg">{linea.detalle}</p>
-            </div>
-            <span className="shrink-0 font-display text-xl font-semibold tracking-tight tabular-nums md:text-3xl">{formatearPesosCorto(linea.subtotal)}</span>
-          </li>
-        ))}
+    <div className="flex min-h-0 flex-1 flex-col gap-6 lg:flex-row lg:gap-7">
+      <ul ref={lista} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
+        {venta.items.map((linea, indice) => {
+          const ultima = indice === venta.items.length - 1
+          const cat = datosCategoria(linea.categoria)
+          return (
+            <li
+              key={linea.id}
+              className={`flex min-h-[88px] shrink-0 animate-entra items-center gap-4 rounded-[20px] py-3 pr-6 pl-3.5 md:gap-5 ${
+                ultima ? `${cat?.color ?? 'bg-tinta'} text-fondo` : (cat?.suave ?? 'bg-tarjeta')
+              }`}
+            >
+              <span
+                className={`flex h-[62px] min-w-[62px] shrink-0 items-center justify-center rounded-[15px] px-2 text-xl font-extrabold md:text-2xl ${
+                  ultima ? 'bg-black/12' : `${cat?.color ?? 'bg-elevado'} text-fondo`
+                }`}
+              >
+                {linea.cantidad}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-2xl font-bold md:text-[28px]">{linea.nombre}</p>
+                <p className={`truncate md:text-lg ${ultima ? 'text-black/70' : 'text-tenue'}`}>{ultima ? `Recién agregado · ${linea.detalle}` : linea.detalle}</p>
+              </div>
+              <span className="shrink-0 text-2xl font-extrabold tracking-tight md:text-[32px]">{formatearPesosCorto(linea.subtotal)}</span>
+            </li>
+          )
+        })}
       </ul>
-      <footer className="space-y-4 bg-panel px-6 py-6 md:px-10 md:py-8">
-        {vuelto !== null && (
-          <div className="flex flex-wrap items-baseline justify-between gap-2 text-2xl">
-            <span className="text-tenue">Paga con {formatearPesosCorto(venta.recibido!)}</span>
-            <span>
-              Vuelto <strong className="font-display text-4xl tracking-tight text-salvia tabular-nums">{formatearPesosCorto(vuelto)}</strong>
+
+      <section className="flex shrink-0 flex-col gap-4 rounded-[28px] bg-panel p-6 md:p-[30px] lg:w-[410px]">
+        <p className="flex justify-between text-lg text-tenue md:text-xl">
+          <span>Total a pagar</span>
+          <span>
+            {unidades} {unidades === 1 ? 'producto' : 'productos'}
+          </span>
+        </p>
+        <p key={venta.total} className="animate-pulso text-6xl font-extrabold tracking-tight whitespace-nowrap md:text-[84px] md:leading-none">
+          {formatearPesosCorto(venta.total)}
+        </p>
+        <span className="flex-1" />
+        {venta.recibido !== null && (
+          <div className="flex h-[70px] items-center gap-3.5 rounded-[18px] bg-elevado px-5">
+            <span className="flex h-[42px] w-[42px] items-center justify-center rounded-xl bg-acento text-fondo">
+              <IconoEfectivo tamano={24} />
             </span>
+            <span className="flex-1 text-xl">Efectivo</span>
+            <span className="text-2xl font-bold">{formatearPesosCorto(venta.recibido)}</span>
           </div>
         )}
-        <div className="flex items-baseline justify-between gap-4">
-          <span className="text-3xl text-tenue">Total</span>
-          <span className="font-display text-6xl font-semibold tracking-tight tabular-nums md:text-8xl">{formatearPesosCorto(venta.total)}</span>
-        </div>
-      </footer>
-    </>
+        {vuelto !== null && (
+          <div className="animate-pop rounded-[22px] bg-acento px-6 py-5 text-fondo">
+            <p className="text-xl font-semibold opacity-70">Tu vuelto</p>
+            <p className="text-6xl leading-none font-extrabold tracking-tight">{formatearPesosCorto(vuelto)}</p>
+          </div>
+        )}
+      </section>
+    </div>
   )
 }
 
 function Gracias({ total, vuelto }: { total: number; vuelto: number }) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-5 px-6 text-center">
-      <p className="font-display text-6xl font-semibold tracking-tight md:text-7xl">¡Gracias!</p>
-      <p className="text-3xl text-tinta-suave">Total {formatearPesosCorto(total)}</p>
-      {vuelto > 0 && (
-        <p className="text-3xl">
-          Tu vuelto <strong className="font-display text-6xl tracking-tight text-salvia tabular-nums">{formatearPesosCorto(vuelto)}</strong>
-        </p>
+    <>
+      <Confeti />
+      <div className="relative flex flex-1 flex-col items-center justify-center gap-6 text-center">
+        <span className="flex h-28 w-28 animate-pop items-center justify-center rounded-full bg-acento text-fondo">
+          <IconoTilde tamano={60} />
+        </span>
+        <p className="animate-sube text-7xl font-extrabold tracking-tighter md:text-[150px] md:leading-[.95]">¡Gracias!</p>
+        <div className="flex animate-sube flex-wrap justify-center gap-3.5 [animation-delay:150ms]">
+          <span className="flex min-w-[220px] flex-col gap-1 rounded-[22px] bg-tarjeta px-8 py-5">
+            <span className="text-lg text-tenue">Total</span>
+            <span className="text-5xl font-extrabold">{formatearPesosCorto(total)}</span>
+          </span>
+          {vuelto > 0 && (
+            <span className="flex min-w-[220px] flex-col gap-1 rounded-[22px] bg-acento px-8 py-5 text-fondo">
+              <span className="text-lg font-semibold opacity-70">Tu vuelto</span>
+              <span className="text-5xl font-extrabold">{formatearPesosCorto(vuelto)}</span>
+            </span>
+          )}
+        </div>
+        <p className="text-xl text-tenue md:text-2xl">¡Que tengas buen día!</p>
+      </div>
+    </>
+  )
+}
+
+function Hola() {
+  const productos = useLiveQuery(() => db.productos.filter((p) => p.activo).toArray(), [])
+  const categorias = CATEGORIAS.map((c) => ({ ...c, cantidad: productos?.filter((p) => p.categoria === c.valor).length ?? 0 })).filter((c) => c.cantidad > 0)
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-8 lg:flex-row lg:gap-10">
+      <div className={`flex animate-sube flex-col justify-center gap-5 ${categorias.length ? 'lg:w-[430px] lg:shrink-0' : 'flex-1 items-center text-center'}`}>
+        <p className="text-8xl leading-[.9] font-extrabold tracking-tighter md:text-[132px]">¡Hola!</p>
+        <p className="text-2xl leading-snug text-tenue md:text-[28px]">En un momento te muestro lo que vas llevando.</p>
+        <div className="mt-2 flex flex-wrap gap-2.5">
+          {MEDIOS_PAGO.map((m) => (
+            <span key={m.valor} className="flex h-11 items-center rounded-full bg-tarjeta px-[18px] text-lg font-semibold text-tinta-suave">
+              {m.nombre}
+            </span>
+          ))}
+        </div>
+      </div>
+      {categorias.length > 0 && (
+        <div className="flex min-h-0 flex-1 flex-col gap-4">
+          <p className="text-xl font-bold text-tenue">En el kiosco</p>
+          <ul className="grid min-h-0 flex-1 auto-rows-fr grid-cols-2 gap-3.5 md:grid-cols-3">
+            {categorias.slice(0, 6).map((c, indice) => (
+              <li key={c.valor} style={{ animationDelay: `${indice * 70}ms` }} className={`flex animate-sube flex-col justify-end gap-1 rounded-[22px] p-5 text-fondo ${c.color}`}>
+                <span className="text-2xl font-extrabold md:text-[28px]">{c.nombre}</span>
+                <span className="text-lg font-semibold opacity-70">
+                  {c.cantidad} {c.cantidad === 1 ? 'producto' : 'productos'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   )
+}
+
+const PUNTOS = [
+  [7, 18, 26, 'bg-salvia'],
+  [16, 65, 18, 'bg-rosa'],
+  [12, 82, 30, 'bg-lavanda'],
+  [84, 19, 24, 'bg-manteca'],
+  [91, 52, 34, 'bg-celeste'],
+  [79, 80, 18, 'bg-damasco'],
+  [27, 31, 14, 'bg-rosa'],
+  [73, 37, 16, 'bg-salvia'],
+] as const
+
+function Confeti() {
+  return PUNTOS.map(([x, y, tamano, color], indice) => (
+    <span
+      key={indice}
+      aria-hidden="true"
+      style={{ left: `${x}%`, top: `${y}%`, width: tamano, height: tamano, animationDelay: `${indice * 230}ms` }}
+      className={`absolute animate-flota ${indice % 3 ? 'rounded-full' : 'rounded-md'} ${color}`}
+    />
+  ))
 }
 
 // El navegador solo deja pasar a pantalla completa después de un toque: no se puede hacer solo.

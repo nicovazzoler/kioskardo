@@ -22,7 +22,7 @@ import { formatearCantidad } from '../lib/cantidad'
 import { CATEGORIAS, datosCategoria } from '../lib/categorias'
 import { db } from '../lib/db'
 import { formatearPesosCorto } from '../lib/dinero'
-import { botonPrimario, botonSecundario, rotulo } from '../lib/estilos'
+import { botonPrimario, botonSecundario } from '../lib/estilos'
 import { useEmpleados } from '../lib/empleados'
 import { describirLinea } from '../lib/lineaVenta'
 import type { Categoria, MedioPago, Producto, Venta, VentaPago } from '../lib/modelos'
@@ -95,8 +95,8 @@ function PuntoDeVenta({ cajaId }: { cajaId: string }) {
   }, [productos])
 
   const opcionesCategoria = [
-    { valor: null, nombre: 'Todos', marcador: 'border border-apagado', cantidad: productos?.length ?? 0 },
-    ...CATEGORIAS.map((c) => ({ valor: c.valor, nombre: c.nombre, marcador: c.color, cantidad: cantidadPorCategoria.get(c.valor) ?? 0 })),
+    { valor: null, nombre: 'Todos', color: null, cantidad: productos?.length ?? 0 },
+    ...CATEGORIAS.map((c) => ({ valor: c.valor, nombre: c.nombre, color: c.color, cantidad: cantidadPorCategoria.get(c.valor) ?? 0 })),
   ]
 
   const productoPorId = useMemo(() => new Map((productos ?? []).map((p) => [p.id, p])), [productos])
@@ -149,19 +149,20 @@ function PuntoDeVenta({ cajaId }: { cajaId: string }) {
     })
   }, [recibeDelCelu, codigosDelCelu])
 
+  const quienAtiende = atiende?.empleadoId ? (empleados?.find((e) => e.id === atiende.empleadoId) ?? null) : null
+
   const ventaEnVivo = useMemo<VentaEnVivo>(
     () => ({
-      items: carrito.items.map((item) => ({
-        id: item.id,
-        nombre: item.nombre,
-        subtotal: item.subtotal,
-        ...describirLinea(item, item.producto_id ? productoPorId.get(item.producto_id) : undefined),
-      })),
+      items: carrito.items.map((item) => {
+        const producto = item.producto_id ? productoPorId.get(item.producto_id) : undefined
+        return { id: item.id, nombre: item.nombre, subtotal: item.subtotal, categoria: producto?.categoria ?? null, ...describirLinea(item, producto) }
+      }),
       total: carrito.total,
       recibido: medio === 'efectivo' ? recibido : null,
       cobrada: ultimaVenta && { id: ultimaVenta.venta.id, total: ultimaVenta.venta.total, vuelto: ultimaVenta.vuelto },
+      atiende: quienAtiende && { id: quienAtiende.id, nombre: quienAtiende.nombre },
     }),
-    [carrito.items, carrito.total, medio, recibido, ultimaVenta, productoPorId],
+    [carrito.items, carrito.total, medio, recibido, ultimaVenta, productoPorId, quienAtiende],
   )
 
   useEffect(() => {
@@ -216,130 +217,113 @@ function PuntoDeVenta({ cajaId }: { cajaId: string }) {
   return (
     <div className="flex h-full">
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="space-y-2 px-4 pt-2 md:px-7 md:pt-4">
-          <div className="relative">
-            <div className="flex items-center border-b border-borde focus-within:border-ambar">
-              <label className="flex h-12 min-w-0 flex-1 items-center gap-3">
-                <span className="text-tenue">
-                  <IconoBuscar />
-                </span>
-                <input
-                  ref={inputBusqueda}
-                  type="search"
-                  autoFocus={tienePunteroFino}
-                  value={busqueda}
-                  onChange={(e) => setBusqueda(e.target.value)}
-                  onKeyDown={alPresionarEnBusqueda}
-                  placeholder="Escaneá o buscá un producto…"
-                  aria-label="Buscar producto"
-                  className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-apagado"
-                />
-                {tienePunteroFino && <span className="hidden text-xs text-apagado lg:inline">{buscando ? 'Enter = agregar' : 'Enter = cobrar'}</span>}
-              </label>
-              {camaraDisponible && (
-                <button
-                  onClick={() => setModal({ tipo: 'camara' })}
-                  className="-mr-2 flex h-12 w-12 items-center justify-center text-ambar hover:text-tinta"
-                  aria-label="Escanear con la cámara"
-                >
-                  <IconoCamara tamano={22} />
-                </button>
-              )}
-            </div>
+        <div className="flex flex-col gap-3 px-4 pt-2 md:gap-5 md:px-7 md:pt-6">
+          <div className="flex items-center gap-4">
+            <h1 className="hidden text-[22px] font-extrabold tracking-tight md:block">Venta</h1>
+            <label className="flex h-[46px] min-w-0 flex-1 items-center gap-2.5 rounded-xl bg-tarjeta px-4 text-tenue ring-1 ring-transparent focus-within:ring-acento">
+              <IconoBuscar tamano={18} />
+              <input
+                ref={inputBusqueda}
+                type="search"
+                autoFocus={tienePunteroFino}
+                value={busqueda}
+                onChange={(e) => setBusqueda(e.target.value)}
+                onKeyDown={alPresionarEnBusqueda}
+                placeholder="Buscá o escaneá un código"
+                aria-label="Buscar producto"
+                className="min-w-0 flex-1 bg-transparent text-[15px] text-tinta outline-none placeholder:text-apagado"
+              />
+              {tienePunteroFino && <span className="hidden text-xs text-apagado lg:inline">{buscando ? 'Enter = agregar' : 'Enter = cobrar'}</span>}
+            </label>
+            {camaraDisponible && (
+              <button
+                onClick={() => setModal({ tipo: 'camara' })}
+                className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-xl bg-tarjeta text-acento hover:text-tinta"
+                aria-label="Escanear con la cámara"
+              >
+                <IconoCamara tamano={22} />
+              </button>
+            )}
           </div>
 
           {codigoDesconocido && (
-            <div className="flex items-center justify-between gap-3 border-b border-error/50 py-2">
+            <div className="flex items-center justify-between gap-3 rounded-xl bg-error/12 px-4 py-2.5">
               <span className="text-error">
                 No existe el código <strong className="font-mono">{codigoDesconocido}</strong>
               </span>
-              <button onClick={() => setModal({ tipo: 'crear', codigo: codigoDesconocido })} className={`${botonPrimario} shrink-0 px-3 py-2 text-sm`}>
+              <button onClick={() => setModal({ tipo: 'crear', codigo: codigoDesconocido })} className={`${botonPrimario} shrink-0 px-4 py-2 text-sm`}>
                 Crear producto
               </button>
             </div>
           )}
 
-          <div className="-mx-4 flex gap-5 overflow-x-auto border-b border-linea px-4 [scrollbar-width:none] md:hidden">
-            {opcionesCategoria.map((opcion) => {
+          <div role="group" aria-label="Categorías" className="-mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0">
+            {opcionesCategoria.map((opcion, indice) => {
               const elegida = !buscando && categoria === opcion.valor
+              const apagada = !buscando && categoria !== null && !elegida
               return (
                 <button
                   key={opcion.nombre}
-                  onClick={() => elegirCategoria(opcion.valor)}
+                  onClick={() => elegirCategoria(elegida ? null : opcion.valor)}
                   aria-pressed={elegida}
-                  className={`flex h-11 shrink-0 items-center gap-2 text-sm ${elegida ? 'font-bold text-tinta' : 'text-tinta-suave'}`}
+                  style={{ animationDelay: `${indice * 40}ms` }}
+                  className={`flex h-16 w-28 shrink-0 animate-sube flex-col items-start justify-between rounded-[14px] p-2.5 text-left transition md:h-[88px] md:w-auto md:min-w-32 md:flex-1 ${
+                    opcion.color ? `${opcion.color} text-fondo` : 'bg-elevado text-tinta'
+                  } ${elegida ? '-translate-y-0.5 shadow-lg shadow-black/40' : ''} ${apagada ? 'opacity-35' : ''}`}
                 >
-                  <span className={`h-2.5 w-2.5 rounded-[2px] ${opcion.marcador}`} />
-                  {opcion.nombre}
-                  {elegida && <span className="text-xs text-ambar tabular-nums">{opcion.cantidad}</span>}
+                  <span className="hidden h-[26px] w-[26px] items-center justify-center rounded-lg bg-black/10 text-[13px] font-extrabold md:flex">
+                    {opcion.nombre[0]}
+                  </span>
+                  <span className="flex flex-col">
+                    <span className="text-sm leading-tight font-semibold">{opcion.nombre}</span>
+                    <span className="text-xs opacity-70">
+                      {opcion.cantidad} {opcion.cantidad === 1 ? 'producto' : 'productos'}
+                    </span>
+                  </span>
                 </button>
               )
             })}
           </div>
         </div>
 
-        <div className="flex min-h-0 flex-1 gap-7 px-4 md:px-7">
-          <nav aria-label="Categorías" className="hidden w-44 shrink-0 overflow-y-auto pb-4 md:block">
-            <p className={`${rotulo} py-3 text-apagado`}>Categorías</p>
-            <ul className="border-b border-linea">
-              {opcionesCategoria.map((opcion) => {
-                const elegida = !buscando && categoria === opcion.valor
-                return (
-                  <li key={opcion.nombre} className="border-t border-linea">
-                    <button
-                      onClick={() => elegirCategoria(opcion.valor)}
-                      aria-pressed={elegida}
-                      className={`flex h-11 w-full items-center gap-2.5 text-left text-sm ${elegida ? 'font-bold text-tinta' : 'text-tinta-suave hover:text-tinta'}`}
-                    >
-                      <span className={`h-2.5 w-2.5 shrink-0 rounded-[2px] ${opcion.marcador}`} />
-                      <span className="flex-1">{opcion.nombre}</span>
-                      <span className={`text-xs tabular-nums ${elegida ? 'text-ambar' : 'text-apagado'}`}>{opcion.cantidad}</span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-          </nav>
+        <section className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 md:px-7">
+          <div className="flex items-baseline gap-3 pt-4 pb-2.5">
+            <h2 className="min-w-0 truncate text-lg font-bold tracking-tight">
+              {buscando ? `Buscando «${busqueda.trim()}»` : (datosCategoria(categoria)?.nombre ?? 'Todos los productos')}
+            </h2>
+            <span className="shrink-0 text-sm text-tenue">
+              {visibles.length} {visibles.length === 1 ? 'producto' : 'productos'}
+            </span>
+          </div>
+          {visibles.length === 0 && (
+            <p className="rounded-xl bg-tarjeta px-4 py-6 text-tenue">
+              {!buscando ? 'Todavía no hay productos en esta categoría.' : pareceCodigoDeBarras(busqueda) ? 'Enter para buscar ese código.' : 'Ningún producto coincide.'}
+            </p>
+          )}
+          <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
+            {visibles.map((producto, indice) => (
+              <TarjetaProducto
+                key={producto.id}
+                destacada={buscando && indice === 0 && tienePunteroFino}
+                producto={producto}
+                linea={lineaPorProducto.get(producto.id)}
+                alAgregar={() => agregar(producto)}
+                alCambiarCantidad={carrito.cambiarCantidad}
+              />
+            ))}
+          </ul>
+        </section>
 
-          <section className="min-h-0 min-w-0 flex-1 overflow-y-auto pb-4">
-            <div className="flex items-baseline gap-3 pt-3 pb-2">
-              <h2 className="min-w-0 truncate font-display text-xl font-semibold tracking-tight md:text-2xl">
-                {buscando ? `Buscando «${busqueda.trim()}»` : (datosCategoria(categoria)?.nombre ?? 'Todos los productos')}
-              </h2>
-              <span className="shrink-0 text-sm text-tenue">
-                {visibles.length} {visibles.length === 1 ? 'producto' : 'productos'}
-              </span>
-            </div>
-            {visibles.length === 0 && (
-              <p className="border-t border-linea py-6 text-tenue">
-                {!buscando ? 'Todavía no hay productos en esta categoría.' : pareceCodigoDeBarras(busqueda) ? 'Enter para buscar ese código.' : 'Ningún producto coincide.'}
-              </p>
-            )}
-            <ul className="grid border-t border-linea empty:border-t-0 xl:grid-cols-2 xl:gap-x-8">
-              {visibles.map((producto, indice) => (
-                <FilaProducto
-                  key={producto.id}
-                  destacada={buscando && indice === 0 && tienePunteroFino}
-                  producto={producto}
-                  linea={lineaPorProducto.get(producto.id)}
-                  alAgregar={() => agregar(producto)}
-                  alCambiarCantidad={carrito.cambiarCantidad}
-                />
-              ))}
-            </ul>
-          </section>
-        </div>
-
-        <div className="border-t border-linea bg-panel px-4 py-3 lg:hidden">
+        <div className="bg-panel px-4 py-3 lg:hidden">
           {hayItems ? (
             <div className="flex items-center gap-3">
               <button onClick={() => setModal({ tipo: 'hoja' })} className="flex min-w-0 flex-1 flex-col text-left">
                 <span className="text-xs text-tenue">
                   {carrito.items.length} en la venta · <span className="underline">Ver venta</span>
                 </span>
-                <span className="font-display text-2xl font-semibold tracking-tight tabular-nums">{formatearPesosCorto(carrito.total)}</span>
+                <span className="text-2xl font-extrabold tracking-tight">{formatearPesosCorto(carrito.total)}</span>
               </button>
-              <button onClick={() => setModal({ tipo: 'hoja' })} className={`${botonPrimario} h-12 px-6`}>
+              <button onClick={() => setModal({ tipo: 'hoja' })} className={`${botonPrimario} h-12 px-7`}>
                 Cobrar
               </button>
             </div>
@@ -351,7 +335,7 @@ function PuntoDeVenta({ cajaId }: { cajaId: string }) {
                     Venta de {formatearPesosCorto(ultimaVenta.venta.total)}
                     {ultimaVenta.vuelto > 0 && (
                       <>
-                        {' · '}Vuelto <strong className="text-salvia">{formatearPesosCorto(ultimaVenta.vuelto)}</strong>
+                        {' · '}Vuelto <strong className="text-acento">{formatearPesosCorto(ultimaVenta.vuelto)}</strong>
                       </>
                     )}
                   </span>
@@ -374,7 +358,7 @@ function PuntoDeVenta({ cajaId }: { cajaId: string }) {
         </div>
       </div>
 
-      <aside className="hidden w-[324px] shrink-0 border-l border-linea p-6 lg:block">{panel(false)}</aside>
+      <aside className="hidden w-[360px] shrink-0 bg-panel p-[22px] lg:block">{panel(false)}</aside>
 
       {modal?.tipo === 'hoja' && (
         <Modal titulo="Venta actual" alCerrar={cerrarModal}>
@@ -447,7 +431,7 @@ function PuntoDeVenta({ cajaId }: { cajaId: string }) {
   )
 }
 
-interface FilaProps {
+interface TarjetaProps {
   producto: Producto
   // Con teclado, Enter agrega el primer resultado: se marca cuál es.
   destacada?: boolean
@@ -456,35 +440,38 @@ interface FilaProps {
   alCambiarCantidad: (id: string, cantidad: number) => void
 }
 
-function FilaProducto({ producto, destacada = false, linea, alAgregar, alCambiarCantidad }: FilaProps) {
+// Pintada entera cuando ya está en la venta; si no, con el color de su categoría de fondo.
+function TarjetaProducto({ producto, destacada = false, linea, alAgregar, alCambiarCantidad }: TarjetaProps) {
   const stock = etiquetaStock(producto)
+  const cat = datosCategoria(producto.categoria)
+  const llena = !!linea
+  const fondo = llena ? `${cat?.color ?? 'bg-tinta'} text-fondo` : `${cat?.suave ?? 'bg-tarjeta'} text-tinta`
+  const botonPaso = `flex h-8 w-8 items-center justify-center rounded-lg border text-base ${llena ? 'border-black/30' : 'border-tinta/25'}`
 
   return (
-    <li className={`flex min-h-14 items-center gap-2 border-b border-linea ${destacada ? '-mx-2 bg-panel px-2' : ''}`}>
-      <button onClick={alAgregar} className="flex min-w-0 flex-1 flex-col gap-0.5 py-2 text-left">
-        <span className="leading-snug font-semibold">{producto.nombre}</span>
-        <span className={`text-xs ${stock.alerta ? 'font-semibold text-ambar' : 'text-tenue'}`}>{stock.texto}</span>
+    <li className={`flex h-[136px] flex-col rounded-xl transition hover:-translate-y-0.5 active:scale-[.97] ${fondo} ${destacada ? 'ring-2 ring-acento' : ''}`}>
+      <button onClick={alAgregar} className="flex min-h-0 flex-1 flex-col gap-1 px-3.5 pt-3 text-left" aria-label={`Agregar ${producto.nombre}`}>
+        <span className={`flex items-center gap-1.5 text-xs font-semibold ${llena ? 'text-black/65' : (cat?.texto ?? 'text-tenue')}`}>
+          <span className={`h-[7px] w-[7px] rounded-full ${llena ? 'bg-fondo' : (cat?.color ?? 'bg-tenue')}`} />
+          {cat?.nombre ?? 'Sin categoría'}
+        </span>
+        <span className="line-clamp-2 text-[15px] leading-tight font-semibold">{producto.nombre}</span>
+        <span className={`text-sm ${llena ? 'text-black/70' : 'text-tinta-suave'}`}>{etiquetaPrecio(producto)}</span>
       </button>
-      <span className={`shrink-0 whitespace-nowrap ${producto.precio_libre ? 'text-sm text-tenue' : 'font-display font-semibold tabular-nums'}`}>
-        {etiquetaPrecio(producto)}
-      </span>
-      {linea ? (
-        <div className="flex w-24 shrink-0 items-center justify-end">
-          <button onClick={() => alCambiarCantidad(linea.id, linea.cantidad - 1)} aria-label="Uno menos" className="h-11 w-9 text-xl text-tinta-suave hover:text-tinta">
-            −
-          </button>
-          <span className="min-w-6 text-center font-bold text-ambar tabular-nums">{linea.cantidad}</span>
-          <button onClick={() => alCambiarCantidad(linea.id, linea.cantidad + 1)} aria-label="Uno más" className="h-11 w-9 text-xl text-ambar hover:text-tinta">
-            +
-          </button>
-        </div>
-      ) : (
-        <div className="flex w-24 shrink-0 justify-end">
-          <button onClick={alAgregar} aria-label={`Agregar ${producto.nombre}`} className="h-11 w-11 text-2xl text-ambar hover:text-tinta">
-            +
-          </button>
-        </div>
-      )}
+      <div className="flex h-10 shrink-0 items-center justify-between gap-2 px-3 pb-1">
+        {!linea && <span className={`min-w-0 truncate text-xs ${stock.alerta ? 'font-semibold text-error' : 'text-tenue'}`}>{stock.texto}</span>}
+        {linea && (
+          <span className="ml-auto flex shrink-0 items-center gap-1.5">
+            <button onClick={() => alCambiarCantidad(linea.id, linea.cantidad - 1)} aria-label={`Sacar uno de ${producto.nombre}`} className={botonPaso}>
+              −
+            </button>
+            <span className="min-w-4 text-center text-sm font-extrabold">{linea.cantidad}</span>
+            <button onClick={() => alCambiarCantidad(linea.id, linea.cantidad + 1)} aria-label={`Sumar uno de ${producto.nombre}`} className={botonPaso}>
+              +
+            </button>
+          </span>
+        )}
+      </div>
     </li>
   )
 }

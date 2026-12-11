@@ -3,10 +3,10 @@ import { useAhora } from '../../hooks/useAhora'
 import { elegirQuienAtiende, useAtiende } from '../../lib/atiende'
 import { useCajaAbierta } from '../../lib/cajas'
 import { useEmpleados } from '../../lib/empleados'
-import { rotulo } from '../../lib/estilos'
 import { formatearDuracion, formatearHora, minutosEntre } from '../../lib/fechas'
 import type { Caja, Empleado } from '../../lib/modelos'
 import { unirConY } from '../../lib/texto'
+import { Avatar } from '../Avatar'
 import { ElegirQuienAtiende } from './ElegirQuienAtiende'
 
 // Para la barra lateral: quién atiende, quiénes más están y desde cuándo está abierto el turno.
@@ -18,29 +18,34 @@ export function IndicadorTurno() {
   if (caja === undefined) return null
   if (caja === null) {
     return (
-      <div className="flex flex-col gap-0.5 border-t border-linea pt-3 pb-1">
-        <span className={`${rotulo} text-apagado`}>Turno</span>
-        <span className="text-sm text-tenue">Sin turno abierto</span>
+      <div className="rounded-2xl bg-tarjeta px-3 py-2.5">
+        <p className="text-sm font-semibold">Caja cerrada</p>
+        <p className="text-xs text-tenue">Sin turno abierto</p>
       </div>
     )
   }
 
   const desde = `desde ${formatearHora(caja.abierta_en)} · ${formatearDuracion(minutosEntre(caja.abierta_en, ahora))}`
+  const conAlguien = !!atiende && atiende.presentes.length > 0
   return (
-    <div className="flex flex-col gap-0.5 border-t border-linea pt-3 pb-1">
-      <span className={`${rotulo} text-apagado`}>{atiende?.presentes.length ? 'Atiende' : 'Turno'}</span>
-      {atiende && atiende.presentes.length > 0 && (
-        <span className="flex items-baseline justify-between gap-2">
-          <span className={atiende.empleadoId ? 'font-semibold text-tinta' : 'text-sm text-ambar'}>{atiende.empleadoId ? nombre : 'Sin elegir'}</span>
-          {cambiar && (
-            <button onClick={cambiar} className="text-sm font-semibold text-ambar hover:text-tinta">
-              {atiende.empleadoId ? 'Cambiar' : 'Elegir'}
-            </button>
-          )}
-        </span>
+    <div className="flex flex-col gap-2 rounded-2xl bg-tarjeta p-2.5">
+      <div className="flex items-center gap-2.5">
+        {atiende?.empleadoId && nombre ? (
+          <Avatar id={atiende.empleadoId} nombre={nombre} />
+        ) : (
+          <span className="h-9 w-9 shrink-0 rounded-full border border-dashed border-borde" aria-hidden="true" />
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold">{conAlguien ? (nombre ?? '¿Quién atiende?') : 'Turno abierto'}</p>
+          <p className="truncate text-xs text-tenue">{desde}</p>
+        </div>
+      </div>
+      {otros.length > 0 && <p className="text-xs text-tenue">Con {unirConY(otros)}</p>}
+      {cambiar && (
+        <button onClick={cambiar} className="h-8 rounded-full bg-elevado text-xs font-semibold text-acento hover:text-tinta">
+          {atiende?.empleadoId ? 'Cambiar quién atiende' : 'Elegir quién atiende'}
+        </button>
       )}
-      {otros.length > 0 && <span className="text-xs text-tenue">Con {unirConY(otros)}</span>}
-      <span className="text-xs text-tenue">{desde}</span>
       {modal}
     </div>
   )
@@ -56,7 +61,7 @@ export function AtiendeCompacto() {
     <>
       <button onClick={cambiar ?? undefined} disabled={!cambiar} className="min-w-0 truncate text-sm">
         <span className="text-tenue">Atiende </span>
-        <span className={atiende.empleadoId ? 'font-semibold' : 'text-ambar'}>{atiende.empleadoId ? nombre : 'elegir'}</span>
+        <span className={atiende.empleadoId ? 'font-semibold' : 'text-acento'}>{atiende.empleadoId ? nombre : 'elegir'}</span>
       </button>
       {modal}
     </>

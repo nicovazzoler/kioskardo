@@ -1,3 +1,4 @@
+import type { Categoria } from './modelos'
 import { leerToken, pedirClave } from './sesion'
 
 export type Rol = 'caja' | 'pantalla' | 'escaner'
@@ -8,6 +9,7 @@ export interface LineaEnVivo {
   cantidad: string
   detalle: string
   subtotal: number
+  categoria: Categoria | null
 }
 
 export interface VentaEnVivo {
@@ -15,6 +17,7 @@ export interface VentaEnVivo {
   total: number
   recibido: number | null
   cobrada: { id: string; total: number; vuelto: number } | null
+  atiende: { id: string; nombre: string } | null
 }
 
 export type MensajeServidor =

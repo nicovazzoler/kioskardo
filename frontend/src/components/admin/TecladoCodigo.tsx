@@ -55,7 +55,7 @@ export function TecladoCodigo({ alCompletar, mensajeError = 'Código incorrecto'
     <div className="flex flex-col items-center gap-4">
       <div role="status" aria-label={`Código: ${digitos.length} de ${LARGO_CODIGO} dígitos`} className="flex gap-4">
         {Array.from({ length: LARGO_CODIGO }, (_, indice) => (
-          <span key={indice} className={`flex h-12 w-10 items-center justify-center border-b-2 font-display text-3xl ${indice < digitos.length ? 'border-ambar' : 'border-borde'}`}>
+          <span key={indice} className={`flex h-12 w-10 items-center justify-center border-b-2 font-display text-3xl ${indice < digitos.length ? 'border-acento' : 'border-borde'}`}>
             {indice < digitos.length ? '•' : ''}
           </span>
         ))}

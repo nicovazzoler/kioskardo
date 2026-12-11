@@ -71,13 +71,13 @@ function EsteDispositivo({ dispositivo }: { dispositivo: Dispositivo }) {
         </div>
         {error && <p className="text-sm text-error">{error}</p>}
         {dispositivo.uso === 'pantalla' && (
-          <Link to="/pantalla" className="inline-block font-semibold text-ambar hover:text-tinta">
+          <Link to="/pantalla" className="inline-block font-semibold text-acento hover:text-tinta">
             Abrir la pantalla del cliente →
           </Link>
         )}
         {dispositivo.uso === 'escaner' &&
           (camaraDisponible ? (
-            <Link to="/escaner" className="inline-block font-semibold text-ambar hover:text-tinta">
+            <Link to="/escaner" className="inline-block font-semibold text-acento hover:text-tinta">
               Abrir el escáner →
             </Link>
           ) : (
@@ -97,7 +97,7 @@ function OtrosDispositivos() {
         <p className="mt-1 text-sm text-tenue">Se conecta en vivo con la caja abierta en la tablet. Los dos necesitan internet.</p>
       </div>
       <div className="grid sm:grid-cols-2 sm:gap-x-8">
-        <Link to="/pantalla" className="flex gap-3 border-b border-linea py-3 text-tinta hover:text-ambar">
+        <Link to="/pantalla" className="flex gap-3 border-b border-linea py-3 text-tinta hover:text-acento">
           <IconoPantalla tamano={24} />
           <span>
             <span className="block font-semibold">Pantalla del cliente</span>
@@ -105,7 +105,7 @@ function OtrosDispositivos() {
           </span>
         </Link>
         {camaraDisponible ? (
-          <Link to="/escaner" className="flex gap-3 border-b border-linea py-3 text-tinta hover:text-ambar">
+          <Link to="/escaner" className="flex gap-3 border-b border-linea py-3 text-tinta hover:text-acento">
             <IconoCamara tamano={24} />
             <span>
               <span className="block font-semibold">Escáner para la caja</span>
@@ -156,7 +156,7 @@ function Impresora() {
             ))}
           </div>
         </Campo>
-        <button type="button" onClick={() => imprimir(lineas)} className="-ml-2 rounded-md px-2 py-2.5 font-semibold text-ambar hover:bg-elevado">
+        <button type="button" onClick={() => imprimir(lineas)} className="-ml-2 rounded-md px-2 py-2.5 font-semibold text-acento hover:bg-elevado">
           Imprimir prueba
         </button>
         <div className="text-sm text-tenue">

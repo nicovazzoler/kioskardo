@@ -29,7 +29,7 @@ export function SistemaPage() {
       <header className="flex items-center gap-3 border-b border-linea px-4 py-3 md:px-6">
         <img src="/logo.svg" alt="" className="size-8" />
         <span className="font-display text-xl font-semibold tracking-tight">Kioskardo</span>
-        <span className={`${rotulo} text-ambar`}>Sistema</span>
+        <span className={`${rotulo} text-acento`}>Sistema</span>
       </header>
       <main className="mx-auto max-w-4xl space-y-8 px-4 py-8">
         {credencial && locales ? (

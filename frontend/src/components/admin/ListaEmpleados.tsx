@@ -69,7 +69,7 @@ export function ListaEmpleados() {
                   <>
                     <button
                       onClick={() => setConPinAbierto(empleado.id)}
-                      className={`h-11 text-sm ${empleado.pin_hash ? 'text-tenue underline underline-offset-4 hover:text-tinta' : 'font-semibold text-ambar hover:text-tinta'}`}
+                      className={`h-11 text-sm ${empleado.pin_hash ? 'text-tenue underline underline-offset-4 hover:text-tinta' : 'font-semibold text-acento hover:text-tinta'}`}
                     >
                       {empleado.pin_hash ? 'Cambiar PIN' : 'Poner PIN'}
                     </button>
@@ -81,7 +81,7 @@ export function ListaEmpleados() {
                     </button>
                   </>
                 ) : (
-                  <button onClick={() => void guardarEmpleado({ ...empleado, activo: true })} className="h-11 text-sm font-semibold text-ambar hover:text-tinta">
+                  <button onClick={() => void guardarEmpleado({ ...empleado, activo: true })} className="h-11 text-sm font-semibold text-acento hover:text-tinta">
                     Reactivar
                   </button>
                 )}

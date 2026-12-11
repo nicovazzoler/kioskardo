@@ -219,7 +219,7 @@ function Formulario({
             className={claseInput(hayDuplicado)}
           />
           {camaraDisponible && (
-            <button type="button" onClick={() => setCamara(true)} className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center text-ambar hover:text-tinta" aria-label="Escanear con cámara">
+            <button type="button" onClick={() => setCamara(true)} className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center text-acento hover:text-tinta" aria-label="Escanear con cámara">
               <IconoCamara />
             </button>
           )}
@@ -277,7 +277,7 @@ function Formulario({
                 <span className={`h-2.5 w-2.5 shrink-0 rounded-[2px] ${c.color}`} />
                 <span className="flex-1">{c.nombre}</span>
                 {elegida && (
-                  <span className="text-ambar">
+                  <span className="text-acento">
                     <IconoTilde tamano={16} />
                   </span>
                 )}
@@ -329,7 +329,7 @@ function Formulario({
       )}
 
       {intentoGuardar && !precioLibre && precio === 0 && (
-        <p className="text-sm text-ambar">Ojo: el precio es {formatearPesos(0)}.</p>
+        <p className="text-sm text-acento">Ojo: el precio es {formatearPesos(0)}.</p>
       )}
 
       <div className="flex flex-col gap-2 pt-2 md:flex-row-reverse">

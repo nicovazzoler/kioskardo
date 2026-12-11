@@ -40,8 +40,8 @@ export function VueltoOpcional({ total, recibido, alCambiar }: Props) {
             key={monto}
             type="button"
             onClick={() => elegir(monto)}
-            className={`rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums ${
-              !otro && recibido === monto ? 'bg-manteca text-fondo' : 'border border-borde text-tinta-suave hover:bg-elevado'
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+              !otro && recibido === monto ? 'bg-acento text-fondo' : 'bg-elevado text-tinta-suave hover:text-tinta'
             }`}
           >
             {formatearPesosCorto(monto)}
@@ -50,7 +50,7 @@ export function VueltoOpcional({ total, recibido, alCambiar }: Props) {
         <button
           type="button"
           onClick={() => (otro ? limpiar() : setOtro(true))}
-          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${otro ? 'bg-manteca text-fondo' : 'border border-borde text-tinta-suave hover:bg-elevado'}`}
+          className={`rounded-full px-3 py-1.5 text-xs font-semibold ${otro ? 'bg-acento text-fondo' : 'bg-elevado text-tinta-suave hover:text-tinta'}`}
         >
           Otro
         </button>
@@ -62,7 +62,7 @@ export function VueltoOpcional({ total, recibido, alCambiar }: Props) {
         <div className="flex items-baseline gap-3">
           <span className="text-sm">Vuelto</span>
           {recibido >= total ? (
-            <span className="font-display text-2xl font-semibold tracking-tight text-salvia tabular-nums">{formatearPesosCorto(recibido - total)}</span>
+            <span className="text-2xl font-extrabold tracking-tight text-acento">{formatearPesosCorto(recibido - total)}</span>
           ) : (
             <span className="text-sm font-semibold text-error">No alcanza</span>
           )}

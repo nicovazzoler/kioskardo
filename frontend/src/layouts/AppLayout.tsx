@@ -6,13 +6,23 @@ import { Ingreso } from '../components/cuenta/Ingreso'
 import { AtiendeCompacto, IndicadorTurno } from '../components/turnos/IndicadorTurno'
 import { useNecesitaClave } from '../lib/sesion'
 
-const SECCIONES = [
-  { ruta: '/', nombre: 'Venta', Icono: IconoVenta },
-  { ruta: '/inventario', nombre: 'Inventario', Icono: IconoInventario },
-  { ruta: '/caja', nombre: 'Caja', Icono: IconoCaja },
-  { ruta: '/ajustes', nombre: 'Ajustes', Icono: IconoAjustes },
-  { ruta: '/admin', nombre: 'Admin', Icono: IconoCandado },
+const GRUPOS = [
+  {
+    titulo: 'Mostrador',
+    secciones: [
+      { ruta: '/', nombre: 'Venta', Icono: IconoVenta },
+      { ruta: '/caja', nombre: 'Caja', Icono: IconoCaja },
+      { ruta: '/inventario', nombre: 'Inventario', Icono: IconoInventario },
+    ],
+  },
+  { titulo: 'Gestión', secciones: [{ ruta: '/admin', nombre: 'Admin', Icono: IconoCandado }] },
+  { titulo: 'Otros', secciones: [{ ruta: '/ajustes', nombre: 'Ajustes', Icono: IconoAjustes }] },
 ]
+
+const SECCIONES = GRUPOS.flatMap((g) => g.secciones)
+
+const claseItem = (activo: boolean) =>
+  `flex h-10 items-center gap-2.5 rounded-xl px-2.5 text-sm ${activo ? 'bg-elevado font-bold text-tinta' : 'font-medium text-tinta-suave hover:bg-tarjeta hover:text-tinta'}`
 
 // Celular: barra de navegación abajo, al alcance del pulgar.
 // Tablet/PC (md en adelante): barra lateral fija a la izquierda.
@@ -21,45 +31,57 @@ export function AppLayout() {
 
   return (
     <div className="flex h-full flex-col md:flex-row">
-      <nav className="order-last flex shrink-0 border-t border-linea bg-lateral pb-[env(safe-area-inset-bottom)] md:order-first md:w-48 md:flex-col md:border-t-0 md:border-r md:px-5 md:py-6">
-        <div className="hidden items-center gap-2.5 pb-6 md:flex">
-          <img src="/logo.svg" alt="" className="h-8 w-8" />
-          <span className="font-display text-xl font-semibold tracking-tight">Kioskardo</span>
+      <nav aria-label="Secciones" className="hidden w-[216px] shrink-0 flex-col bg-lateral px-3.5 pt-5 pb-4 md:flex">
+        <div className="flex items-center gap-2.5 px-1 pb-3">
+          <img src="/logo.svg" alt="" className="h-[34px] w-[34px]" />
+          <span className="text-[17px] font-extrabold tracking-tight">Kioskardo</span>
         </div>
+        {GRUPOS.map((grupo) => (
+          <div key={grupo.titulo} className="flex flex-col gap-0.5">
+            <p className="px-2.5 pt-3.5 pb-1.5 text-[11px] font-semibold text-apagado">{grupo.titulo}</p>
+            {grupo.secciones.map(({ ruta, nombre, Icono }) => (
+              <NavLink key={ruta} to={ruta} end={ruta === '/'} className={({ isActive }) => claseItem(isActive)}>
+                <Icono tamano={18} />
+                {nombre}
+              </NavLink>
+            ))}
+            {grupo.titulo === 'Otros' && (
+              <a href="/pantalla" target="_blank" className={claseItem(false)}>
+                <IconoPantalla tamano={18} />
+                Pantalla del cliente
+              </a>
+            )}
+          </div>
+        ))}
+        <div className="mt-auto flex flex-col gap-3 px-1">
+          <EstadoConexion />
+          <IndicadorTurno />
+        </div>
+      </nav>
+
+      <nav aria-label="Secciones" className="order-last flex shrink-0 bg-lateral pb-[env(safe-area-inset-bottom)] md:hidden">
         {SECCIONES.map(({ ruta, nombre, Icono }) => (
           <NavLink
             key={ruta}
             to={ruta}
             end={ruta === '/'}
-            className={({ isActive }) =>
-              `group flex flex-1 flex-col items-center gap-1 py-2 text-xs md:flex-none md:flex-row md:gap-3 md:py-2.5 md:text-[15px] ${
-                isActive ? 'font-semibold text-tinta' : 'text-tenue hover:text-tinta'
-              }`
-            }
+            className={({ isActive }) => `flex flex-1 flex-col items-center gap-1 py-2 text-xs ${isActive ? 'font-bold text-tinta' : 'text-tenue'}`}
           >
             {({ isActive }) => (
               <>
-                <span className={isActive ? 'text-ambar' : ''}>
-                  <Icono tamano={22} />
+                <span className={`flex h-7 w-12 items-center justify-center rounded-full ${isActive ? 'bg-acento text-fondo' : ''}`}>
+                  <Icono tamano={20} />
                 </span>
                 {nombre}
               </>
             )}
           </NavLink>
         ))}
-        <div className="mt-auto hidden flex-col gap-2 md:flex">
-          <a href="/pantalla" target="_blank" className="flex items-center gap-2.5 py-2.5 text-sm text-tinta-suave hover:text-tinta">
-            <IconoPantalla tamano={18} />
-            Pantalla del cliente
-          </a>
-          <IndicadorTurno />
-          <EstadoConexion />
-        </div>
       </nav>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-3 border-b border-linea px-4 py-3 md:hidden">
-          <span className="flex items-center gap-2 font-display text-lg font-semibold tracking-tight">
+        <header className="flex items-center justify-between gap-3 px-4 py-3 md:hidden">
+          <span className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
             <img src="/logo.svg" alt="" className="h-7 w-7" />
             Kioskardo
           </span>

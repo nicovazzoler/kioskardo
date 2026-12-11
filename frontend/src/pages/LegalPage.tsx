@@ -84,7 +84,7 @@ function Contacto({ config }: { config: ConfigServidor | null | undefined }) {
   return (
     <>
       escribí a{' '}
-      <a href={`mailto:${config.contacto}`} className="font-semibold text-ambar hover:text-tinta">
+      <a href={`mailto:${config.contacto}`} className="font-semibold text-acento hover:text-tinta">
         {config.contacto}
       </a>
     </>

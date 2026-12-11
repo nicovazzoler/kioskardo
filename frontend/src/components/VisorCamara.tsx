@@ -10,7 +10,7 @@ export function VisorCamara({ video, error }: Props) {
   return (
     <div className="relative overflow-hidden rounded-md bg-black">
       <video ref={video} className="aspect-[4/3] w-full object-cover" muted playsInline />
-      <div className="pointer-events-none absolute inset-x-8 top-1/2 h-0.5 -translate-y-1/2 bg-ambar/90" />
+      <div className="pointer-events-none absolute inset-x-8 top-1/2 h-0.5 -translate-y-1/2 bg-acento/90" />
     </div>
   )
 }

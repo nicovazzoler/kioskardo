@@ -2,17 +2,16 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import { pedirApi } from '../lib/api'
 import { db } from '../lib/db'
-import { rotulo } from '../lib/estilos'
 import { descartarRechazados } from '../lib/sincronizacion'
 
 type Estado = 'verificando' | 'conectado' | 'sin-conexion'
 
 const INTERVALO_MS = 30_000
 
-const ESTILOS: Record<Estado, { color: string; texto: string }> = {
-  verificando: { color: 'text-apagado', texto: 'Verificando…' },
-  conectado: { color: 'text-ok', texto: 'En línea' },
-  'sin-conexion': { color: 'text-error', texto: 'Sin conexión' },
+const ESTILOS: Record<Estado, { punto: string; texto: string }> = {
+  verificando: { punto: 'bg-apagado', texto: 'Verificando…' },
+  conectado: { punto: 'bg-ok', texto: 'En línea' },
+  'sin-conexion': { punto: 'bg-error', texto: 'Sin conexión' },
 }
 
 // Indicador de conexión con el backend y de cambios que todavía no se subieron.
@@ -40,7 +39,7 @@ export function EstadoConexion() {
   }, [])
 
   return (
-    <span className={`inline-flex flex-wrap items-center gap-x-3 gap-y-1 ${rotulo}`}>
+    <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-tenue">
       {rechazados.length > 0 && (
         <button
           onClick={() => {
@@ -54,8 +53,11 @@ export function EstadoConexion() {
           {rechazados.length} con error
         </button>
       )}
-      {enCola > 0 && <span className="text-ambar">{enCola} sin subir</span>}
-      <span className={ESTILOS[estado].color}>{ESTILOS[estado].texto}</span>
+      {enCola > 0 && <span className="text-acento">{enCola} sin subir</span>}
+      <span className="flex items-center gap-1.5">
+        <span className={`h-[7px] w-[7px] rounded-full ${ESTILOS[estado].punto}`} aria-hidden="true" />
+        {ESTILOS[estado].texto}
+      </span>
     </span>
   )
 }

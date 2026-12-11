@@ -6,7 +6,7 @@ export function Diferencia({ monto, grande = false }: { monto: number; grande?: 
     monto === 0
       ? ['Cuadra ✓', 'text-ok']
       : monto > 0
-        ? [`Sobran ${formatearPesosCorto(monto)}`, 'text-ambar']
+        ? [`Sobran ${formatearPesosCorto(monto)}`, 'text-acento']
         : [`Faltan ${formatearPesosCorto(-monto)}`, 'text-error']
   return <span className={`font-semibold tabular-nums ${color} ${grande ? 'font-display text-3xl' : ''}`}>{texto}</span>
 }

@@ -69,7 +69,7 @@ export function EscanerPage() {
 
       <div className="space-y-3 p-4">
         {!camaraDisponible ? (
-          <p className="py-3 text-ambar">Este navegador no puede leer códigos con la cámara. Usá Chrome en Android.</p>
+          <p className="py-3 text-acento">Este navegador no puede leer códigos con la cámara. Usá Chrome en Android.</p>
         ) : activa ? (
           <>
             <VisorCamara video={video} error={error} />
@@ -80,7 +80,7 @@ export function EscanerPage() {
         ) : (
           <button
             onClick={prender}
-            className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 rounded-md bg-tarjeta text-ambar hover:text-tinta"
+            className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 rounded-md bg-tarjeta text-acento hover:text-tinta"
           >
             <IconoCamara tamano={40} />
             <span className="text-lg font-semibold">Tocá para escanear</span>
