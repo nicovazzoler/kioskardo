@@ -112,6 +112,14 @@ def _si(valor: bool) -> str:
     return "Sí" if valor else ""
 
 
+def _nombres(sesion: Session, kiosko_id: uuid.UUID) -> dict[uuid.UUID | None, str]:
+    """Nombre de cada empleado por id; None (nadie atendía) queda vacío."""
+    filas = sesion.execute(
+        select(Empleado.id, Empleado.nombre).where(Empleado.kiosko_id == kiosko_id)
+    )
+    return {None: "", **{empleado_id: nombre for empleado_id, nombre in filas}}
+
+
 def _productos(sesion: Session, kiosko_id: uuid.UUID):
     columnas = [
         Columna("Código", 16),
@@ -154,10 +162,12 @@ def _ventas(sesion: Session, kiosko_id: uuid.UUID):
     columnas = [
         Columna("Fecha", 17, FECHA),
         Columna("N°", 11),
+        Columna("Atendió", 16),
         Columna("Total", 12, PESOS),
         *[Columna(nombre, 13, PESOS) for nombre in MEDIOS.values()],
         Columna("Anulada", 9),
     ]
+    nombres = _nombres(sesion, kiosko_id)
     pagos: dict[uuid.UUID, dict[MedioPago, int]] = defaultdict(dict)
     filas_pagos = sesion.execute(
         select(VentaPago.venta_id, VentaPago.medio, func.sum(VentaPago.monto))
@@ -174,6 +184,7 @@ def _ventas(sesion: Session, kiosko_id: uuid.UUID):
         [
             _local(v.creado_en),
             _numero(v.id),
+            nombres[v.empleado_id],
             _pesos(v.total),
             *[_pesos(pagos[v.id].get(medio)) for medio in MEDIOS],
             _si(v.anulada),
@@ -219,6 +230,8 @@ def _turnos(sesion: Session, kiosko_id: uuid.UUID):
         Columna("Apertura", 17, FECHA),
         Columna("Cierre", 17, FECHA),
         Columna("Empleados", 28),
+        Columna("Abrió", 16),
+        Columna("Cerró", 16),
         Columna("Inicial", 12, PESOS),
         Columna("Ventas", 8),
         Columna("Total vendido", 14, PESOS),
@@ -238,6 +251,7 @@ def _turnos(sesion: Session, kiosko_id: uuid.UUID):
     )
     for caja_id, nombre in filas_empleados:
         empleados[caja_id].add(nombre)
+    nombres = _nombres(sesion, kiosko_id)
     cajas = sesion.scalars(
         select(Caja).where(Caja.kiosko_id == kiosko_id).order_by(Caja.abierta_en)
     ).all()
@@ -250,6 +264,8 @@ def _turnos(sesion: Session, kiosko_id: uuid.UUID):
             _local(caja.abierta_en),
             _local(caja.cerrada_en),
             ", ".join(sorted(empleados[caja.id])),
+            nombres[caja.abierta_por],
+            nombres[caja.cerrada_por],
             _pesos(caja.monto_inicial),
             resumen.cantidad_ventas,
             _pesos(resumen.total_ventas),

@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { elegirQuienAtiende } from './atiende'
 import { db } from './db'
 import type { Caja, MovimientoCaja } from './modelos'
 import { encolar } from './sincronizacion'
@@ -12,7 +13,8 @@ export function useCajaAbierta(): Caja | null | undefined {
 
 const CLAVE_ULTIMO_CONTADO = 'kioskardo:ultimo-contado'
 
-export async function abrirCaja(montoInicial: number, empleadoIds: string[] = []) {
+// Quien abre queda atendiendo en este dispositivo.
+export async function abrirCaja(montoInicial: number, empleadoIds: string[] = [], abiertaPor: string | null = null) {
   const caja: Caja = {
     id: nuevoId(),
     abierta_en: new Date().toISOString(),
@@ -20,10 +22,13 @@ export async function abrirCaja(montoInicial: number, empleadoIds: string[] = []
     monto_inicial: montoInicial,
     monto_contado: null,
     nota: null,
+    abierta_por: abiertaPor,
+    cerrada_por: null,
   }
   await db.cajas.put(caja)
-  await encolar('PUT', `/cajas/${caja.id}`, { monto_inicial: montoInicial, abierta_en: caja.abierta_en }, 'cajas')
+  await encolar('PUT', `/cajas/${caja.id}`, { monto_inicial: montoInicial, abierta_en: caja.abierta_en, abierta_por: abiertaPor }, 'cajas')
   for (const empleadoId of empleadoIds) await sumarAlTurno(caja.id, empleadoId, caja.abierta_en)
+  if (abiertaPor) elegirQuienAtiende(caja.id, abiertaPor)
 }
 
 export async function registrarMovimiento(cajaId: string, tipo: MovimientoCaja['tipo'], monto: number, motivo: string) {
@@ -34,8 +39,8 @@ export async function registrarMovimiento(cajaId: string, tipo: MovimientoCaja['
 }
 
 // El servidor completa la salida de los que siguen en el turno; acá se hace lo mismo localmente.
-export async function cerrarCaja(caja: Caja, montoContado: number, nota: string | null): Promise<Caja> {
-  const cerrada: Caja = { ...caja, cerrada_en: new Date().toISOString(), monto_contado: montoContado, nota }
+export async function cerrarCaja(caja: Caja, montoContado: number, nota: string | null, cerradaPor: string | null): Promise<Caja> {
+  const cerrada: Caja = { ...caja, cerrada_en: new Date().toISOString(), monto_contado: montoContado, nota, cerrada_por: cerradaPor }
   await db.cajas.put(cerrada)
   await db.presencias.where('caja_id').equals(caja.id).filter((p) => p.salida === null).modify({ salida: cerrada.cerrada_en })
   try {
@@ -43,7 +48,7 @@ export async function cerrarCaja(caja: Caja, montoContado: number, nota: string 
   } catch {
     // Sin almacenamiento no hay sugerencia para el turno siguiente: no es grave.
   }
-  await encolar('POST', `/cajas/${caja.id}/cerrar`, { monto_contado: montoContado, nota, cerrada_en: cerrada.cerrada_en }, 'cajas')
+  await encolar('POST', `/cajas/${caja.id}/cerrar`, { monto_contado: montoContado, nota, cerrada_en: cerrada.cerrada_en, cerrada_por: cerradaPor }, 'cajas')
   return cerrada
 }
 

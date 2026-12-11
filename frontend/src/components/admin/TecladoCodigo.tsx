@@ -6,10 +6,11 @@ const TECLAS = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
 interface Props {
   // Devuelve si el código era el correcto; si no, se borra y se muestra el error.
   alCompletar: (codigo: string) => Promise<boolean>
+  mensajeError?: string
 }
 
 // Teclado en pantalla para la tablet; con teclado físico también se pueden tipear los números.
-export function TecladoCodigo({ alCompletar }: Props) {
+export function TecladoCodigo({ alCompletar, mensajeError = 'Código incorrecto' }: Props) {
   const [digitos, setDigitos] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [verificando, setVerificando] = useState(false)
@@ -18,7 +19,7 @@ export function TecladoCodigo({ alCompletar }: Props) {
     setVerificando(true)
     try {
       if (!(await alCompletar(codigo))) {
-        setError('Código incorrecto')
+        setError(mensajeError)
         setDigitos('')
       }
     } catch (e) {

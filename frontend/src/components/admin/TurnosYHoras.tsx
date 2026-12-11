@@ -113,7 +113,10 @@ function ListaTurnos({ cajas, ahora, nombre }: PropsTabla) {
               <span className="text-tenue md:font-display md:font-semibold md:text-tinta">{formatearDuracion(minutos)}</span>
               <span className="truncate text-right text-tinta-suave md:text-left">{quienes.join(', ') || '—'}</span>
               <span className="tabular-nums md:text-right">{formatearPesosCorto(caja.resumen.total_ventas)}</span>
-              <span className="text-right">{caja.monto_contado === null ? '—' : <Diferencia monto={caja.monto_contado - caja.resumen.efectivo_esperado} />}</span>
+              <span className="text-right">
+                {caja.monto_contado === null ? '—' : <Diferencia monto={caja.monto_contado - caja.resumen.efectivo_esperado} />}
+                {caja.cerrada_por && <span className="block text-xs text-tenue">cerró {nombre(caja.cerrada_por)}</span>}
+              </span>
             </li>
           )
         })}

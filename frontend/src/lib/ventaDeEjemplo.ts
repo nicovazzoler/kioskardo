@@ -4,6 +4,7 @@ import type { Venta } from './modelos'
 export const VENTA_DE_EJEMPLO: Venta = {
   id: '7f3a91c2-0000-4000-8000-000000000000',
   caja_id: '',
+  empleado_id: null,
   total: 1070000,
   anulada: false,
   creado_en: new Date().toISOString(),

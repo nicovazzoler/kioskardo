@@ -18,12 +18,13 @@ def pago(monto, medio="efectivo", recibido=None):
     return {"id": str(uuid.uuid4()), "medio": medio, "monto": monto, "recibido": recibido}
 
 
-def vender(cliente, caja, items, pagos, venta_id=None):
+def vender(cliente, caja, items, pagos, venta_id=None, empleado=None):
     return cliente.put(
         f"/api/ventas/{venta_id or uuid.uuid4()}",
         json={
             "caja_id": caja["id"],
             "creado_en": "2026-09-30T10:00:00-03:00",
+            "empleado_id": empleado and empleado["id"],
             "items": items,
             "pagos": pagos,
         },
