@@ -112,7 +112,7 @@ export function AbrirCaja({ montoSugerido, alAbrir, integrado = false }: Props) 
                     onClick={() => setQuienAbre(empleado.id)}
                     aria-pressed={abre?.id === empleado.id}
                     className={`h-10 rounded-full px-4 text-sm font-semibold transition ${
-                      abre?.id === empleado.id ? 'bg-tinta text-fondo' : 'bg-elevado text-tinta-suave hover:text-tinta'
+                      abre?.id === empleado.id ? 'bg-acento text-fondo' : 'bg-elevado text-tinta-suave hover:text-tinta'
                     }`}
                   >
                     {empleado.nombre}
