@@ -32,7 +32,7 @@ export function AjusteStock({ producto }: { producto: Producto }) {
     <section className="space-y-2 border-b border-linea pb-4">
       <div className="flex items-baseline gap-3">
         <span className="text-sm text-tenue">Stock</span>
-        <span className={`font-display text-3xl font-semibold tracking-tight tabular-nums ${bajo ? 'text-ambar' : ''}`}>{formatearCantidad(producto.stock, producto.unidad)}</span>
+        <span className={`font-display text-3xl font-semibold tracking-tight tabular-nums ${bajo ? 'text-acento' : ''}`}>{formatearCantidad(producto.stock, producto.unidad)}</span>
       </div>
       {bajo && producto.stock_minimo > 0 && (
         <p className="text-xs text-tinta-suave">Por debajo del mínimo de {formatearCantidad(producto.stock_minimo, producto.unidad)}</p>
@@ -46,7 +46,7 @@ export function AjusteStock({ producto }: { producto: Producto }) {
             onClick={() => setMotivo(motivo === a.motivo ? null : a.motivo)}
             aria-pressed={motivo === a.motivo}
             className={`h-10 text-sm font-semibold ${
-              motivo === a.motivo ? 'text-tinta shadow-[inset_0_-2px_0_var(--color-ambar)]' : a.motivo === 'compra' ? 'text-ok' : 'text-tinta-suave hover:text-tinta'
+              motivo === a.motivo ? 'text-tinta shadow-[inset_0_-2px_0_var(--color-acento)]' : a.motivo === 'compra' ? 'text-ok' : 'text-tinta-suave hover:text-tinta'
             }`}
           >
             {a.boton}

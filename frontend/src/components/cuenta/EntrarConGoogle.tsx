@@ -68,7 +68,7 @@ function PantallaEntrar({ clientId, alEntrar, error, alUsarClave }: { clientId: 
           <ol className="mt-6 hidden space-y-3 md:block">
             {VENTAJAS.map((ventaja, i) => (
               <li key={ventaja} className="flex gap-4 text-tinta-suave">
-                <span className="font-display text-ambar">{String(i + 1).padStart(2, '0')}</span>
+                <span className="font-display text-acento">{String(i + 1).padStart(2, '0')}</span>
                 {ventaja}
               </li>
             ))}
@@ -143,7 +143,7 @@ function SinLocales({ cuenta }: { cuenta: Cuenta }) {
         Kioskardo se usa por invitación. Si ya te dieron el alta, fijate que sea con este email: <span className="font-semibold text-tinta">{cuenta.usuario.email}</span>.
       </p>
       {cuenta.admin && (
-        <Link to="/sistema" className="inline-block font-semibold text-ambar hover:text-tinta">
+        <Link to="/sistema" className="inline-block font-semibold text-acento hover:text-tinta">
           Ir al panel del sistema →
         </Link>
       )}

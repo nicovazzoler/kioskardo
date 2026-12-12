@@ -103,7 +103,7 @@ export function InventarioPage() {
           </div>
         </div>
 
-        <label className="mt-3 flex h-12 items-center gap-3 border-b border-borde focus-within:border-ambar">
+        <label className="mt-3 flex h-12 items-center gap-3 border-b border-borde focus-within:border-acento">
           <span className="text-tenue">
             <IconoBuscar />
           </span>
@@ -124,7 +124,7 @@ export function InventarioPage() {
               {FILTROS.map((f) => (
                 <button key={f.valor} onClick={() => setFiltro(f.valor)} aria-pressed={filtro === f.valor} className={`h-11 shrink-0 text-sm ${claseOpcion(filtro === f.valor)}`}>
                   {f.nombre}{' '}
-                  <span className={`tabular-nums ${f.valor === 'stock-bajo' && cuantos(f) > 0 ? 'text-ambar' : 'font-normal text-tenue'}`}>{cuantos(f)}</span>
+                  <span className={`tabular-nums ${f.valor === 'stock-bajo' && cuantos(f) > 0 ? 'text-acento' : 'font-normal text-tenue'}`}>{cuantos(f)}</span>
                 </button>
               ))}
             </div>
@@ -217,11 +217,11 @@ function FilaProducto({ producto, elegido, alElegir }: { producto: Producto; ele
         <span className="flex min-w-0 items-center gap-2.5">
           <span className={`h-2.5 w-2.5 shrink-0 rounded-[2px] ${categoria ? categoria.color : 'border border-apagado'}`} title={categoria?.nombre ?? 'Sin categoría'} />
           <span className="min-w-0">
-            <span className={`block truncate font-semibold ${elegido ? 'text-ambar' : ''}`}>{producto.nombre}</span>
+            <span className={`block truncate font-semibold ${elegido ? 'text-acento' : ''}`}>{producto.nombre}</span>
             <span className="block truncate font-mono text-[11px] text-apagado">{producto.codigo_barras ?? 'sin código'}</span>
           </span>
         </span>
-        <span className={`justify-self-end text-sm tabular-nums ${bajo ? 'font-bold text-ambar' : ''}`}>
+        <span className={`justify-self-end text-sm tabular-nums ${bajo ? 'font-bold text-acento' : ''}`}>
           {producto.precio_libre ? <span className="text-apagado">—</span> : formatearCantidad(producto.stock, producto.unidad)}
         </span>
         <span className="text-right font-display font-semibold tabular-nums">

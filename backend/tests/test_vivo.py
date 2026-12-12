@@ -11,11 +11,13 @@ VENTA = {
             "cantidad": "2",
             "detalle": "2 × $1.500",
             "subtotal": 300000,
+            "categoria": "bebidas",
         }
     ],
     "total": 300000,
     "recibido": 500000,
     "cobrada": None,
+    "atiende": {"id": "e1", "nombre": "Ana"},
 }
 
 

@@ -34,7 +34,7 @@ export function ListaVentas({ ventas, nombreDe }: Props) {
                 </span>
                 {venta.empleado_id && <span className="hidden w-20 shrink-0 truncate text-sm text-tinta-suave sm:block">{nombreDe(venta.empleado_id) ?? '—'}</span>}
                 {venta.anulada ? (
-                  <span className={`${rotulo} text-ambar sm:w-44 sm:shrink-0`}>Anulada</span>
+                  <span className={`${rotulo} text-acento sm:w-44 sm:shrink-0`}>Anulada</span>
                 ) : (
                   <span className="hidden gap-3 sm:flex sm:w-44 sm:shrink-0">
                     {venta.pagos.map((p) => (

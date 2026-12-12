@@ -89,3 +89,30 @@ export const IconoCandado = (p: PropsIcono) => (
     <path d="M8 11V7a4 4 0 0 1 8 0v4" />
   </Icono>
 )
+
+export const IconoEfectivo = (p: PropsIcono) => (
+  <Icono {...p}>
+    <rect x="3" y="7" width="18" height="10" rx="1.5" />
+    <circle cx="12" cy="12" r="2.5" />
+    <path d="M6.5 10v4M17.5 10v4" />
+  </Icono>
+)
+
+export const IconoTarjeta = (p: PropsIcono) => (
+  <Icono {...p}>
+    <rect x="3" y="5.5" width="18" height="13" rx="2" />
+    <path d="M3 10h18M7 15h4" />
+  </Icono>
+)
+
+export const IconoTransferencia = (p: PropsIcono) => (
+  <Icono {...p}>
+    <path d="M4 8h13l-3-3M20 16H7l3 3" />
+  </Icono>
+)
+
+export const IconoQr = (p: PropsIcono) => (
+  <Icono {...p}>
+    <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2" />
+  </Icono>
+)

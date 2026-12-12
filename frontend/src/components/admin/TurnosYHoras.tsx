@@ -108,7 +108,7 @@ function ListaTurnos({ cajas, ahora, nombre }: PropsTabla) {
             <li key={caja.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-0.5 border-b border-linea py-2.5 text-sm md:grid-cols-[88px_120px_80px_minmax(0,1fr)_96px_120px] md:items-center">
               <span className="font-semibold">{formatearDia(caja.abierta_en)}</span>
               <span className="text-right text-tenue md:text-left">
-                {formatearHora(caja.abierta_en)} → {caja.cerrada_en ? formatearHora(caja.cerrada_en) : <span className="font-semibold text-ambar">abierto</span>}
+                {formatearHora(caja.abierta_en)} → {caja.cerrada_en ? formatearHora(caja.cerrada_en) : <span className="font-semibold text-acento">abierto</span>}
               </span>
               <span className="text-tenue md:font-display md:font-semibold md:text-tinta">{formatearDuracion(minutos)}</span>
               <span className="truncate text-right text-tinta-suave md:text-left">{quienes.join(', ') || '—'}</span>

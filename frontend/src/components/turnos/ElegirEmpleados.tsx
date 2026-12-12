@@ -24,7 +24,7 @@ export function ElegirEmpleados({ empleados, elegidos, alCambiar }: Props) {
             >
               <span className="flex-1">{empleado.nombre}</span>
               {elegido && (
-                <span className="text-ambar">
+                <span className="text-acento">
                   <IconoTilde tamano={20} />
                 </span>
               )}

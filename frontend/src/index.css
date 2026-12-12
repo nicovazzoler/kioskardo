@@ -1,39 +1,75 @@
 @import "tailwindcss";
-@import "@fontsource-variable/dm-sans";
-@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/archivo";
+@import "@fontsource/ibm-plex-mono/500.css";
 
 @theme {
   /* Superficies, de la más oscura a la más clara. */
-  --color-lateral: #0b111c;
-  --color-fondo: #0f1626;
-  --color-panel: #131c2e;
-  --color-tarjeta: #172236;
-  --color-elevado: #1d2a41;
-  --color-linea: #222f47;
-  --color-borde: #2d3c58;
+  --color-lateral: #0e0e0d;
+  --color-fondo: #121211;
+  --color-panel: #1b1b19;
+  --color-tarjeta: #1c1c1a;
+  --color-elevado: #262623;
+  --color-linea: #2a2a27;
+  --color-borde: #3a3a36;
 
   /* Texto sobre las superficies oscuras. */
-  --color-tinta: #eef2f9;
-  --color-tinta-suave: #c9d3e4;
-  --color-tenue: #93a1ba;
-  --color-apagado: #7a89a4;
+  --color-tinta: #f2f1ec;
+  --color-tinta-suave: #cfcdc5;
+  --color-tenue: #a6a49c;
+  --color-apagado: #8f8d86;
 
-  --color-ambar: #e8a85c;
-  --color-ok: #9bcb9f;
-  --color-error: #f2a7a0;
+  --color-acento: #a8e6c9;
+  --color-ok: #a8e6c9;
+  --color-error: #f4a3a0;
 
-  /* Pasteles: van con texto oscuro (fondo) encima. */
-  --color-salvia: #bfd8c4;
-  --color-rosa: #f2c4c4;
-  --color-manteca: #f3d9a4;
-  --color-lavanda: #d9cbea;
-  --color-damasco: #ebcda8;
-  --color-celeste: #c6dce6;
-  --color-durazno: #f2bca4;
-  --color-arena: #ddd3c7;
+  /* Colores vivos: van con texto oscuro encima, o al 12% de fondo con su color de texto. */
+  --color-salvia: #a8e6c9;
+  --color-rosa: #f7b8d2;
+  --color-manteca: #f4dc8c;
+  --color-lavanda: #c9bcf5;
+  --color-damasco: #f6c2a2;
+  --color-celeste: #a9d4f5;
+  --color-durazno: #f5a98f;
+  --color-arena: #ddd5c6;
 
-  --font-sans: "DM Sans Variable", system-ui, sans-serif;
-  --font-display: "Space Grotesk Variable", system-ui, sans-serif;
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --font-display: "Archivo Variable", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --animate-sube: sube 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-entra: entra 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pop: pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  --animate-flota: flota 3.2s ease-in-out infinite;
+  --animate-pulso: pulso 0.25s ease-out;
+
+  @keyframes sube {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  @keyframes entra {
+    from {
+      opacity: 0;
+      transform: translateX(-18px);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+  @keyframes pulso {
+    50% {
+      transform: scale(1.06);
+    }
+  }
+  @keyframes flota {
+    50% {
+      transform: translateY(-12px);
+    }
+  }
 }
 
 html,
@@ -45,6 +81,16 @@ body,
 body {
   @apply bg-fondo font-sans text-tinta antialiased;
   color-scheme: dark;
+  font-variant-numeric: tabular-nums;
   /* Evita el zoom por doble toque en botones: en caja se toca rápido y seguido. */
   touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

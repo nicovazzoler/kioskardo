@@ -53,7 +53,7 @@ export function EnElTurno({ cajaId }: { cajaId: string }) {
                   void sumarAlTurno(cajaId, empleado.id)
                   setSumando(false)
                 }}
-                className="h-10 font-semibold text-ambar hover:text-tinta"
+                className="h-10 font-semibold text-acento hover:text-tinta"
               >
                 {empleado.nombre}
               </button>
@@ -63,7 +63,7 @@ export function EnElTurno({ cajaId }: { cajaId: string }) {
             </button>
           </div>
         ) : (
-          <button onClick={() => setSumando(true)} className="mt-1 h-10 text-sm font-semibold text-ambar hover:text-tinta">
+          <button onClick={() => setSumando(true)} className="mt-1 h-10 text-sm font-semibold text-acento hover:text-tinta">
             + Sumar a alguien al turno
           </button>
         ))}

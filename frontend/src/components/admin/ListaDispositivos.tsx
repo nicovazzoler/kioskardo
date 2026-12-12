@@ -50,7 +50,7 @@ export function ListaDispositivos({ local }: { local: string }) {
               </p>
             </div>
             {d.este ? (
-              <span className={`${rotulo} text-ambar`}>Este</span>
+              <span className={`${rotulo} text-acento`}>Este</span>
             ) : confirmando === d.id ? (
               <div className="flex shrink-0 gap-3 text-sm">
                 <button onClick={() => setConfirmando(null)} className="text-tenue hover:text-tinta">

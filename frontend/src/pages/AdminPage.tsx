@@ -36,7 +36,7 @@ export function AdminPage() {
   useEffect(() => () => cambiarDesbloqueo(false), [])
 
   if (kiosko === undefined) {
-    return <p className="p-6 text-ambar">Los datos del negocio se cargan la primera vez que la app se conecta al servidor. Revisá la conexión.</p>
+    return <p className="p-6 text-acento">Los datos del negocio se cargan la primera vez que la app se conecta al servidor. Revisá la conexión.</p>
   }
   if (kiosko.codigo_admin_hash && !desbloqueado) return <PedirCodigo kiosko={kiosko} />
   return <PanelAdmin kiosko={kiosko} />
@@ -101,9 +101,9 @@ function PanelAdmin({ kiosko }: { kiosko: Kiosko }) {
 
       <div className="min-w-0 flex-1">
         {!kiosko.codigo_admin_hash && seccion !== 'codigo' && (
-          <p className="mb-6 border-l-2 border-ambar py-1 pl-3 text-sm text-tinta-suave">
+          <p className="mb-6 border-l-2 border-acento py-1 pl-3 text-sm text-tinta-suave">
             Admin está abierto: cualquiera puede entrar, anular ventas y cambiar precios.{' '}
-            <button onClick={() => setSeccion('codigo')} className="font-semibold text-ambar hover:text-tinta">
+            <button onClick={() => setSeccion('codigo')} className="font-semibold text-acento hover:text-tinta">
               Poner un código
             </button>
           </p>
