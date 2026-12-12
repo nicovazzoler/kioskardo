@@ -3,12 +3,14 @@ import { useState } from 'react'
 import { DetalleResumen } from '../components/caja/DetalleResumen'
 import { ListaMovimientos } from '../components/caja/ListaMovimientos'
 import { ListaVentas } from '../components/caja/ListaVentas'
-import { ModalCierre } from '../components/caja/ModalCierre'
 import { ModalMovimiento } from '../components/caja/ModalMovimiento'
+import { PanelCierre } from '../components/caja/PanelCierre'
 import { ResultadoCierre } from '../components/caja/ResultadoCierre'
 import { ElegirQuienAtiende } from '../components/turnos/ElegirQuienAtiende'
 import { EnElTurno } from '../components/turnos/EnElTurno'
 import { AbrirCaja } from '../components/venta/AbrirCaja'
+import { Avatar } from '../components/Avatar'
+import { Modal } from '../components/Modal'
 import { useAhora } from '../hooks/useAhora'
 import { elegirQuienAtiende, useAtiende, vendidoPorEmpleado } from '../lib/atiende'
 import { cerrarCaja, useCajaAbierta } from '../lib/cajas'
@@ -17,8 +19,9 @@ import { formatearPesosCorto } from '../lib/dinero'
 import { useEmpleados } from '../lib/empleados'
 import { formatearDia, formatearDuracion, formatearHora, minutosEntre } from '../lib/fechas'
 import type { Caja, Presencia, ResumenCaja, TipoMovimientoCaja } from '../lib/modelos'
+import { botonPrimario } from '../lib/estilos'
+import { colorDePersona } from '../lib/personas'
 import { calcularResumen } from '../lib/resumenCaja'
-import { botonPrimario, botonSecundario, claseOpcion, rotulo } from '../lib/estilos'
 
 export function CajaPage() {
   const caja = useCajaAbierta()
@@ -49,6 +52,8 @@ function CajaAbierta({ caja, alCerrar }: Props) {
   const movimientos = useLiveQuery(() => db.movimientosCaja.where('caja_id').equals(caja.id).reverse().sortBy('creado_en'), [caja.id])
   const [pestania, setPestania] = useState<Pestania>('ventas')
   const [modal, setModal] = useState<TipoMovimientoCaja | 'quien-cierra' | 'cierre' | null>(null)
+  // Si se tocó "Cerrar caja" sin nadie elegido, el arqueo espera acá a que se elija quién cierra.
+  const [arqueoPendiente, setArqueoPendiente] = useState<{ contado: number; nota: string | null } | null>(null)
   const ahora = useAhora()
   const atiende = useAtiende(caja.id)
   const empleados = useEmpleados()
@@ -57,82 +62,123 @@ function CajaAbierta({ caja, alCerrar }: Props) {
   const resumen = calcularResumen(caja, ventas, movimientos)
   const nombreDe = (id: string | null) => empleados.find((e) => e.id === id)?.nombre ?? null
   const vendido = [...vendidoPorEmpleado(ventas)].sort(([, a], [, b]) => b.total - a.total)
+  const maximo = vendido[0]?.[1].total ?? 0
+  const presentes = empleados.filter((e) => atiende.presentes.includes(e.id))
+  const cierra = atiende.empleadoId ? { id: atiende.empleadoId, nombre: nombreDe(atiende.empleadoId) ?? '—' } : null
 
-  // El arqueo queda a nombre de quien atiende: si nadie está elegido, se pregunta antes.
-  const empezarCierre = () => setModal(atiende.empleadoId === null && atiende.presentes.length > 0 ? 'quien-cierra' : 'cierre')
-
-  const cerrar = async (montoContado: number, nota: string | null) => {
-    const cerrada = await cerrarCaja(caja, montoContado, nota, atiende.empleadoId)
+  const cerrar = async (montoContado: number, nota: string | null, cerradaPor = atiende.empleadoId) => {
+    if (cerradaPor === null && presentes.length > 0) {
+      setArqueoPendiente({ contado: montoContado, nota })
+      return setModal('quien-cierra')
+    }
+    const cerrada = await cerrarCaja(caja, montoContado, nota, cerradaPor)
     const presencias = await db.presencias.where('caja_id').equals(caja.id).sortBy('entrada')
     alCerrar({ caja: cerrada, resumen, presencias })
   }
 
+  const panelCierre = (conTitulo: boolean) => (
+    <PanelCierre
+      conTitulo={conTitulo}
+      esperado={resumen.efectivo_esperado}
+      cierra={cierra}
+      alCambiarQuienCierra={presentes.length > 1 || (!cierra && presentes.length > 0) ? () => setModal('quien-cierra') : null}
+      alConfirmar={(contado, nota) => void cerrar(contado, nota)}
+    />
+  )
+
   return (
-    <section className="mx-auto max-w-5xl p-4 md:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-3xl font-semibold tracking-tight">Caja</h1>
-          <p className="text-sm text-tenue">
-            Turno abierto{caja.abierta_por && ` por ${nombreDe(caja.abierta_por) ?? '—'}`} el {formatearDia(caja.abierta_en)} a las {formatearHora(caja.abierta_en)} · lleva{' '}
-            {formatearDuracion(minutosEntre(caja.abierta_en, ahora))}
-          </p>
-        </div>
-        <div className="flex w-full gap-1 text-sm md:w-auto">
-          <button onClick={() => setModal('ingreso')} className={`${botonSecundario} h-11 flex-1 px-3 md:flex-none`}>
+    <div className="flex min-h-full">
+      <section className="flex min-w-0 flex-1 flex-col gap-5 px-4 py-5 md:px-7 md:py-6">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="min-w-0 grow basis-full md:basis-0">
+            <h1 className="text-[26px] font-extrabold tracking-tight">Caja</h1>
+            <p className="text-[13px] text-tenue">
+              Turno abierto{caja.abierta_por && ` por ${nombreDe(caja.abierta_por) ?? '—'}`} el {formatearDia(caja.abierta_en)} a las {formatearHora(caja.abierta_en)} · lleva{' '}
+              {formatearDuracion(minutosEntre(caja.abierta_en, ahora))}
+            </p>
+          </div>
+          <button onClick={() => setModal('ingreso')} className="h-[42px] rounded-full border border-borde px-4 text-sm font-semibold hover:bg-tarjeta">
             + Ingreso
           </button>
-          <button onClick={() => setModal('egreso')} className={`${botonSecundario} h-11 flex-1 px-3 md:flex-none`}>
+          <button onClick={() => setModal('egreso')} className="h-[42px] rounded-full border border-borde px-4 text-sm font-semibold hover:bg-tarjeta">
             − Egreso
           </button>
-          <button onClick={empezarCierre} className={`${botonPrimario} ml-1 h-11 flex-1 px-5 whitespace-nowrap md:flex-none`}>
+          <button onClick={() => setModal('cierre')} className={`${botonPrimario} h-[42px] px-5 text-sm lg:hidden`}>
             Cerrar turno
           </button>
         </div>
-      </div>
 
-      <EnElTurno cajaId={caja.id} />
+        <EnElTurno cajaId={caja.id} />
 
-      <div className="mt-5">
         <DetalleResumen montoInicial={caja.monto_inicial} resumen={resumen} />
-      </div>
 
-      {vendido.length > 1 && (
-        <dl aria-label="Vendido por cada uno" className="flex flex-wrap gap-x-10 gap-y-3 border-b border-linea py-4">
-          {vendido.map(([id, { total, ventas: cantidad }]) => (
-            <div key={id}>
-              <dt className={`${rotulo} text-apagado`}>{nombreDe(id) ?? '—'}</dt>
-              <dd className="font-display text-xl font-semibold text-tinta-suave tabular-nums">{formatearPesosCorto(total)}</dd>
-              <dd className="text-xs text-tenue">
-                {cantidad} {cantidad === 1 ? 'venta' : 'ventas'}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
+        {vendido.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <p className="text-xs text-tenue">Vendió cada uno</p>
+            {vendido.map(([id, { total, ventas: cantidad }]) => {
+              const nombre = nombreDe(id) ?? '—'
+              return (
+                <div key={id} className="flex items-center gap-3">
+                  <Avatar id={id} nombre={nombre} tamano={30} />
+                  <span className="w-20 truncate text-sm font-semibold">{nombre}</span>
+                  <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-tarjeta">
+                    <span className={`block h-full rounded-full transition-[width] duration-500 ${colorDePersona(id)}`} style={{ width: `${maximo ? (total / maximo) * 100 : 0}%` }} />
+                  </span>
+                  <span className="w-24 text-right text-sm font-semibold">{formatearPesosCorto(total)}</span>
+                  <span className="hidden w-16 text-right text-xs text-apagado sm:block">
+                    {cantidad} {cantidad === 1 ? 'venta' : 'ventas'}
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+        )}
 
-      <div className="mt-6 flex gap-6 border-b border-linea">
-        {(['ventas', 'movimientos'] as const).map((p) => (
-          <button key={p} onClick={() => setPestania(p)} aria-pressed={pestania === p} className={`h-11 text-sm ${claseOpcion(pestania === p)}`}>
-            {p === 'ventas' ? 'Ventas' : 'Ingresos y egresos'} <span className="font-normal text-tenue tabular-nums">{p === 'ventas' ? ventas.length : movimientos.length}</span>
-          </button>
-        ))}
-      </div>
-      <div>{pestania === 'ventas' ? <ListaVentas ventas={ventas} nombreDe={nombreDe} /> : <ListaMovimientos movimientos={movimientos} />}</div>
+        <div className="flex flex-col gap-2">
+          <div role="group" aria-label="Qué mostrar" className="flex gap-1 self-start rounded-xl bg-tarjeta p-1">
+            {(['ventas', 'movimientos'] as const).map((p) => (
+              <button
+                key={p}
+                onClick={() => setPestania(p)}
+                aria-pressed={pestania === p}
+                className={`h-9 rounded-[9px] px-3.5 text-sm font-semibold transition ${pestania === p ? 'bg-elevado text-tinta' : 'text-tenue hover:text-tinta'}`}
+              >
+                {p === 'ventas' ? 'Ventas' : 'Ingresos y egresos'} <span className="font-normal text-tenue">{p === 'ventas' ? ventas.length : movimientos.length}</span>
+              </button>
+            ))}
+          </div>
+          {pestania === 'ventas' ? <ListaVentas ventas={ventas} nombreDe={nombreDe} /> : <ListaMovimientos movimientos={movimientos} />}
+        </div>
+      </section>
+
+      <aside className="hidden w-[360px] shrink-0 bg-panel p-6 lg:block">
+        <div className="sticky top-6">{panelCierre(true)}</div>
+      </aside>
 
       {(modal === 'ingreso' || modal === 'egreso') && <ModalMovimiento cajaId={caja.id} tipo={modal} alCerrar={() => setModal(null)} />}
+      {modal === 'cierre' && (
+        <Modal titulo="Cerrar el turno" alCerrar={() => setModal(null)}>
+          {panelCierre(false)}
+        </Modal>
+      )}
       {modal === 'quien-cierra' && (
         <ElegirQuienAtiende
-          candidatos={empleados.filter((e) => atiende.presentes.includes(e.id))}
+          candidatos={presentes}
+          actual={atiende.empleadoId}
           titulo="¿Quién cierra?"
           detalle="El arqueo queda a su nombre."
-          alCerrar={() => setModal(null)}
+          alCerrar={() => {
+            setModal(null)
+            setArqueoPendiente(null)
+          }}
           alElegir={(id) => {
             elegirQuienAtiende(caja.id, id)
-            setModal('cierre')
+            setModal(null)
+            if (arqueoPendiente) void cerrar(arqueoPendiente.contado, arqueoPendiente.nota, id)
+            setArqueoPendiente(null)
           }}
         />
       )}
-      {modal === 'cierre' && <ModalCierre esperado={resumen.efectivo_esperado} alCerrar={() => setModal(null)} alConfirmar={cerrar} />}
-    </section>
+    </div>
   )
 }

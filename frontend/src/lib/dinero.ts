@@ -28,6 +28,19 @@ export function centavosATexto(centavos: number | null): string {
   return Number.isInteger(pesos) ? String(pesos) : pesos.toFixed(2).replace('.', ',')
 }
 
+// Lo que se muestra en un campo de monto: "72475" -> "72.475". Si ya tiene puntos, queda como está.
+export function conMiles(texto: string): string {
+  const partes = /^(\d+)(,\d*)?$/.exec(texto)
+  if (!partes) return texto
+  return partes[1].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (partes[2] ?? '')
+}
+
+// Del valor que devuelve el campo al texto guardado. Los puntos que agregó conMiles se sacan;
+// si no había agregado ninguno, el punto lo escribió la persona y se respeta.
+export function sinMiles(anterior: string, nuevo: string): string {
+  return conMiles(anterior) === anterior ? nuevo : nuevo.replace(/\./g, '')
+}
+
 // "1.500,50" o "1500.5" -> centavos. null si no es válido.
 export function parsearPesos(texto: string): number | null {
   let limpio = texto.replace(/[\s$]/g, '')

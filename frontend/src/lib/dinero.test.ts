@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { centavosATexto, formatearPesosCorto, parsearPesos } from './dinero'
+import { centavosATexto, conMiles, formatearPesosCorto, parsearPesos, sinMiles } from './dinero'
 
 describe('parsearPesos', () => {
   it.each([
@@ -38,5 +38,21 @@ describe('formatearPesosCorto', () => {
   it('saca los centavos solo cuando son cero', () => {
     expect(formatearPesosCorto(250000)).toBe('$\u00a02.500')
     expect(formatearPesosCorto(150050)).toBe('$\u00a01.500,50')
+  })
+})
+
+describe('conMiles y sinMiles', () => {
+  it('muestra los miles sin tocar lo que no es un número entero o con coma', () => {
+    expect(conMiles('72475')).toBe('72.475')
+    expect(conMiles('1500000,5')).toBe('1.500.000,5')
+    expect(conMiles('999')).toBe('999')
+    expect(conMiles('1500.5')).toBe('1500.5')
+    expect(conMiles('')).toBe('')
+  })
+
+  it('al seguir escribiendo saca los puntos que se agregaron', () => {
+    expect(sinMiles('72475', '72.4751')).toBe('724751')
+    expect(sinMiles('72475', '72.47')).toBe('7247')
+    expect(sinMiles('150', '150.')).toBe('150.')
   })
 })

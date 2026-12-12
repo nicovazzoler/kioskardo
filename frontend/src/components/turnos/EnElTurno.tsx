@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useEmpleados } from '../../lib/empleados'
-import { rotulo } from '../../lib/estilos'
 import { formatearHora } from '../../lib/fechas'
 import { marcarSalida, sumarAlTurno, usePresencias } from '../../lib/turnos'
+import { Avatar } from '../Avatar'
 
 // Quiénes están en el turno abierto. "Se va" y "Sumar a alguien" anotan la hora en ese momento.
 export function EnElTurno({ cajaId }: { cajaId: string }) {
@@ -11,40 +11,38 @@ export function EnElTurno({ cajaId }: { cajaId: string }) {
   const [sumando, setSumando] = useState(false)
 
   if (!presencias || !empleados || empleados.length === 0) return null
-  const nombre = (id: string) => empleados.find((e) => e.id === id)?.nombre ?? '—'
+  const nombreDe = (id: string) => empleados.find((e) => e.id === id)?.nombre ?? '—'
   const presentes = new Set(presencias.filter((p) => p.salida === null).map((p) => p.empleado_id))
   const paraSumar = empleados.filter((e) => e.activo && !presentes.has(e.id))
 
   return (
-    <section aria-label="En el turno" className="mt-5">
-      <p className={`${rotulo} text-apagado`}>En el turno</p>
-      {presencias.length === 0 ? (
-        <p className="py-2 text-sm text-tenue">No se anotó a nadie.</p>
-      ) : (
-        <ul className="mt-1 grid border-t border-linea sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3">
-          {presencias.map((presencia) => (
-            <li key={presencia.id} className={`flex min-h-13 items-center gap-3 border-b border-linea ${presencia.salida ? 'text-apagado' : ''}`}>
-              <span className="flex-1">
-                <span className="block font-semibold">{nombre(presencia.empleado_id)}</span>
-                <span className="block text-xs text-tenue">
-                  {presencia.salida ? `${formatearHora(presencia.entrada)} → ${formatearHora(presencia.salida)}` : `desde ${formatearHora(presencia.entrada)}`}
-                </span>
+    <section aria-label="En el turno" className="flex flex-wrap items-center gap-2">
+      {presencias.length === 0 && <p className="text-sm text-tenue">No se anotó a nadie en el turno.</p>}
+      {presencias.map((presencia) => {
+        const nombre = nombreDe(presencia.empleado_id)
+        return (
+          <span key={presencia.id} className={`flex h-11 items-center gap-2 rounded-full bg-tarjeta pr-1.5 pl-1.5 ${presencia.salida ? 'opacity-50' : ''}`}>
+            <Avatar id={presencia.empleado_id} nombre={nombre} tamano={32} />
+            <span className="flex flex-col pr-1.5 leading-tight">
+              <span className="text-sm font-semibold">{nombre}</span>
+              <span className="text-[11px] text-tenue">
+                {presencia.salida ? `${formatearHora(presencia.entrada)} → ${formatearHora(presencia.salida)}` : `desde ${formatearHora(presencia.entrada)}`}
               </span>
-              {!presencia.salida && (
-                <button
-                  onClick={() => confirm(`¿${nombre(presencia.empleado_id)} se va del turno? Se anota su salida ahora.`) && void marcarSalida(presencia)}
-                  className="h-10 text-sm text-tenue underline underline-offset-4 hover:text-tinta"
-                >
-                  Se va
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+            </span>
+            {!presencia.salida && (
+              <button
+                onClick={() => confirm(`¿${nombre} se va del turno? Se anota su salida ahora.`) && void marcarSalida(presencia)}
+                className="h-8 rounded-full bg-elevado px-3 text-xs font-semibold text-tinta-suave hover:text-tinta"
+              >
+                Se va
+              </button>
+            )}
+          </span>
+        )
+      })}
       {paraSumar.length > 0 &&
         (sumando ? (
-          <div className="mt-1 flex flex-wrap items-center gap-x-5">
+          <span className="flex animate-sube flex-wrap items-center gap-2">
             <span className="text-sm text-tenue">¿Quién entra?</span>
             {paraSumar.map((empleado) => (
               <button
@@ -53,18 +51,18 @@ export function EnElTurno({ cajaId }: { cajaId: string }) {
                   void sumarAlTurno(cajaId, empleado.id)
                   setSumando(false)
                 }}
-                className="h-10 font-semibold text-acento hover:text-tinta"
+                className="h-11 rounded-full bg-elevado px-4 text-sm font-semibold hover:bg-borde"
               >
                 {empleado.nombre}
               </button>
             ))}
-            <button onClick={() => setSumando(false)} className="h-10 text-sm text-tenue underline underline-offset-4">
+            <button onClick={() => setSumando(false)} className="h-11 px-2 text-sm text-tenue hover:text-tinta">
               Cancelar
             </button>
-          </div>
+          </span>
         ) : (
-          <button onClick={() => setSumando(true)} className="mt-1 h-10 text-sm font-semibold text-acento hover:text-tinta">
-            + Sumar a alguien al turno
+          <button onClick={() => setSumando(true)} className="h-11 rounded-full border border-dashed border-borde px-4 text-sm font-semibold text-acento hover:border-acento">
+            + Sumar a alguien
           </button>
         ))}
     </section>
