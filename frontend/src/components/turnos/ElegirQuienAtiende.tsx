@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { CODIGO_DEMO } from '../../lib/demo'
 import { pinCorrecto } from '../../lib/empleados'
 import { useKiosko } from '../../lib/kiosko'
+import { colorDePersona } from '../../lib/personas'
 import type { Empleado } from '../../lib/modelos'
 import { TecladoCodigo } from '../admin/TecladoCodigo'
+import { Avatar } from '../Avatar'
 import { Modal } from '../Modal'
 
 interface Props {
@@ -26,28 +28,36 @@ export function ElegirQuienAtiende({ candidatos, actual = null, titulo = 'Â¿QuiÃ
   }
 
   return (
-    <Modal titulo={titulo} alCerrar={alCerrar} ancho>
+    <Modal titulo={titulo} alCerrar={alCerrar}>
       <p className="-mt-2 mb-5 text-sm text-tenue">{detalle}</p>
-      <div className="flex flex-col gap-6 pb-2 md:flex-row">
-        <ul className="flex flex-col gap-2 md:w-52 md:shrink-0">
-          {candidatos.map((empleado) => (
-            <li key={empleado.id}>
-              <button
-                type="button"
-                onClick={() => elegir(empleado)}
-                aria-pressed={elegido?.id === empleado.id}
-                className={`flex w-full flex-col items-start rounded-lg border px-4 py-3 text-left ${
-                  elegido?.id === empleado.id ? 'border-acento bg-elevado font-bold' : 'border-borde hover:border-tenue'
-                }`}
-              >
-                <span>{empleado.nombre}</span>
-                <span className="text-xs font-normal text-tenue">{empleado.id === actual ? 'Atiende ahora' : empleado.pin_hash ? 'Con PIN' : 'Sin PIN'}</span>
-              </button>
-            </li>
-          ))}
+      <div className="flex flex-col gap-5 pb-1">
+        <ul className="grid grid-cols-2 gap-2.5">
+          {candidatos.map((empleado) => {
+            const marcado = elegido?.id === empleado.id
+            return (
+              <li key={empleado.id}>
+                <button
+                  type="button"
+                  onClick={() => elegir(empleado)}
+                  aria-pressed={marcado}
+                  className={`flex w-full items-center gap-3 rounded-[14px] p-3 text-left transition hover:-translate-y-0.5 ${
+                    marcado ? `${colorDePersona(empleado.id)} text-fondo` : 'bg-tarjeta'
+                  }`}
+                >
+                  <Avatar id={empleado.id} nombre={empleado.nombre} tamano={42} sobreSuColor={marcado} />
+                  <span className="min-w-0">
+                    <span className="block truncate text-[17px] font-bold">{empleado.nombre}</span>
+                    <span className={`block text-xs ${marcado ? 'text-black/65' : 'text-tenue'}`}>
+                      {empleado.id === actual ? 'Atiende ahora' : empleado.pin_hash ? 'Con PIN' : 'Sin PIN'}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            )
+          })}
         </ul>
         {elegido && (
-          <div className="flex flex-1 flex-col items-center gap-2">
+          <div className="flex animate-sube flex-col items-center gap-2">
             <p className="text-sm text-tinta-suave">
               PIN de {elegido.nombre}
               {kiosko?.demo && <span className="text-tenue"> (en la demo: {CODIGO_DEMO})</span>}

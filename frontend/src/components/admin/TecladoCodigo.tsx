@@ -14,16 +14,20 @@ export function TecladoCodigo({ alCompletar, mensajeError = 'Código incorrecto'
   const [digitos, setDigitos] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [verificando, setVerificando] = useState(false)
+  // Cambia en cada error para que la animación vuelva a arrancar aunque el mensaje sea el mismo.
+  const [errores, setErrores] = useState(0)
 
   const verificar = async (codigo: string) => {
     setVerificando(true)
     try {
       if (!(await alCompletar(codigo))) {
         setError(mensajeError)
+        setErrores((n) => n + 1)
         setDigitos('')
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudo verificar el código')
+      setErrores((n) => n + 1)
       setDigitos('')
     } finally {
       setVerificando(false)
@@ -52,16 +56,22 @@ export function TecladoCodigo({ alCompletar, mensajeError = 'Código incorrecto'
   }, [])
 
   return (
-    <div className="flex flex-col items-center gap-4">
-      <div role="status" aria-label={`Código: ${digitos.length} de ${LARGO_CODIGO} dígitos`} className="flex gap-4">
+    <div className="flex flex-col items-center gap-3">
+      <div
+        key={errores}
+        role="status"
+        aria-label={`Código: ${digitos.length} de ${LARGO_CODIGO} dígitos`}
+        className={`flex h-5 items-center gap-3.5 ${errores ? 'animate-sacude' : ''}`}
+      >
         {Array.from({ length: LARGO_CODIGO }, (_, indice) => (
-          <span key={indice} className={`flex h-12 w-10 items-center justify-center border-b-2 font-display text-3xl ${indice < digitos.length ? 'border-acento' : 'border-borde'}`}>
-            {indice < digitos.length ? '•' : ''}
-          </span>
+          <span
+            key={indice}
+            className={`h-3.5 w-3.5 rounded-full transition ${indice < digitos.length ? 'scale-110 bg-acento' : error ? 'bg-error/60' : 'bg-elevado'}`}
+          />
         ))}
       </div>
-      <p className="h-5 text-sm text-error">{error}</p>
-      <div className="grid w-72 grid-cols-3 gap-1.5">
+      <p className="h-5 text-sm font-semibold text-error">{error}</p>
+      <div className="grid grid-cols-[repeat(3,84px)] gap-2">
         {TECLAS.map((tecla) => (
           <BotonTecla key={tecla} alTocar={() => agregar(tecla)}>
             {tecla}
@@ -69,7 +79,7 @@ export function TecladoCodigo({ alCompletar, mensajeError = 'Código incorrecto'
         ))}
         <span />
         <BotonTecla alTocar={() => agregar('0')}>0</BotonTecla>
-        <button type="button" onClick={borrar} className="h-16 rounded-sm text-sm text-tenue hover:bg-elevado hover:text-tinta">
+        <button type="button" onClick={borrar} className="h-14 rounded-xl text-sm font-semibold text-tenue hover:bg-elevado hover:text-tinta">
           Borrar
         </button>
       </div>
@@ -79,7 +89,7 @@ export function TecladoCodigo({ alCompletar, mensajeError = 'Código incorrecto'
 
 function BotonTecla({ alTocar, children }: { alTocar: () => void; children: string }) {
   return (
-    <button type="button" onClick={alTocar} className="h-16 rounded-sm font-display text-3xl font-medium hover:bg-elevado">
+    <button type="button" onClick={alTocar} className="h-14 rounded-xl bg-elevado text-2xl font-semibold transition hover:bg-borde active:scale-95">
       {children}
     </button>
   )

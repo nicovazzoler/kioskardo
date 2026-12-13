@@ -7,59 +7,58 @@ interface Props {
   resumen: ResumenCaja
 }
 
-// Las dos columnas de la caja: cuánto efectivo debería haber y cuánto se vendió por cada medio.
+// Cuánto efectivo debería haber en el cajón y cuánto se vendió por cada medio.
 export function DetalleResumen({ montoInicial, resumen }: Props) {
   // Redondeado a pesos enteros: los centavos del promedio no le dicen nada a nadie.
   const promedio = resumen.cantidad_ventas ? Math.round(resumen.total_ventas / resumen.cantidad_ventas / 100) * 100 : 0
+  const partes = [
+    `Apertura ${formatearPesosCorto(montoInicial)}`,
+    `+ ventas en efectivo ${formatearPesosCorto(resumen.por_medio.efectivo)}`,
+    resumen.ingresos > 0 && `+ ingresos ${formatearPesosCorto(resumen.ingresos)}`,
+    resumen.egresos > 0 && `− egresos ${formatearPesosCorto(resumen.egresos)}`,
+  ].filter(Boolean)
 
   return (
-    <div className="grid border-y border-linea md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-      <section className="flex flex-col gap-2 py-5 md:pr-8">
-        <p className="text-sm text-tinta-suave">Efectivo que debería haber en el cajón</p>
-        <p className="font-display text-5xl leading-none font-semibold tracking-tight text-manteca tabular-nums">{formatearPesosCorto(resumen.efectivo_esperado)}</p>
-        <dl className="mt-2 space-y-1 text-sm">
-          <Linea nombre="Inicial" monto={montoInicial} />
-          <Linea nombre="+ Ventas en efectivo" monto={resumen.por_medio.efectivo} />
-          <Linea nombre="+ Ingresos" monto={resumen.ingresos} />
-          <Linea nombre="− Egresos" monto={resumen.egresos} />
-        </dl>
-      </section>
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+        <div>
+          <p className="text-xs text-tenue">Efectivo que tiene que haber</p>
+          <p className="text-[52px] leading-none font-extrabold tracking-tight">{formatearPesosCorto(resumen.efectivo_esperado)}</p>
+        </div>
+        <p className="pb-1 text-[13px] leading-relaxed text-tenue md:text-right">{partes.join(' · ')}</p>
+      </div>
 
-      <section className="flex flex-col gap-2 border-t border-linea py-5 md:border-t-0 md:border-l md:pl-8">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className="text-sm text-tinta-suave">Ventas</p>
-          <p className="text-sm text-tenue">
+      <div>
+        <p className="flex flex-wrap justify-between gap-x-3 pb-2 text-xs text-tenue">
+          <span>
+            Ventas: <b className="text-tinta">{formatearPesosCorto(resumen.total_ventas)}</b>
+          </span>
+          <span>
             {resumen.cantidad_ventas} {resumen.cantidad_ventas === 1 ? 'venta' : 'ventas'}
             {resumen.cantidad_ventas > 0 && ` · ticket promedio ${formatearPesosCorto(promedio)}`}
-          </p>
-        </div>
-        <p className="font-display text-5xl leading-none font-semibold tracking-tight tabular-nums">{formatearPesosCorto(resumen.total_ventas)}</p>
-        {resumen.total_ventas > 0 && (
-          <div aria-hidden="true" className="mt-2 flex h-2 gap-0.5">
-            {MEDIOS_PAGO.filter((m) => resumen.por_medio[m.valor] > 0).map((m) => (
-              <span key={m.valor} className={`rounded-[1px] ${m.color}`} style={{ width: `${(resumen.por_medio[m.valor] / resumen.total_ventas) * 100}%` }} />
-            ))}
-          </div>
-        )}
-        <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-3">
-          {MEDIOS_PAGO.map((m) => (
-            <div key={m.valor} className={`flex items-center gap-2 ${resumen.por_medio[m.valor] === 0 ? 'text-apagado' : ''}`}>
-              <span className={`h-2.5 w-2.5 shrink-0 rounded-[2px] ${m.color}`} />
-              <dt className="text-tinta-suave">{m.corto}</dt>
-              <dd className="ml-auto font-display font-semibold tabular-nums">{formatearPesosCorto(resumen.por_medio[m.valor])}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-    </div>
-  )
-}
-
-function Linea({ nombre, monto }: { nombre: string; monto: number }) {
-  return (
-    <div className="flex justify-between">
-      <dt className="text-tenue">{nombre}</dt>
-      <dd className="font-display tabular-nums">{formatearPesosCorto(monto)}</dd>
+          </span>
+        </p>
+        <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-5">
+          {MEDIOS_PAGO.map((m, indice) => {
+            const monto = resumen.por_medio[m.valor]
+            const parte = resumen.total_ventas ? Math.round((monto / resumen.total_ventas) * 100) : 0
+            return (
+              <li
+                key={m.valor}
+                style={{ animationDelay: `${indice * 40}ms` }}
+                className={`flex animate-sube flex-col gap-1 rounded-[14px] p-3.5 ${monto ? m.suave : 'bg-tarjeta'}`}
+              >
+                <span className={`flex items-center gap-1.5 text-xs font-semibold ${monto ? m.texto : 'text-apagado'}`}>
+                  <span className={`h-[7px] w-[7px] rounded-full ${m.color}`} />
+                  {m.nombre}
+                </span>
+                <span className={`text-2xl font-extrabold tracking-tight ${monto ? '' : 'text-apagado'}`}>{formatearPesosCorto(monto)}</span>
+                <span className="text-xs text-tenue">{monto ? `${parte}% del total` : 'Sin ventas'}</span>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
     </div>
   )
 }
