@@ -122,3 +122,9 @@ export const IconoEscanear = (p: PropsIcono) => (
     <path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M7 12h10" />
   </Icono>
 )
+
+export const IconoCelular = (p: PropsIcono) => (
+  <Icono {...p}>
+    <path d="M7 3h10v18H7zM11 18h2" />
+  </Icono>
+)

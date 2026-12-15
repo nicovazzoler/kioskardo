@@ -3,10 +3,12 @@ import { useAhora } from '../../hooks/useAhora'
 import { pedirApi } from '../../lib/api'
 import { formatearPesosCorto } from '../../lib/dinero'
 import { useEmpleados } from '../../lib/empleados'
-import { claseOpcion, rotulo } from '../../lib/estilos'
+import { claseSegmento } from '../../lib/estilos'
 import { formatearDia, formatearDuracion, formatearHora, minutosEntre, periodos, type Periodo } from '../../lib/fechas'
 import type { CajaConResumen } from '../../lib/modelos'
+import { colorDePersona } from '../../lib/personas'
 import { horasPorEmpleado } from '../../lib/turnos'
+import { Avatar } from '../Avatar'
 import { Diferencia } from '../caja/Diferencia'
 
 type Resultado = { clave: Periodo['clave'] } & ({ cajas: CajaConResumen[] } | { error: true })
@@ -34,12 +36,15 @@ export function TurnosYHoras() {
   const actual = resultado?.clave === periodo.clave ? resultado : null
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">Turnos y horas</h1>
-        <div aria-label="Período" className="flex gap-5 border-b border-linea">
+        <div>
+          <h1 className="text-[26px] font-extrabold tracking-tight">Turnos y horas</h1>
+          <p className="text-sm text-tenue">Cada uno suma desde que entra al turno hasta que se va o se cierra</p>
+        </div>
+        <div aria-label="Período" className="grid grid-flow-col gap-1 rounded-xl bg-tarjeta p-1">
           {opciones.map((opcion) => (
-            <button key={opcion.clave} onClick={() => setPeriodo(opcion)} aria-pressed={opcion.clave === periodo.clave} className={`h-10 text-sm ${claseOpcion(opcion.clave === periodo.clave)}`}>
+            <button key={opcion.clave} onClick={() => setPeriodo(opcion)} aria-pressed={opcion.clave === periodo.clave} className={`${claseSegmento(opcion.clave === periodo.clave)} px-3.5`}>
               {opcion.nombre}
             </button>
           ))}
@@ -49,14 +54,14 @@ export function TurnosYHoras() {
       {actual === null ? (
         <p className="text-apagado">Cargando…</p>
       ) : 'error' in actual ? (
-        <p className="text-tenue">Se necesita conexión para ver el historial de turnos.</p>
+        <p className="rounded-[20px] bg-tarjeta px-6 py-10 text-center text-tenue">Se necesita conexión para ver el historial de turnos.</p>
       ) : actual.cajas.length === 0 ? (
-        <p className="text-tenue">No hubo turnos en este período.</p>
+        <p className="rounded-[20px] bg-tarjeta px-6 py-10 text-center text-tenue">No hubo turnos en este período.</p>
       ) : (
         <>
           <HorasPorEmpleado cajas={actual.cajas} ahora={ahora} nombre={nombre} />
           <ListaTurnos cajas={actual.cajas} ahora={ahora} nombre={nombre} />
-          <p className="text-xs text-tenue">Horas en hora de Argentina. Cada empleado suma desde que entra al turno hasta que se va o se cierra.</p>
+          <p className="text-xs text-apagado">Horas en hora de Argentina. Se pueden bajar en Excel desde Datos del negocio.</p>
         </>
       )}
     </div>
@@ -72,49 +77,62 @@ interface PropsTabla {
 function HorasPorEmpleado({ cajas, ahora, nombre }: PropsTabla) {
   const horas = [...horasPorEmpleado(cajas.flatMap((c) => c.presencias), ahora)].sort((a, b) => b[1].minutos - a[1].minutos)
   if (horas.length === 0) return <p className="text-sm text-tenue">En este período no se anotó a nadie en los turnos.</p>
+  const maximo = horas[0][1].minutos || 1
 
   return (
-    <table className="w-full max-w-md text-sm">
-      <caption className="sr-only">Horas por empleado</caption>
-      <thead>
-        <tr className={`${rotulo} text-apagado`}>
-          <th className="pb-1.5 text-left font-bold">Empleado</th>
-          <th className="pb-1.5 text-right font-bold">Turnos</th>
-          <th className="pb-1.5 text-right font-bold">Horas</th>
-        </tr>
-      </thead>
-      <tbody>
-        {horas.map(([empleadoId, { minutos, turnos }]) => (
-          <tr key={empleadoId} className="h-11 border-t border-linea">
-            <td className="font-semibold">{nombre(empleadoId)}</td>
-            <td className="text-right text-tenue tabular-nums">{turnos}</td>
-            <td className="text-right font-display font-semibold">{formatearDuracion(minutos)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <ul className="flex flex-col gap-2 rounded-[20px] bg-tarjeta p-4">
+      {horas.map(([empleadoId, { minutos, turnos }]) => (
+        <li key={empleadoId} className="grid grid-cols-[minmax(0,140px)_minmax(0,1fr)_auto] items-center gap-3 text-sm md:grid-cols-[minmax(0,160px)_minmax(0,1fr)_90px_70px]">
+          <span className="flex min-w-0 items-center gap-2.5">
+            <Avatar id={empleadoId} nombre={nombre(empleadoId)} tamano={30} />
+            <span className="truncate font-semibold">{nombre(empleadoId)}</span>
+          </span>
+          <span className="h-2 overflow-hidden rounded-full bg-elevado">
+            <span className={`block h-full rounded-full ${colorDePersona(empleadoId)}`} style={{ width: `${Math.round((minutos / maximo) * 100)}%` }} />
+          </span>
+          <span className="text-right font-extrabold">{formatearDuracion(minutos)}</span>
+          <span className="hidden text-right text-tenue md:block">
+            {turnos} {turnos === 1 ? 'turno' : 'turnos'}
+          </span>
+        </li>
+      ))}
+    </ul>
   )
 }
 
 function ListaTurnos({ cajas, ahora, nombre }: PropsTabla) {
   return (
-    <div>
-      <p className={`${rotulo} pb-1.5 text-apagado`}>Turnos</p>
-      <ul className="border-t border-linea">
-        {cajas.map((caja) => {
+    <div className="flex flex-col gap-2">
+      <p className="text-sm font-bold text-tenue">Últimos turnos</p>
+      <ul className="flex flex-col gap-1">
+        {cajas.map((caja, indice) => {
           const minutos = minutosEntre(caja.abierta_en, caja.cerrada_en ? new Date(caja.cerrada_en) : ahora)
-          const quienes = [...new Set(caja.presencias.map((p) => nombre(p.empleado_id)))]
+          const quienes = [...new Set(caja.presencias.map((p) => p.empleado_id))]
           return (
-            <li key={caja.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-0.5 border-b border-linea py-2.5 text-sm md:grid-cols-[88px_120px_80px_minmax(0,1fr)_96px_120px] md:items-center">
+            <li
+              key={caja.id}
+              className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 rounded-xl px-3.5 py-2.5 text-sm hover:bg-tarjeta md:grid-cols-[90px_130px_80px_minmax(0,1fr)_100px_130px] ${indice < 20 ? 'animate-sube' : ''}`}
+              style={indice < 20 ? { animationDelay: `${indice * 25}ms` } : undefined}
+            >
               <span className="font-semibold">{formatearDia(caja.abierta_en)}</span>
-              <span className="text-right text-tenue md:text-left">
-                {formatearHora(caja.abierta_en)} → {caja.cerrada_en ? formatearHora(caja.cerrada_en) : <span className="font-semibold text-acento">abierto</span>}
+              <span className="text-right font-mono text-xs text-tenue md:text-left">
+                {formatearHora(caja.abierta_en)} → {caja.cerrada_en ? formatearHora(caja.cerrada_en) : <span className="font-sans font-bold text-acento">abierto</span>}
               </span>
-              <span className="text-tenue md:font-display md:font-semibold md:text-tinta">{formatearDuracion(minutos)}</span>
-              <span className="truncate text-right text-tinta-suave md:text-left">{quienes.join(', ') || '—'}</span>
-              <span className="tabular-nums md:text-right">{formatearPesosCorto(caja.resumen.total_ventas)}</span>
+              <span className="text-tenue md:font-semibold md:text-tinta">{formatearDuracion(minutos)}</span>
+              <span className="flex justify-end -space-x-1.5 md:justify-start">
+                {quienes.length === 0 ? (
+                  <span className="text-apagado">—</span>
+                ) : (
+                  quienes.map((id) => (
+                    <span key={id} title={nombre(id)} className="rounded-full ring-2 ring-fondo">
+                      <Avatar id={id} nombre={nombre(id)} tamano={26} />
+                    </span>
+                  ))
+                )}
+              </span>
+              <span className="font-semibold md:text-right">{formatearPesosCorto(caja.resumen.total_ventas)}</span>
               <span className="text-right">
-                {caja.monto_contado === null ? '—' : <Diferencia monto={caja.monto_contado - caja.resumen.efectivo_esperado} />}
+                {caja.monto_contado === null ? <span className="text-apagado">—</span> : <Diferencia monto={caja.monto_contado - caja.resumen.efectivo_esperado} />}
                 {caja.cerrada_por && <span className="block text-xs text-tenue">cerró {nombre(caja.cerrada_por)}</span>}
               </span>
             </li>
