@@ -116,3 +116,9 @@ export const IconoQr = (p: PropsIcono) => (
     <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2" />
   </Icono>
 )
+
+export const IconoEscanear = (p: PropsIcono) => (
+  <Icono {...p}>
+    <path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M7 12h10" />
+  </Icono>
+)

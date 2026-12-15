@@ -4,14 +4,14 @@ import { useConCodigo } from '../../hooks/useConCodigo'
 import { parsearCantidad } from '../../lib/cantidad'
 import { centavosATexto, formatearPesos, parsearPesos } from '../../lib/dinero'
 import { db } from '../../lib/db'
-import { CATEGORIAS } from '../../lib/categorias'
+import { CATEGORIAS, datosCategoria } from '../../lib/categorias'
 import type { Categoria, Producto, Unidad } from '../../lib/modelos'
 import { buscarPorCodigo, guardarProducto, moverStock } from '../../lib/productos'
 import { nuevoId } from '../../lib/uuid'
 import { camaraDisponible } from '../../lib/camara'
-import { botonPrimario, botonSecundario, claseInput, claseOpcion } from '../../lib/estilos'
+import { botonPrimario, botonSecundario, claseInput, claseSegmento } from '../../lib/estilos'
 import { EscanerCamara } from '../EscanerCamara'
-import { IconoCamara, IconoTilde } from '../Iconos'
+import { IconoCamara } from '../Iconos'
 import { Modal } from '../Modal'
 import { Campo, InputPesos } from '../Campos'
 import { AjusteStock } from './AjusteStock'
@@ -62,8 +62,10 @@ function camposDesde(producto: Producto | undefined, codigoInicial = ''): Campos
 }
 
 export function FormularioProducto({ productoId, codigoInicial, alCerrar, alEditarOtro, alCrear, comoPanel }: Props) {
-  const producto = useLiveQuery(() => (productoId ? db.productos.get(productoId) : undefined), [productoId])
+  const consultado = useLiveQuery(() => (productoId ? db.productos.get(productoId) : undefined), [productoId])
   const esAlta = !productoId
+  // Al pasar de editar a un alta, la consulta todavía devuelve el producto anterior.
+  const producto = esAlta ? undefined : consultado
 
   // Al cambiar de producto, useLiveQuery devuelve un instante el anterior. El formulario arma sus
   // campos una sola vez al montarse: si se muestra antes de tiempo, edita el producto equivocado.
@@ -92,14 +94,16 @@ export function FormularioProducto({ productoId, codigoInicial, alCerrar, alEdit
       </Modal>
     )
   }
+  const categoria = datosCategoria(producto?.categoria)
   return (
-    <section aria-label={titulo}>
-      <header className="mb-4 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs text-tenue">{titulo}</p>
-          {producto && <h2 className="font-display text-2xl leading-tight font-semibold tracking-tight">{producto.nombre}</h2>}
+    <section aria-label={titulo} key={productoId ?? 'nuevo'} className="animate-sube">
+      <header className="mb-5 flex items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          {categoria && <span className={`self-start rounded-full px-2.5 py-[3px] text-xs font-bold text-fondo ${categoria.color}`}>{categoria.nombre}</span>}
+          <h2 className="text-2xl leading-tight font-extrabold tracking-tight">{producto?.nombre ?? 'Nuevo producto'}</h2>
+          {producto && <span className="font-mono text-[13px] text-apagado">{producto.codigo_barras ?? 'sin código'}</span>}
         </div>
-        <button onClick={alCerrar} aria-label="Cerrar" className={`${botonSecundario} -mr-2 flex h-11 w-11 shrink-0 items-center justify-center text-2xl leading-none`}>
+        <button onClick={alCerrar} aria-label="Cerrar" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-elevado text-lg text-tenue hover:text-tinta">
           ×
         </button>
       </header>
@@ -202,13 +206,13 @@ function Formulario({
   }
 
   return (
-    <form onSubmit={(e) => guardar(e, false)} className="mt-4 space-y-4" noValidate>
+    <form onSubmit={(e) => guardar(e, false)} className="mt-6 space-y-4" noValidate>
       {ultimoGuardado && (
-        <p className="text-sm font-semibold text-ok">Guardado: {ultimoGuardado}</p>
+        <p className="animate-pop text-sm font-semibold text-ok">Guardado: {ultimoGuardado}</p>
       )}
 
       <Campo etiqueta="Código de barras" ayuda="Escaneá con la pistola o la cámara. Vacío si no tiene.">
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2">
           <input
             ref={inputCodigo}
             autoFocus={esAlta && !codigoInicial}
@@ -219,7 +223,7 @@ function Formulario({
             className={claseInput(hayDuplicado)}
           />
           {camaraDisponible && (
-            <button type="button" onClick={() => setCamara(true)} className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center text-acento hover:text-tinta" aria-label="Escanear con cámara">
+            <button type="button" onClick={() => setCamara(true)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-elevado text-acento hover:text-tinta" aria-label="Escanear con cámara">
               <IconoCamara />
             </button>
           )}
@@ -263,7 +267,7 @@ function Formulario({
       )}
 
       <Campo etiqueta="Categoría" grupo>
-        <div className="grid grid-cols-2 gap-x-4">
+        <div className="flex flex-wrap gap-1.5">
           {CATEGORIAS.map((c) => {
             const elegida = campos.categoria === c.valor
             return (
@@ -272,15 +276,9 @@ function Formulario({
                 type="button"
                 onClick={() => cambiar('categoria', elegida ? null : c.valor)}
                 aria-pressed={elegida}
-                className={`flex h-9 items-center gap-2 text-left text-sm ${elegida ? 'font-bold text-tinta' : 'text-tinta-suave hover:text-tinta'}`}
+                className={`h-8 rounded-full px-3 text-xs font-semibold transition ${elegida ? `${c.color} text-fondo` : `${c.suave} ${c.texto}`}`}
               >
-                <span className={`h-2.5 w-2.5 shrink-0 rounded-[2px] ${c.color}`} />
-                <span className="flex-1">{c.nombre}</span>
-                {elegida && (
-                  <span className="text-acento">
-                    <IconoTilde tamano={16} />
-                  </span>
-                )}
+                {c.nombre}
               </button>
             )
           })}
@@ -288,14 +286,14 @@ function Formulario({
       </Campo>
 
       <Campo etiqueta="Se vende por" grupo ayuda={precioLibre ? 'Al venderlo se tipea el monto. No lleva stock.' : undefined}>
-        <div className="flex gap-6 border-b border-linea">
+        <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-fondo p-1">
           {OPCIONES_VENTA.map((opcion) => (
             <button
               key={opcion.valor}
               type="button"
               onClick={() => cambiar('seVendePor', opcion.valor)}
               aria-pressed={campos.seVendePor === opcion.valor}
-              className={`h-11 text-sm ${claseOpcion(campos.seVendePor === opcion.valor)}`}
+              className={claseSegmento(campos.seVendePor === opcion.valor)}
             >
               {opcion.nombre}
             </button>
@@ -329,19 +327,19 @@ function Formulario({
       )}
 
       {intentoGuardar && !precioLibre && precio === 0 && (
-        <p className="text-sm text-acento">Ojo: el precio es {formatearPesos(0)}.</p>
+        <p className="text-sm text-damasco">Ojo: el precio es {formatearPesos(0)}.</p>
       )}
 
       <div className="flex flex-col gap-2 pt-2 md:flex-row-reverse">
-        <button type="submit" className={`${botonPrimario} flex-1 py-3`}>
+        <button type="submit" className={`${botonPrimario} h-12 flex-1`}>
           Guardar
         </button>
         {esAlta ? (
-          !alCrear && <button type="button" onClick={(e) => guardar(e, true)} className={`${botonSecundario} flex-1 py-3`}>
+          !alCrear && <button type="button" onClick={(e) => guardar(e, true)} className={`${botonSecundario} h-12 flex-1`}>
             Guardar y cargar otro
           </button>
         ) : (
-          <button type="button" onClick={cambiarActivo} className={`${botonSecundario} flex-1 py-3`}>
+          <button type="button" onClick={cambiarActivo} className={`${botonSecundario} h-12 flex-1`}>
             {producto.activo ? 'Desactivar producto' : 'Reactivar producto'}
           </button>
         )}
