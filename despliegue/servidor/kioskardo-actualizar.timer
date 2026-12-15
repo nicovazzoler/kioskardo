@@ -1,0 +1,9 @@
+[Unit]
+Description=Busca cada 5 minutos si hay una versión nueva de Kioskardo
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=5min
+
+[Install]
+WantedBy=timers.target
