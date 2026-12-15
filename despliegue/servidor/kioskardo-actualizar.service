@@ -1,0 +1,10 @@
+[Unit]
+Description=Sube a Kioskardo la última versión de main en GitHub
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+StateDirectory=kioskardo-actualizar
+ExecStart=/usr/local/bin/actualizar-kioskardo
+TimeoutStartSec=30min
