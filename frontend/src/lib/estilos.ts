@@ -17,3 +17,15 @@ export function claseOpcion(elegida: boolean) {
 
 // Rótulos chicos en mayúsculas: estados ("EN LÍNEA"), medios de pago en las listas, encabezados de tabla.
 export const rotulo = 'text-[11px] font-bold tracking-[0.1em] uppercase'
+
+// Opción suelta en píldora (filtro, motivo): la elegida va con el acento.
+export function claseChip(elegida: boolean) {
+  return `inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition ${
+    elegida ? 'bg-acento text-fondo' : 'bg-tarjeta text-tinta-suave hover:text-tinta'
+  }`
+}
+
+// Botón de un control segmentado: va dentro de un contenedor `rounded-xl bg-fondo p-1`.
+export function claseSegmento(elegido: boolean) {
+  return `h-9 rounded-[9px] text-sm font-semibold transition ${elegido ? 'bg-elevado text-tinta' : 'text-tenue hover:text-tinta'}`
+}
