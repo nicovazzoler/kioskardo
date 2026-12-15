@@ -1,29 +1,24 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { CambiarCodigo } from '../components/admin/CambiarCodigo'
+import { Acceso } from '../components/admin/Acceso'
 import { DatosNegocio } from '../components/admin/DatosNegocio'
-import { DescargarDatos } from '../components/admin/DescargarDatos'
-import { ListaDispositivos } from '../components/admin/ListaDispositivos'
-import { ListaEncargados } from '../components/admin/ListaEncargados'
 import { ListaEmpleados } from '../components/admin/ListaEmpleados'
 import { TecladoCodigo } from '../components/admin/TecladoCodigo'
 import { TurnosYHoras } from '../components/admin/TurnosYHoras'
 import { cambiarDesbloqueo, codigoCorrecto, useAdminDesbloqueado } from '../lib/codigoAdmin'
 import { CODIGO_DEMO } from '../lib/demo'
 import { esTokenDeDispositivo } from '../lib/dispositivo'
-import { claseOpcion, rotulo } from '../lib/estilos'
+import { IconoCandado } from '../components/Iconos'
+import { claseChip } from '../lib/estilos'
 import { useKiosko } from '../lib/kiosko'
 import type { Kiosko } from '../lib/modelos'
 import { leerToken } from '../lib/sesion'
 
 const SECCIONES = [
-  { clave: 'turnos', nombre: 'Turnos y horas', corto: 'Turnos' },
-  { clave: 'empleados', nombre: 'Empleados', corto: 'Empleados' },
-  { clave: 'encargados', nombre: 'Encargados', corto: 'Encargados' },
-  { clave: 'dispositivos', nombre: 'Dispositivos', corto: 'Dispositivos' },
-  { clave: 'negocio', nombre: 'Datos del negocio', corto: 'Negocio' },
-  { clave: 'codigo', nombre: 'Código de admin', corto: 'Código' },
-  { clave: 'datos', nombre: 'Tus datos', corto: 'Datos' },
+  { clave: 'empleados', nombre: 'Empleados' },
+  { clave: 'turnos', nombre: 'Turnos y horas' },
+  { clave: 'negocio', nombre: 'Datos del negocio' },
+  { clave: 'acceso', nombre: 'Acceso' },
 ] as const
 
 type Seccion = (typeof SECCIONES)[number]['clave']
@@ -36,7 +31,7 @@ export function AdminPage() {
   useEffect(() => () => cambiarDesbloqueo(false), [])
 
   if (kiosko === undefined) {
-    return <p className="p-6 text-acento">Los datos del negocio se cargan la primera vez que la app se conecta al servidor. Revisá la conexión.</p>
+    return <p className="p-6 text-damasco">Los datos del negocio se cargan la primera vez que la app se conecta al servidor. Revisá la conexión.</p>
   }
   if (kiosko.codigo_admin_hash && !desbloqueado) return <PedirCodigo kiosko={kiosko} />
   return <PanelAdmin kiosko={kiosko} />
@@ -44,10 +39,13 @@ export function AdminPage() {
 
 function PedirCodigo({ kiosko }: { kiosko: Kiosko }) {
   return (
-    <section className="flex min-h-full flex-col items-center justify-center gap-6 p-6">
-      <div className="text-center">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">Admin</h1>
-        <p className="mt-1.5 text-tenue">Ingresá el código del dueño</p>
+    <section className="flex min-h-full flex-col items-center justify-center gap-7 p-6">
+      <div className="animate-sube text-center">
+        <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-acento/12 text-acento">
+          <IconoCandado tamano={24} />
+        </span>
+        <h1 className="text-[32px] font-extrabold tracking-tight">Admin</h1>
+        <p className="mt-1 text-tenue">Ingresá el código del dueño</p>
       </div>
       <TecladoCodigo
         alCompletar={async (codigo) => {
@@ -64,10 +62,10 @@ function PedirCodigo({ kiosko }: { kiosko: Kiosko }) {
 }
 
 function PanelAdmin({ kiosko }: { kiosko: Kiosko }) {
-  const [seccion, setSeccion] = useState<Seccion>('turnos')
+  const [seccion, setSeccion] = useState<Seccion>('empleados')
   const navegar = useNavigate()
   // Con la clave o en la demo no hay cuentas de Google ni dispositivos vinculados.
-  const secciones = esTokenDeDispositivo(leerToken()) ? SECCIONES : SECCIONES.filter((s) => s.clave !== 'encargados' && s.clave !== 'dispositivos')
+  const conCuentas = esTokenDeDispositivo(leerToken())
 
   const salir = () => {
     cambiarDesbloqueo(false)
@@ -75,46 +73,35 @@ function PanelAdmin({ kiosko }: { kiosko: Kiosko }) {
   }
 
   return (
-    <section className="mx-auto flex max-w-6xl flex-col gap-6 p-4 md:flex-row md:gap-8 md:p-6">
-      <nav aria-label="Secciones de admin" className="md:w-44 md:shrink-0">
-        <p className={`${rotulo} hidden pt-3 pb-2.5 text-apagado md:block`}>Admin</p>
-        <ul className="flex gap-5 overflow-x-auto border-b border-linea md:block md:border-b-0">
-          {secciones.map(({ clave, nombre, corto }) => (
-            <li key={clave} className="shrink-0 md:border-t md:border-linea md:last:border-b">
-              <button
-                onClick={() => setSeccion(clave)}
-                aria-current={seccion === clave}
-                className={`h-11 text-sm whitespace-nowrap md:w-full md:text-left ${
-                  seccion === clave ? `${claseOpcion(true)} md:font-bold md:shadow-none` : 'text-tinta-suave hover:text-tinta'
-                }`}
-              >
-                <span className="md:hidden">{corto}</span>
-                <span className="hidden md:inline">{nombre}</span>
-              </button>
-            </li>
+    <section className="flex flex-col gap-5 px-4 py-5 md:px-7 md:py-6">
+      <div className="flex items-center gap-3">
+        <nav aria-label="Secciones de admin" className="-mx-4 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0">
+          {SECCIONES.map(({ clave, nombre }) => (
+            <button key={clave} onClick={() => setSeccion(clave)} aria-current={seccion === clave} className={claseChip(seccion === clave)}>
+              {nombre}
+            </button>
           ))}
-        </ul>
-        <button onClick={salir} className="mt-3 hidden h-10 text-sm text-tenue underline underline-offset-4 hover:text-tinta md:block">
+        </nav>
+        <button onClick={salir} className="hidden h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-sm font-semibold text-tenue hover:bg-tarjeta hover:text-tinta md:flex">
+          <IconoCandado tamano={16} />
           Salir de admin
         </button>
-      </nav>
+      </div>
 
-      <div className="min-w-0 flex-1">
-        {!kiosko.codigo_admin_hash && seccion !== 'codigo' && (
-          <p className="mb-6 border-l-2 border-acento py-1 pl-3 text-sm text-tinta-suave">
-            Admin está abierto: cualquiera puede entrar, anular ventas y cambiar precios.{' '}
-            <button onClick={() => setSeccion('codigo')} className="font-semibold text-acento hover:text-tinta">
-              Poner un código
-            </button>
-          </p>
-        )}
-        {seccion === 'turnos' && <TurnosYHoras />}
+      {!kiosko.codigo_admin_hash && seccion !== 'acceso' && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-damasco/12 px-4 py-3 text-sm text-tinta-suave">
+          <span className="flex-1">Admin está abierto: cualquiera puede entrar, anular ventas y cambiar precios.</span>
+          <button onClick={() => setSeccion('acceso')} className="h-9 rounded-full bg-damasco px-3.5 font-bold text-fondo">
+            Poner un código
+          </button>
+        </div>
+      )}
+
+      <div key={seccion} className="animate-sube">
         {seccion === 'empleados' && <ListaEmpleados />}
-        {seccion === 'encargados' && <ListaEncargados local={kiosko.nombre} />}
-        {seccion === 'dispositivos' && <ListaDispositivos local={kiosko.nombre} />}
+        {seccion === 'turnos' && <TurnosYHoras />}
         {seccion === 'negocio' && <DatosNegocio kiosko={kiosko} />}
-        {seccion === 'codigo' && <CambiarCodigo kiosko={kiosko} />}
-        {seccion === 'datos' && <DescargarDatos />}
+        {seccion === 'acceso' && <Acceso kiosko={kiosko} conCuentas={conCuentas} />}
       </div>
     </section>
   )

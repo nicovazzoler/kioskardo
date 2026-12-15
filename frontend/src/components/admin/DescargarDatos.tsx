@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { botonPrimario } from '../../lib/estilos'
 import { descargarDatos } from '../../lib/exportar'
 
 const HOJAS = [
@@ -10,6 +9,8 @@ const HOJAS = [
   'Horas de los empleados',
   'Movimientos de caja',
 ]
+
+const COLORES = ['bg-salvia', 'bg-rosa', 'bg-manteca', 'bg-lavanda', 'bg-celeste', 'bg-damasco']
 
 export function DescargarDatos() {
   const [estado, setEstado] = useState<'listo' | 'armando' | 'error'>('listo')
@@ -25,21 +26,26 @@ export function DescargarDatos() {
   }
 
   return (
-    <div className="max-w-xl space-y-5">
+    <section className="flex flex-col gap-3.5">
       <div>
-        <h1 className="font-display text-3xl font-semibold tracking-tight">Tus datos</h1>
-        <p className="mt-1 text-sm text-tenue">Todo lo que se cargó en el local, en un Excel que se abre con Excel o Google Sheets. Son tuyos.</p>
+        <h2 className="text-lg font-extrabold tracking-tight">Tus datos</h2>
+        <p className="text-sm text-tenue">Todo lo cargado en el local, en un Excel que se abre con Excel o Google Sheets. Son tuyos.</p>
       </div>
-      <ul className="space-y-1.5 border-y border-linea py-4 text-sm text-tinta-suave">
-        {HOJAS.map((hoja) => (
-          <li key={hoja}>{hoja}</li>
+      <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        {HOJAS.map((hoja, indice) => (
+          <li key={hoja} className="flex items-center gap-2.5 rounded-xl bg-tarjeta px-3.5 py-3 text-sm text-tinta-suave">
+            <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${COLORES[indice % COLORES.length]}`} />
+            {hoja}
+          </li>
         ))}
       </ul>
-      <button onClick={() => void descargar()} disabled={estado === 'armando'} className={`${botonPrimario} px-6 py-3`}>
-        {estado === 'armando' ? 'Armando el Excel…' : 'Descargar Excel'}
-      </button>
+      <div className="flex flex-wrap items-center gap-3">
+        <button onClick={() => void descargar()} disabled={estado === 'armando'} className="h-11 rounded-full bg-elevado px-5 text-sm font-bold hover:bg-borde disabled:opacity-60">
+          {estado === 'armando' ? 'Armando el Excel…' : 'Descargar Excel'}
+        </button>
+        <span className="text-xs text-apagado">Se arma en el servidor: lo vendido sin conexión aparece cuando se sube.</span>
+      </div>
       {estado === 'error' && <p className="text-sm text-error">No se pudo descargar. Revisá la conexión y probá de nuevo.</p>}
-      <p className="text-sm text-tenue">Se arma en el servidor: lo vendido sin conexión aparece cuando se sube.</p>
-    </div>
+    </section>
   )
 }

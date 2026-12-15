@@ -2,7 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { ErrorApi, extraerMensaje } from '../../lib/api'
 import { useConfig } from '../../lib/config'
 import { useEsteDispositivo } from '../../lib/dispositivo'
-import { botonPrimario, claseInput } from '../../lib/estilos'
+import { claseInput } from '../../lib/estilos'
+import { Avatar } from '../Avatar'
 import { listarMiembros, quitarEncargado, sumarEncargado, type Miembro } from '../../lib/miembros'
 import { BotonGoogle } from '../cuenta/BotonGoogle'
 
@@ -35,39 +36,44 @@ export function ListaEncargados({ local }: { local: string }) {
   const habilitado = !!credencial
 
   return (
-    <div className="space-y-5">
+    <section className="flex flex-col gap-3">
       <div>
-        <h1 className="font-display text-3xl font-semibold tracking-tight">Encargados</h1>
-        <p className="mt-1 text-sm text-tenue">
+        <h2 className="text-lg font-extrabold tracking-tight">Encargados</h2>
+        <p className="text-sm text-tenue">
           Entran con su cuenta de Google y pueden todo en {local}, menos sumar o quitar encargados.
         </p>
       </div>
 
-      <ul className="border-t border-linea">
+      <ul className="flex flex-col gap-1.5">
         {miembros?.map((m) => (
-          <li key={m.email} className="flex min-h-16 items-center justify-between gap-4 border-b border-linea py-3">
-            <div className="min-w-0">
+          <li key={m.email} className="flex min-h-14 items-center gap-3 rounded-xl bg-tarjeta px-3 py-2">
+            <Avatar id={m.email} nombre={m.nombre ?? m.email} tamano={34} />
+            <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{m.nombre ?? m.email}</p>
-              <p className="truncate text-sm text-tenue">
-                {m.nombre && `${m.email} · `}
-                {m.rol === 'duenio' ? 'Dueño' : m.pendiente ? 'Invitado, todavía no entró' : 'Encargado'}
-              </p>
+              {m.nombre && <p className="truncate text-sm text-tenue">{m.email}</p>}
             </div>
+            <span
+              className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${
+                m.rol === 'duenio' ? 'bg-acento text-fondo' : m.pendiente ? 'bg-manteca/12 text-manteca' : 'bg-elevado text-tinta-suave'
+              }`}
+            >
+              {m.rol === 'duenio' ? 'Dueño' : m.pendiente ? 'Invitado' : 'Encargado'}
+            </span>
             {habilitado && m.rol === 'encargado' &&
               (confirmando === m.email ? (
-                <div className="flex shrink-0 gap-3 text-sm">
-                  <button onClick={() => setConfirmando(null)} className="text-tenue hover:text-tinta">
+                <div className="flex shrink-0 gap-1.5 text-sm">
+                  <button onClick={() => setConfirmando(null)} className="h-9 rounded-full px-3 text-tenue hover:bg-elevado hover:text-tinta">
                     Cancelar
                   </button>
                   <button
                     onClick={() => void cambiar((c) => quitarEncargado(c, m.email)).then(() => setConfirmando(null))}
-                    className="font-semibold text-error hover:text-tinta"
+                    className="h-9 rounded-full bg-error px-3 font-bold text-fondo"
                   >
                     Sí, quitar
                   </button>
                 </div>
               ) : (
-                <button onClick={() => setConfirmando(m.email)} className="shrink-0 text-sm font-semibold text-tinta-suave hover:text-tinta">
+                <button onClick={() => setConfirmando(m.email)} className="h-9 shrink-0 rounded-full px-3 text-sm font-semibold text-tenue hover:bg-elevado hover:text-tinta">
                   Quitar
                 </button>
               ))}
@@ -92,8 +98,8 @@ export function ListaEncargados({ local }: { local: string }) {
           </div>
         )
       )}
-      <p className="text-sm text-tenue">Quitar a un encargado no desvincula los dispositivos que vinculó: eso se hace en Dispositivos.</p>
-    </div>
+      <p className="text-xs text-apagado">Quitar a un encargado no desvincula los dispositivos que vinculó: eso se hace en Dispositivos.</p>
+    </section>
   )
 }
 
@@ -110,10 +116,9 @@ function SumarEncargado({ alSumar }: { alSumar: (email: string) => Promise<boole
 
   return (
     <form onSubmit={sumar} className="space-y-1.5">
-      <span className="block text-sm text-tenue">Email de Google del encargado</span>
       <div className="flex gap-2">
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email de Google del encargado" className={claseInput()} />
-        <button type="submit" disabled={!email.trim() || enviando} className={`${botonPrimario} shrink-0 px-5`}>
+        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email de Google del encargado" aria-label="Email de Google del encargado" className={claseInput()} />
+        <button type="submit" disabled={!email.trim() || enviando} className="h-11 shrink-0 rounded-full bg-elevado px-5 text-sm font-bold hover:bg-borde disabled:opacity-40">
           Sumar
         </button>
       </div>
