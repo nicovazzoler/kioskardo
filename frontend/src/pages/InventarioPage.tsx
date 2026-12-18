@@ -3,6 +3,7 @@ import { useMemo, useState, type KeyboardEvent } from 'react'
 import { EscanerCamara } from '../components/EscanerCamara'
 import { IconoBuscar, IconoEscanear } from '../components/Iconos'
 import { FormularioProducto } from '../components/inventario/FormularioProducto'
+import { PestanasInventario } from '../components/inventario/PestanasInventario'
 import { useEscaner } from '../hooks/useEscaner'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { camaraDisponible } from '../lib/camara'
@@ -85,6 +86,7 @@ export function InventarioPage() {
             <h1 className="text-[26px] font-extrabold tracking-tight">Inventario</h1>
             {productos && <span className="text-sm text-tenue">{cuantos(FILTROS[0])} productos</span>}
           </div>
+          <PestanasInventario />
           {camaraDisponible && (
             <button onClick={() => setCamara(true)} className="flex h-[42px] items-center gap-2 rounded-full border border-borde px-4 text-sm font-semibold hover:bg-tarjeta">
               <IconoEscanear tamano={16} />

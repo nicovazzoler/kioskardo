@@ -12,6 +12,7 @@ import { EscanerPage } from './pages/EscanerPage'
 import { InventarioPage } from './pages/InventarioPage'
 import { PrivacidadPage, TerminosPage } from './pages/LegalPage'
 import { PantallaClientePage } from './pages/PantallaClientePage'
+import { PromosPage } from './pages/PromosPage'
 import { SistemaPage } from './pages/SistemaPage'
 import { VentaPage } from './pages/VentaPage'
 
@@ -21,6 +22,7 @@ const router = createBrowserRouter([
     children: [
       { path: '/', element: <VentaPage /> },
       { path: '/inventario', element: <InventarioPage /> },
+      { path: '/inventario/promos', element: <PromosPage /> },
       { path: '/caja', element: <CajaPage /> },
       { path: '/ajustes', element: <AjustesPage /> },
       { path: '/admin', element: <AdminPage /> },

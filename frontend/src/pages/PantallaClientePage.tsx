@@ -8,9 +8,12 @@ import { useVivo } from '../hooks/useVivo'
 import { CATEGORIAS, datosCategoria } from '../lib/categorias'
 import { db } from '../lib/db'
 import { formatearPesosCorto } from '../lib/dinero'
+import { diaYMes, hoyArgentina } from '../lib/fechas'
 import { botonSecundario } from '../lib/estilos'
 import { useKiosko } from '../lib/kiosko'
 import { MEDIOS_PAGO } from '../lib/mediosPago'
+import type { Producto, Promo } from '../lib/modelos'
+import { describirRegla, estaVigente, usePromos } from '../lib/promos'
 import type { VentaEnVivo } from '../lib/vivo'
 
 const SALUDO_DESPUES_DE_MS = 20_000
@@ -170,11 +173,15 @@ function Gracias({ total, vuelto }: { total: number; vuelto: number }) {
 
 function Hola() {
   const productos = useLiveQuery(() => db.productos.filter((p) => p.activo).toArray(), [])
+  const promos = usePromos()
+  const hoy = hoyArgentina()
+  const vigentes = (promos ?? []).filter((p) => estaVigente(p, hoy)).slice(0, 6)
   const categorias = CATEGORIAS.map((c) => ({ ...c, cantidad: productos?.filter((p) => p.categoria === c.valor).length ?? 0 })).filter((c) => c.cantidad > 0)
+  const hayMosaico = vigentes.length > 0 || categorias.length > 0
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-8 lg:flex-row lg:gap-10">
-      <div className={`flex animate-sube flex-col justify-center gap-5 ${categorias.length ? 'lg:w-[430px] lg:shrink-0' : 'flex-1 items-center text-center'}`}>
+      <div className={`flex animate-sube flex-col justify-center gap-5 ${hayMosaico ? 'lg:w-[430px] lg:shrink-0' : 'flex-1 items-center text-center'}`}>
         <p className="text-8xl leading-[.9] font-extrabold tracking-tighter md:text-[132px]">¡Hola!</p>
         <p className="text-2xl leading-snug text-tenue md:text-[28px]">En un momento te muestro lo que vas llevando.</p>
         <div className="mt-2 flex flex-wrap gap-2.5">
@@ -185,22 +192,50 @@ function Hola() {
           ))}
         </div>
       </div>
-      {categorias.length > 0 && (
+      {vigentes.length > 0 ? (
         <div className="flex min-h-0 flex-1 flex-col gap-4">
-          <p className="text-xl font-bold text-tenue">En el kiosco</p>
-          <ul className="grid min-h-0 flex-1 auto-rows-fr grid-cols-2 gap-3.5 md:grid-cols-3">
-            {categorias.slice(0, 6).map((c, indice) => (
-              <li key={c.valor} style={{ animationDelay: `${indice * 70}ms` }} className={`flex animate-sube flex-col justify-end gap-1 rounded-[22px] p-5 text-fondo ${c.color}`}>
-                <span className="text-2xl font-extrabold md:text-[28px]">{c.nombre}</span>
-                <span className="text-lg font-semibold opacity-70">
-                  {c.cantidad} {c.cantidad === 1 ? 'producto' : 'productos'}
-                </span>
-              </li>
+          <p className="text-xl font-bold text-tenue">Promos de hoy</p>
+          <ul className="grid min-h-0 flex-1 auto-rows-fr grid-cols-1 gap-3.5 md:grid-cols-2">
+            {vigentes.map((promo, indice) => (
+              <MosaicoPromo key={promo.id} promo={promo} productos={productos ?? []} indice={indice} />
             ))}
           </ul>
         </div>
+      ) : (
+        categorias.length > 0 && (
+          <div className="flex min-h-0 flex-1 flex-col gap-4">
+            <p className="text-xl font-bold text-tenue">En el kiosco</p>
+            <ul className="grid min-h-0 flex-1 auto-rows-fr grid-cols-2 gap-3.5 md:grid-cols-3">
+              {categorias.slice(0, 6).map((c, indice) => (
+                <li key={c.valor} style={{ animationDelay: `${indice * 70}ms` }} className={`flex animate-sube flex-col justify-end gap-1 rounded-[22px] p-5 text-fondo ${c.color}`}>
+                  <span className="text-2xl font-extrabold md:text-[28px]">{c.nombre}</span>
+                  <span className="text-lg font-semibold opacity-70">
+                    {c.cantidad} {c.cantidad === 1 ? 'producto' : 'productos'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
       )}
     </div>
+  )
+}
+
+// La regla va grande salvo en el combo y el destacado, donde lo que dice algo es el nombre.
+function MosaicoPromo({ promo, productos, indice }: { promo: Promo; productos: Producto[]; indice: number }) {
+  const primero = productos.find((p) => p.id === promo.productos[0]?.producto_id)
+  const categoria = datosCategoria(primero?.categoria)
+  const nombreGrande = promo.tipo === 'combo' || promo.tipo === 'destacado'
+  const abajo = promo.tipo === 'destacado' ? (primero?.nombre ?? '') : nombreGrande ? describirRegla(promo) : promo.nombre
+  return (
+    <li style={{ animationDelay: `${indice * 70}ms` }} className={`flex animate-sube flex-col justify-end gap-1 rounded-[22px] p-5 text-fondo ${categoria?.color ?? 'bg-tinta'}`}>
+      <span className="text-2xl leading-tight font-extrabold tracking-tight md:text-[30px]">{nombreGrande ? promo.nombre : describirRegla(promo)}</span>
+      <span className="text-lg leading-snug font-semibold opacity-70">
+        {abajo}
+        {promo.hasta && ` · hasta el ${diaYMes(promo.hasta)}`}
+      </span>
+    </li>
   )
 }
 

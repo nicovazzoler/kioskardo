@@ -4,12 +4,13 @@ sin conexión. Todo cuelga de un kiosko_id: cada kiosko es un local, aislado de 
 
 import enum
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 
 from sqlalchemy import (
     BigInteger,
     CheckConstraint,
+    Date,
     DateTime,
     Enum,
     ForeignKey,
@@ -66,6 +67,18 @@ class TipoMovimientoCaja(enum.StrEnum):
 class Rol(enum.StrEnum):
     DUENIO = "duenio"
     ENCARGADO = "encargado"
+
+
+class TipoPromo(enum.StrEnum):
+    # Solo se muestra: el precio lo pone el kiosquero.
+    DESTACADO = "destacado"
+    # Lleva 3, paga 2.
+    LLEVA_PAGA = "lleva_paga"
+    # 3 por $ X.
+    CANTIDAD_PRECIO = "cantidad_precio"
+    PORCENTAJE = "porcentaje"
+    # Productos distintos juntos a un precio.
+    COMBO = "combo"
 
 
 class Uso(enum.StrEnum):
@@ -172,6 +185,47 @@ class MovimientoStock(Base):
     creado_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.clock_timestamp()
     )
+
+
+class Promo(Base):
+    """Los campos de la regla (lleva, paga, cantidad, precio, porcentaje) se usan según el tipo;
+    el resto queda en None.
+    """
+
+    __tablename__ = "promos"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    kiosko_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("kioskos.id"), index=True)
+    # Las copias de una promo cargada para todos los locales comparten el grupo.
+    grupo_id: Mapped[uuid.UUID | None] = mapped_column(index=True)
+    nombre: Mapped[str] = mapped_column(String(120))
+    tipo: Mapped[TipoPromo] = mapped_column(columna_enum(TipoPromo))
+    lleva: Mapped[int | None]
+    paga: Mapped[int | None]
+    cantidad: Mapped[int | None]
+    precio: Mapped[int | None] = mapped_column(BigInteger)
+    porcentaje: Mapped[int | None]
+    # Último día que vale, incluido. None: no vence.
+    hasta: Mapped[date | None] = mapped_column(Date)
+    activa: Mapped[bool] = mapped_column(default=True)
+    creado_en: Mapped[datetime] = columna_creado_en()
+
+    productos: Mapped[list["PromoProducto"]] = relationship(
+        cascade="all, delete-orphan", order_by="PromoProducto.orden"
+    )
+
+
+class PromoProducto(Base):
+    __tablename__ = "promo_productos"
+
+    promo_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("promos.id", ondelete="CASCADE"), primary_key=True
+    )
+    producto_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("productos.id"), primary_key=True)
+    # Solo el combo pide más de uno de un producto.
+    cantidad: Mapped[int] = mapped_column(default=1)
+    # Para devolverlos en el orden en que se cargaron.
+    orden: Mapped[int] = mapped_column(default=0)
 
 
 class Caja(Base):

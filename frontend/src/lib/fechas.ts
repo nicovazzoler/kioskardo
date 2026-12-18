@@ -79,3 +79,14 @@ export function cuandoFue(iso: string, ahora = new Date()): string {
   if (dias === 1) return `ayer ${formatearHora(iso)}`
   return formatearDia(iso)
 }
+
+// "2026-12-09": la fecha de hoy en Argentina, para comparar con fechas sin hora.
+export function hoyArgentina(ahora = new Date()): string {
+  return new Date(ahora.getTime() - DESFASE_MS).toISOString().slice(0, 10)
+}
+
+// "2026-12-31" → "31/12"
+export function diaYMes(fecha: string): string {
+  const [, mes, dia] = fecha.split('-')
+  return `${dia}/${mes}`
+}

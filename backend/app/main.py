@@ -17,6 +17,7 @@ from app.rutas import (
     kioskos,
     miembros,
     productos,
+    promos,
     sesion,
     sistema,
     ventas,
@@ -40,6 +41,7 @@ async def ciclo_de_vida(_: FastAPI):
 app = FastAPI(title="Kioskardo API", lifespan=ciclo_de_vida)
 protegida = [Depends(obtener_kiosko_id)]
 app.include_router(productos.router, dependencies=protegida)
+app.include_router(promos.router, dependencies=protegida)
 app.include_router(cajas.router, dependencies=protegida)
 app.include_router(ventas.router, dependencies=protegida)
 app.include_router(kioskos.router, dependencies=protegida)
