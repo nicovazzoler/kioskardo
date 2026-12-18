@@ -29,7 +29,7 @@ export function IngresoClave() {
         <div className="flex items-center gap-3">
           <img src="/logo.svg" alt="" className="h-10 w-10" />
           <div>
-            <h1 className="font-display text-2xl font-semibold tracking-tight">Kioskardo</h1>
+            <h1 className="text-2xl font-extrabold tracking-tight">Kioskardo</h1>
             <p className="text-sm text-tenue">Ingresá la clave del kiosco</p>
           </div>
         </div>
