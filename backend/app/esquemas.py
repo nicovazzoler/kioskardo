@@ -1,12 +1,12 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator
 
 from app.config import config
-from app.modelos import Categoria, MedioPago, Rol, TipoMovimientoCaja, Unidad, Uso
+from app.modelos import Categoria, MedioPago, Rol, TipoMovimientoCaja, TipoPromo, Unidad, Uso
 
 Centavos = Annotated[int, Field(ge=0)]
 Cantidad = Annotated[Decimal, Field(ge=0, max_digits=12, decimal_places=3)]
@@ -160,6 +160,81 @@ class MovimientoStockCrear(BaseModel):
     id: uuid.UUID
     motivo: Literal["compra", "merma", "ajuste"]
     cantidad: Cantidad
+
+
+class PromoProductoDatos(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    producto_id: uuid.UUID
+    cantidad: int = Field(default=1, ge=1, le=99)
+
+
+# Qué campos de la regla pide cada tipo. Los demás se guardan en None.
+CAMPOS_DE_TIPO: dict[TipoPromo, tuple[str, ...]] = {
+    TipoPromo.DESTACADO: (),
+    TipoPromo.LLEVA_PAGA: ("lleva", "paga"),
+    TipoPromo.CANTIDAD_PRECIO: ("cantidad", "precio"),
+    TipoPromo.PORCENTAJE: ("porcentaje",),
+    TipoPromo.COMBO: ("precio",),
+}
+
+
+class PromoGuardar(BaseModel):
+    nombre: str = Field(min_length=1, max_length=120)
+    tipo: TipoPromo
+    lleva: int | None = Field(default=None, ge=2, le=99)
+    paga: int | None = Field(default=None, ge=1, le=98)
+    cantidad: int | None = Field(default=None, ge=2, le=99)
+    precio: int | None = Field(default=None, gt=0)
+    porcentaje: int | None = Field(default=None, ge=1, le=99)
+    hasta: date | None = None
+    activa: bool = True
+    todos_los_locales: bool = False
+    productos: list[PromoProductoDatos] = Field(min_length=1, max_length=50)
+
+    @field_validator("nombre")
+    @classmethod
+    def sin_espacios_sobrantes(cls, valor: str) -> str:
+        valor = " ".join(valor.split())
+        if not valor:
+            raise ValueError("El nombre no puede estar vacío")
+        return valor
+
+    @model_validator(mode="after")
+    def regla_completa(self) -> Self:
+        pedidos = CAMPOS_DE_TIPO[self.tipo]
+        for campo in ("lleva", "paga", "cantidad", "precio", "porcentaje"):
+            if campo not in pedidos:
+                setattr(self, campo, None)
+            elif getattr(self, campo) is None:
+                raise ValueError(f"Falta {campo} para una promo de tipo {self.tipo}")
+        if self.tipo == TipoPromo.LLEVA_PAGA and self.paga >= self.lleva:
+            raise ValueError("Tiene que pagar menos de los que lleva")
+        if len({p.producto_id for p in self.productos}) != len(self.productos):
+            raise ValueError("Un producto aparece dos veces")
+        if self.tipo != TipoPromo.COMBO:
+            for producto in self.productos:
+                producto.cantidad = 1
+        elif sum(p.cantidad for p in self.productos) < 2:
+            raise ValueError("Un combo lleva al menos dos productos")
+        return self
+
+
+class PromoLeer(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    nombre: str
+    tipo: TipoPromo
+    lleva: int | None
+    paga: int | None
+    cantidad: int | None
+    precio: int | None
+    porcentaje: int | None
+    hasta: date | None
+    activa: bool
+    todos_los_locales: bool
+    productos: list[PromoProductoDatos]
 
 
 class MovimientoStockLeer(BaseModel):

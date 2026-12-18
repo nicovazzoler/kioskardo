@@ -1,7 +1,7 @@
 import { NavLink, Outlet } from 'react-router'
 import { AvisoDemo } from '../components/AvisoDemo'
 import { EstadoConexion } from '../components/EstadoConexion'
-import { IconoAjustes, IconoCaja, IconoCandado, IconoInventario, IconoPantalla, IconoVenta } from '../components/Iconos'
+import { IconoAjustes, IconoCaja, IconoCandado, IconoInventario, IconoPantalla, IconoPromo, IconoVenta } from '../components/Iconos'
 import { Ingreso } from '../components/cuenta/Ingreso'
 import { AtiendeCompacto, IndicadorTurno } from '../components/turnos/IndicadorTurno'
 import { useNecesitaClave } from '../lib/sesion'
@@ -13,6 +13,7 @@ const GRUPOS = [
       { ruta: '/', nombre: 'Venta', Icono: IconoVenta },
       { ruta: '/caja', nombre: 'Caja', Icono: IconoCaja },
       { ruta: '/inventario', nombre: 'Inventario', Icono: IconoInventario },
+      { ruta: '/promos', nombre: 'Promos', Icono: IconoPromo },
     ],
   },
   { titulo: 'Gestión', secciones: [{ ruta: '/admin', nombre: 'Admin', Icono: IconoCandado }] },

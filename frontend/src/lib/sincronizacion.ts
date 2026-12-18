@@ -1,6 +1,6 @@
 import { ErrorApi, extraerMensaje, pedirApi } from './api'
 import { db, type Pendiente } from './db'
-import type { Caja, Empleado, Kiosko, MovimientoCaja, Presencia, Producto, Venta } from './modelos'
+import type { Caja, Empleado, Kiosko, MovimientoCaja, Presencia, Producto, Promo, Venta } from './modelos'
 
 const INTERVALO_MS = 15_000
 
@@ -63,9 +63,10 @@ async function subirPendientes(): Promise<boolean> {
 }
 
 async function bajarDatos() {
-  const [kiosko, productos, empleados, caja] = await Promise.all([
+  const [kiosko, productos, promos, empleados, caja] = await Promise.all([
     pedirApi<Kiosko>('/kiosko'),
     pedirApi<Producto[]>('/productos'),
+    pedirApi<Promo[]>('/promos'),
     pedirApi<Empleado[]>('/empleados'),
     pedirApi<Caja | null>('/cajas/abierta'),
   ])
@@ -78,7 +79,7 @@ async function bajarDatos() {
       ])
     : [[], [], []]
 
-  const tablas = [db.kiosko, db.productos, db.empleados, db.cajas, db.ventas, db.movimientosCaja, db.presencias, db.pendientes]
+  const tablas = [db.kiosko, db.productos, db.promos, db.empleados, db.cajas, db.ventas, db.movimientosCaja, db.presencias, db.pendientes]
   await db.transaction('rw', tablas, async () => {
     // Si mientras bajaban los datos se hizo un cambio local, no se pisa: se baja en el próximo ciclo.
     if ((await db.pendientes.filter((p) => !p.error).count()) > 0) return
@@ -87,6 +88,8 @@ async function bajarDatos() {
     await db.kiosko.put(kiosko)
     await db.productos.clear()
     await db.productos.bulkPut(productos)
+    await db.promos.clear()
+    await db.promos.bulkPut(promos)
     await db.empleados.clear()
     await db.empleados.bulkPut(empleados)
     // Localmente solo interesa la caja abierta; si se cerró en otro dispositivo, desaparece.

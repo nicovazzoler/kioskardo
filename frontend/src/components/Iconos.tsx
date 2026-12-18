@@ -28,6 +28,13 @@ export const IconoInventario = (p: PropsIcono) => (
   </Icono>
 )
 
+export const IconoPromo = (p: PropsIcono) => (
+  <Icono {...p}>
+    <path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" />
+    <circle cx="7.5" cy="7.5" r="1.4" />
+  </Icono>
+)
+
 export const IconoCaja = (p: PropsIcono) => (
   <Icono {...p}>
     <rect x="2.5" y="6" width="19" height="12" rx="2" />

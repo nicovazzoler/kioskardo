@@ -29,7 +29,10 @@ from app.modelos import (
     MovimientoStock,
     Presencia,
     Producto,
+    Promo,
+    PromoProducto,
     TipoMovimientoCaja,
+    TipoPromo,
     Unidad,
     Venta,
     VentaItem,
@@ -241,7 +244,8 @@ def vaciar_datos(sesion: Session, kiosko_id: uuid.UUID) -> None:
     sesion.execute(delete(MovimientoStock).where(MovimientoStock.kiosko_id == kiosko_id))
     sesion.execute(delete(VentaPago).where(VentaPago.venta_id.in_(ventas)))
     sesion.execute(delete(VentaItem).where(VentaItem.venta_id.in_(ventas)))
-    for modelo in (Venta, MovimientoCaja, Presencia, Caja, Empleado, Producto):
+    # Los productos de cada promo se borran con la promo (ondelete CASCADE).
+    for modelo in (Venta, MovimientoCaja, Presencia, Caja, Empleado, Promo, Producto):
         sesion.execute(delete(modelo).where(modelo.kiosko_id == kiosko_id))
     sesion.flush()
 
@@ -475,6 +479,54 @@ def anotar_quien_atendio(caja: Caja, ventas: list[Venta], presencias: list[Prese
             venta.empleado_id = presentes[venta.creado_en.minute % len(presentes)]
 
 
+# Una de cada tipo. (nombre, tipo, regla, productos con su cantidad)
+PROMOS = [
+    (
+        "2x1 en alfajores simples",
+        TipoPromo.LLEVA_PAGA,
+        {"lleva": 2, "paga": 1},
+        [("Alfajor simple de dulce de leche", 1)],
+    ),
+    (
+        "3 gaseosas por $ 6.500",
+        TipoPromo.CANTIDAD_PRECIO,
+        {"cantidad": 3, "precio": 650_000},
+        [("Gaseosa cola 500 ml", 1), ("Gaseosa lima limón 500 ml", 1)],
+    ),
+    (
+        "20% en galletitas",
+        TipoPromo.PORCENTAJE,
+        {"porcentaje": 20},
+        [("Galletitas dulces 120 g", 1), ("Galletitas de agua 100 g", 1)],
+    ),
+    (
+        "Cerveza + papas por $ 6.900",
+        TipoPromo.COMBO,
+        {"precio": 690_000},
+        [("Cerveza rubia lata 473 ml", 1), ("Papas fritas 75 g", 1)],
+    ),
+    ("Nuevo: energizante", TipoPromo.DESTACADO, {}, [("Energizante lata 310 ml", 1)]),
+]
+
+
+def armar_promos(kiosko_id: uuid.UUID) -> list[Promo]:
+    id_de = {articulo.nombre: articulo.id for articulo in CATALOGO}
+    return [
+        Promo(
+            id=uuid.uuid4(),
+            kiosko_id=kiosko_id,
+            nombre=nombre,
+            tipo=tipo,
+            **regla,
+            productos=[
+                PromoProducto(producto_id=id_de[producto], cantidad=cantidad, orden=orden)
+                for orden, (producto, cantidad) in enumerate(productos)
+            ],
+        )
+        for nombre, tipo, regla, productos in PROMOS
+    ]
+
+
 def sembrar(sesion: Session, kiosko: Kiosko) -> None:
     # La demo siembra varias veces en el mismo proceso: sin esto, lo vendido en la vuelta
     # anterior se suma a las compras de esta y el stock crece en cada reinicio. El id es
@@ -501,6 +553,9 @@ def sembrar(sesion: Session, kiosko: Kiosko) -> None:
         )
         for indice, articulo in enumerate(CATALOGO, start=1)
     )
+
+    sesion.flush()
+    sesion.add_all(armar_promos(kiosko.id))
 
     empleados = {nombre: Empleado(kiosko_id=kiosko.id, nombre=nombre) for nombre in EMPLEADOS}
     sesion.add_all(empleados.values())

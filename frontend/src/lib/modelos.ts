@@ -141,3 +141,31 @@ export interface MovimientoCaja {
   motivo: string
   creado_en: string
 }
+
+export type TipoPromo = 'destacado' | 'lleva_paga' | 'cantidad_precio' | 'porcentaje' | 'combo'
+
+export interface PromoProducto {
+  producto_id: string
+  // Solo el combo pide más de uno de un producto.
+  cantidad: number
+}
+
+// Los campos de la regla que no usa el tipo van en null.
+export interface PromoGuardar {
+  nombre: string
+  tipo: TipoPromo
+  lleva: number | null
+  paga: number | null
+  cantidad: number | null
+  precio: number | null
+  porcentaje: number | null
+  // Último día que vale, "2026-12-31". null: no vence.
+  hasta: string | null
+  activa: boolean
+  todos_los_locales: boolean
+  productos: PromoProducto[]
+}
+
+export interface Promo extends PromoGuardar {
+  id: string
+}
