@@ -1,6 +1,6 @@
 import uuid
 
-from tests.test_productos import mover_stock, nuevo_producto
+from tests.test_productos import mover_stock, movimientos, nuevo_producto
 
 
 def item(producto=None, precio=50000, cantidad=1, subtotal=None, nombre="Alfajor"):
@@ -69,6 +69,17 @@ def test_venta_descuenta_stock(cliente, caja):
     assert venta["total"] == 150000
     assert venta["items"][0]["nombre"] == "Alfajor"
     assert stock_de(cliente, producto) == 7
+
+
+def test_las_ventas_no_se_listan_pero_cuentan_en_lo_que_queda(cliente, caja):
+    producto = nuevo_producto(cliente)
+    mover_stock(cliente, producto["id"], "compra", 10)
+    vender(cliente, caja, [item(producto, cantidad=3)], [pago(150000)])
+    mover_stock(cliente, producto["id"], "merma", 1)
+
+    lista = movimientos(cliente, producto)
+
+    assert [(m["motivo"], m["queda"]) for m in lista] == [("merma", 6), ("compra", 10)]
 
 
 def test_stock_puede_quedar_negativo(cliente, caja):

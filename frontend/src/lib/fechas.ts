@@ -57,12 +57,25 @@ export function periodos(ahora = new Date()): Periodo[] {
   ]
 }
 
-// "ahora", "hoy 11:20", "ayer 18:05" o "hace 23 días", contando días de Argentina.
+// Cuántos días de Argentina pasaron: 23:50 de ayer y 00:10 de hoy están a un día.
+function diasArgentinos(iso: string, ahora: Date): number {
+  const dia = (fecha: Date) => Math.floor((fecha.getTime() - DESFASE_MS) / 86_400_000)
+  return dia(ahora) - dia(new Date(iso))
+}
+
+// "ahora", "hoy 11:20", "ayer 18:05" o "hace 23 días".
 export function cuandoSeUso(iso: string, ahora = new Date()): string {
   if (minutosEntre(iso, ahora) < 5) return 'ahora'
-  const diaArgentino = (fecha: Date) => Math.floor((fecha.getTime() - DESFASE_MS) / 86_400_000)
-  const dias = diaArgentino(ahora) - diaArgentino(new Date(iso))
+  const dias = diasArgentinos(iso, ahora)
   if (dias === 0) return `hoy ${formatearHora(iso)}`
   if (dias === 1) return `ayer ${formatearHora(iso)}`
   return `hace ${dias} días`
+}
+
+// "hoy 11:20", "ayer 18:05" o "lun 7 dic": para lo que se busca por fecha.
+export function cuandoFue(iso: string, ahora = new Date()): string {
+  const dias = diasArgentinos(iso, ahora)
+  if (dias === 0) return `hoy ${formatearHora(iso)}`
+  if (dias === 1) return `ayer ${formatearHora(iso)}`
+  return formatearDia(iso)
 }

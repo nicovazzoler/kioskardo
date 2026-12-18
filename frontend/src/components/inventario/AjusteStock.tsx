@@ -3,6 +3,7 @@ import { formatearCantidad, parsearCantidad, redondearGramos } from '../../lib/c
 import { claseSegmento } from '../../lib/estilos'
 import type { MovimientoStockCrear, Producto } from '../../lib/modelos'
 import { moverStock } from '../../lib/productos'
+import { UltimosMovimientos } from './UltimosMovimientos'
 
 type Motivo = MovimientoStockCrear['motivo']
 
@@ -93,6 +94,8 @@ export function AjusteStock({ producto }: { producto: Producto }) {
           {cargado ? <span className="inline-block animate-pop">Cargado</span> : `Cargar ${accion.nombre.toLowerCase()}`}
         </button>
       </form>
+
+      <UltimosMovimientos producto={producto} />
     </section>
   )
 }
