@@ -123,3 +123,36 @@ def test_categoria_opcional_y_de_la_lista(cliente):
         json={"nombre": "Algo", "precio_venta": 100, "categoria": "cualquiera"},
     )
     assert respuesta.status_code == 422
+
+
+def movimientos(cliente, producto, **parametros):
+    respuesta = cliente.get(f"/api/productos/{producto['id']}/movimientos-stock", params=parametros)
+    assert respuesta.status_code == 200, respuesta.text
+    return respuesta.json()
+
+
+def test_movimientos_del_mas_nuevo_al_mas_viejo(cliente):
+    producto = nuevo_producto(cliente)
+    mover_stock(cliente, producto["id"], "compra", 24)
+    mover_stock(cliente, producto["id"], "merma", 2)
+    mover_stock(cliente, producto["id"], "ajuste", 20)
+
+    lista = movimientos(cliente, producto)
+
+    assert [(m["motivo"], m["cantidad"], m["queda"]) for m in lista] == [
+        ("ajuste", -2, 20),
+        ("merma", -2, 22),
+        ("compra", 24, 24),
+    ]
+
+
+def test_movimientos_respeta_el_limite(cliente):
+    producto = nuevo_producto(cliente)
+    for _ in range(4):
+        mover_stock(cliente, producto["id"], "compra", 1)
+    assert len(movimientos(cliente, producto, limite=3)) == 3
+
+
+def test_movimientos_de_producto_inexistente_da_404(cliente):
+    respuesta = cliente.get(f"/api/productos/{uuid.uuid4()}/movimientos-stock")
+    assert respuesta.status_code == 404

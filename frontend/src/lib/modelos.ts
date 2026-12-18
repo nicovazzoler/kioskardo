@@ -3,7 +3,6 @@
 
 export type Unidad = 'unidad' | 'kg'
 export type Categoria = 'bebidas' | 'golosinas' | 'snacks' | 'cigarrillos' | 'almacen' | 'lacteos' | 'fiambreria' | 'otros'
-export type MotivoStock = 'compra' | 'venta' | 'ajuste' | 'merma'
 export type MedioPago = 'efectivo' | 'debito' | 'credito' | 'transferencia' | 'qr'
 export type TipoMovimientoCaja = 'ingreso' | 'egreso'
 
@@ -59,21 +58,21 @@ export interface Producto extends ProductoGuardar {
   stock: number
 }
 
+export interface MovimientoStock {
+  id: string
+  motivo: 'compra' | 'merma' | 'ajuste'
+  // Con signo; en un ajuste, la diferencia con lo que había.
+  cantidad: number
+  // El stock que quedó después de este movimiento.
+  queda: number
+  creado_en: string
+}
+
 export interface MovimientoStockCrear {
   id: string
   // compra y merma: cuánto entra o sale. ajuste: el stock real contado.
   motivo: 'compra' | 'merma' | 'ajuste'
   cantidad: number
-}
-
-export interface MovimientoStock {
-  id: string
-  producto_id: string
-  // Con signo: +24 al comprar, -2 al vender. El stock es la suma.
-  cantidad: number
-  motivo: MotivoStock
-  venta_id: string | null
-  creado_en: string
 }
 
 export interface Caja {

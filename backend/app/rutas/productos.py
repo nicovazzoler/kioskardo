@@ -1,12 +1,12 @@
 import uuid
 from decimal import Decimal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.esquemas import MovimientoStockCrear, ProductoGuardar, ProductoLeer
+from app.esquemas import MovimientoStockCrear, MovimientoStockLeer, ProductoGuardar, ProductoLeer
 from app.kiosko import KioskoIdDep, SesionDep
 from app.modelos import MotivoStock, MovimientoStock, Producto, Unidad
 
@@ -108,3 +108,36 @@ def registrar_movimiento_stock(
         sesion.commit()
 
     return a_lectura(producto, stock_actual + diferencia)
+
+
+@router.get("/{producto_id}/movimientos-stock")
+def listar_movimientos_stock(
+    producto_id: uuid.UUID,
+    sesion: SesionDep,
+    kiosko_id: KioskoIdDep,
+    limite: int = Query(5, ge=1, le=50),
+) -> list[MovimientoStockLeer]:
+    """Compras, mermas y ajustes, del más nuevo al más viejo. Las ventas no se listan: serían casi
+    todas las filas. Sí cuentan para lo que `queda` después de cada movimiento.
+    """
+    buscar_producto(sesion, kiosko_id, producto_id)
+
+    orden = (MovimientoStock.creado_en, MovimientoStock.id)
+    con_saldo = (
+        select(
+            MovimientoStock.id,
+            MovimientoStock.motivo,
+            MovimientoStock.cantidad,
+            MovimientoStock.creado_en,
+            func.sum(MovimientoStock.cantidad).over(order_by=orden).label("queda"),
+        )
+        .where(MovimientoStock.producto_id == producto_id)
+        .subquery()
+    )
+    filas = sesion.execute(
+        select(con_saldo)
+        .where(con_saldo.c.motivo.in_([MotivoStock.COMPRA, MotivoStock.MERMA, MotivoStock.AJUSTE]))
+        .order_by(con_saldo.c.creado_en.desc(), con_saldo.c.id.desc())
+        .limit(limite)
+    ).all()
+    return [MovimientoStockLeer.model_validate(fila, from_attributes=True) for fila in filas]

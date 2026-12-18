@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cuandoSeUso, formatearDia, formatearDuracion, formatearHora, periodos } from './fechas'
+import { cuandoFue, cuandoSeUso, formatearDia, formatearDuracion, formatearHora, periodos } from './fechas'
 
 describe('formatearHora', () => {
   it('muestra la hora de Argentina sin importar la zona del dispositivo', () => {
@@ -51,5 +51,16 @@ describe('cuandoSeUso', () => {
     // 02:50 UTC del 9 es 23:50 del 8 en Argentina.
     expect(cuandoSeUso('2026-12-09T02:50:00Z', ahora)).toBe('ayer 23:50')
     expect(cuandoSeUso('2026-11-16T15:00:00Z', ahora)).toBe('hace 23 días')
+  })
+})
+
+describe('cuandoFue', () => {
+  // Miércoles 9 de diciembre de 2026, 00:30 en Argentina.
+  const ahora = new Date('2026-12-09T03:30:00Z')
+
+  it('da hoy y ayer con la hora, y antes el día', () => {
+    expect(cuandoFue('2026-12-09T03:28:00Z', ahora)).toBe('hoy 00:28')
+    expect(cuandoFue('2026-12-09T02:50:00Z', ahora)).toBe('ayer 23:50')
+    expect(cuandoFue('2026-12-07T15:00:00Z', ahora)).toBe('lun 7 dic')
   })
 })

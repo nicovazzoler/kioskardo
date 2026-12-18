@@ -167,7 +167,11 @@ class MovimientoStock(Base):
     cantidad: Mapped[Decimal] = mapped_column(Numeric(12, 3))
     motivo: Mapped[MotivoStock] = mapped_column(columna_enum(MotivoStock))
     venta_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("ventas.id"))
-    creado_en: Mapped[datetime] = columna_creado_en()
+    # clock_timestamp y no now(): now() es la hora de inicio de la transacción, y dos
+    # movimientos de la misma transacción empatarían al ordenarlos.
+    creado_en: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.clock_timestamp()
+    )
 
 
 class Caja(Base):

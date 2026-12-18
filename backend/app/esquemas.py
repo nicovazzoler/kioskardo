@@ -162,6 +162,16 @@ class MovimientoStockCrear(BaseModel):
     cantidad: Cantidad
 
 
+class MovimientoStockLeer(BaseModel):
+    id: uuid.UUID
+    motivo: Literal["compra", "merma", "ajuste"]
+    # Con signo: lo que entró (+) o salió (−). En un ajuste, la diferencia con lo que había.
+    cantidad: float
+    # El stock que quedó después de este movimiento, contando las ventas de antes.
+    queda: float
+    creado_en: datetime
+
+
 class CajaAbrir(BaseModel):
     monto_inicial: Centavos
     # Viene del cliente: si se abrió sin conexión, la hora real es la del dispositivo.
