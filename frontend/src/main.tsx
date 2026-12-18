@@ -22,7 +22,7 @@ const router = createBrowserRouter([
     children: [
       { path: '/', element: <VentaPage /> },
       { path: '/inventario', element: <InventarioPage /> },
-      { path: '/inventario/promos', element: <PromosPage /> },
+      { path: '/promos', element: <PromosPage /> },
       { path: '/caja', element: <CajaPage /> },
       { path: '/ajustes', element: <AjustesPage /> },
       { path: '/admin', element: <AdminPage /> },

@@ -1,7 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
-import { FormularioPromo } from '../components/inventario/FormularioPromo'
-import { PestanasInventario } from '../components/inventario/PestanasInventario'
+import { FormularioPromo } from '../components/FormularioPromo'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { datosCategoria } from '../lib/categorias'
 import { db } from '../lib/db'
@@ -42,11 +41,10 @@ export function PromosPage() {
     <div className="flex h-full">
       <section className="flex min-w-0 flex-1 flex-col gap-3.5 overflow-y-auto px-4 py-5 md:px-7 md:py-6">
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex min-w-0 grow basis-full items-baseline gap-3 md:basis-0">
-            <h1 className="text-[26px] font-extrabold tracking-tight">Inventario</h1>
-            {promos && <span className="text-sm text-tenue">{vigentes.length} promos vigentes</span>}
+          <div className="flex min-w-0 grow items-baseline gap-3">
+            <h1 className="text-[26px] font-extrabold tracking-tight">Promos</h1>
+            {promos && <span className="text-sm text-tenue">{vigentes.length} vigentes</span>}
           </div>
-          <PestanasInventario />
           <button onClick={() => setFormulario({ modo: 'nueva' })} className={`${botonPrimario} h-[42px] px-[18px] text-sm`}>
             Nueva promo
           </button>
