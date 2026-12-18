@@ -6,7 +6,7 @@ import { botonPrimario, botonSecundario } from '../../lib/estilos'
 import { describirLinea } from '../../lib/lineaVenta'
 import { MEDIOS_PAGO } from '../../lib/mediosPago'
 import type { MedioPago, Producto, Venta } from '../../lib/modelos'
-import { IconoBasura, IconoEfectivo, IconoQr, IconoRecibo, IconoTarjeta, IconoTilde, IconoTransferencia, type PropsIcono } from '../Iconos'
+import { IconoBasura, IconoEfectivo, IconoPromo, IconoQr, IconoRecibo, IconoTarjeta, IconoTilde, IconoTransferencia, type PropsIcono } from '../Iconos'
 import { VueltoOpcional } from './VueltoOpcional'
 
 interface Props {
@@ -58,6 +58,19 @@ export function PanelVenta(props: Props) {
             {carrito.items.map((item) => (
               <LineaVenta key={item.id} item={item} producto={props.productoDe(item.producto_id)} carrito={carrito} />
             ))}
+            {carrito.descuentos.map((descuento) => (
+              <li key={descuento.promo_id} className="flex animate-entra items-center gap-3 rounded-xl bg-acento/12 py-1.5 pr-1 pl-2.5 text-acento">
+                <IconoPromo tamano={18} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold">{descuento.nombre}</p>
+                  <p className="text-xs text-tenue">Promo</p>
+                </div>
+                <span className="text-sm font-bold">−{formatearPesosCorto(descuento.monto)}</span>
+                <BotonChico etiqueta={`Quitar la promo ${descuento.nombre}`} alTocar={() => carrito.quitarPromo(descuento.promo_id)}>
+                  ×
+                </BotonChico>
+              </li>
+            ))}
           </ul>
         ) : ultimaVenta ? (
           <div className="flex animate-sube flex-col gap-3 pt-2">
@@ -81,6 +94,14 @@ export function PanelVenta(props: Props) {
         )}
       </div>
 
+      {carrito.descuentos.length > 0 && (
+        <p className="-mb-2 flex justify-between text-[13px] text-tenue">
+          <span>Sin promos {formatearPesosCorto(carrito.subtotal)}</span>
+          <span key={carrito.total} className="animate-pop font-semibold text-acento">
+            Ahorra {formatearPesosCorto(carrito.subtotal - carrito.total)}
+          </span>
+        </p>
+      )}
       <div className="flex items-end justify-between">
         <span className="pb-2 text-[13px] text-tenue">Total</span>
         <span key={carrito.total} className="origin-bottom-right animate-pulso text-[44px] leading-none font-extrabold tracking-tight lg:text-[52px]">

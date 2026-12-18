@@ -1,4 +1,5 @@
 import type { Caja, MedioPago, MovimientoCaja, ResumenCaja, Venta } from './modelos'
+import { sumarDescuentos } from './ventas'
 
 // Misma cuenta que backend/app/resumen.py, pero con los datos locales: así funciona sin conexión.
 // Si cambia una, hay que cambiar la otra.
@@ -17,6 +18,7 @@ export function calcularResumen(caja: Caja, ventas: Venta[], movimientos: Movimi
   return {
     cantidad_ventas: validas.length,
     total_ventas: validas.reduce((suma, v) => suma + v.total, 0),
+    descuentos: validas.reduce((suma, v) => suma + sumarDescuentos(v.descuentos), 0),
     por_medio: porMedio,
     ingresos,
     egresos,

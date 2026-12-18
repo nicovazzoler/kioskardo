@@ -291,6 +291,9 @@ class Venta(Base):
     pagos: Mapped[list["VentaPago"]] = relationship(
         back_populates="venta", cascade="all, delete-orphan"
     )
+    descuentos: Mapped[list["VentaDescuento"]] = relationship(
+        back_populates="venta", cascade="all, delete-orphan"
+    )
 
 
 class VentaItem(Base):
@@ -328,6 +331,24 @@ class VentaPago(Base):
     recibido: Mapped[int | None] = mapped_column(BigInteger)
 
     venta: Mapped[Venta] = relationship(back_populates="pagos")
+
+
+class VentaDescuento(Base):
+    """Lo que descontó una promo en la venta. El total de la venta ya lo tiene restado."""
+
+    __tablename__ = "venta_descuentos"
+    __table_args__ = (CheckConstraint("monto > 0", name="monto_positivo"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    venta_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("ventas.id", ondelete="CASCADE"), index=True
+    )
+    promo_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("promos.id"))
+    # Copia del nombre al vender, como en los ítems: si la promo cambia, el ticket queda como fue.
+    nombre: Mapped[str] = mapped_column(String(120))
+    monto: Mapped[int] = mapped_column(BigInteger)
+
+    venta: Mapped[Venta] = relationship(back_populates="descuentos")
 
 
 class MovimientoCaja(Base):

@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
 import { Avatar } from '../components/Avatar'
 import { EstadoSala } from '../components/EstadoSala'
-import { IconoEfectivo, IconoTilde } from '../components/Iconos'
+import { IconoEfectivo, IconoPromo, IconoTilde } from '../components/Iconos'
 import { usePantallaEncendida } from '../hooks/usePantallaEncendida'
 import { useVivo } from '../hooks/useVivo'
 import { CATEGORIAS, datosCategoria } from '../lib/categorias'
@@ -77,6 +77,8 @@ function VentaEnCurso({ venta }: { venta: VentaEnVivo }) {
   const lista = useRef<HTMLUListElement>(null)
   const vuelto = venta.recibido !== null && venta.recibido >= venta.total ? venta.recibido - venta.total : null
   const unidades = venta.items.length
+  const descuentos = venta.descuentos ?? []
+  const ahorro = descuentos.reduce((suma, d) => suma + d.monto, 0)
 
   // El último producto que se agrega queda abajo: la lista baja sola para que se vea.
   useEffect(() => {
@@ -111,6 +113,15 @@ function VentaEnCurso({ venta }: { venta: VentaEnVivo }) {
             </li>
           )
         })}
+        {descuentos.map((descuento) => (
+          <li key={descuento.id} className="flex min-h-[76px] shrink-0 animate-entra items-center gap-4 rounded-[20px] bg-acento/12 py-3 pr-6 pl-3.5 text-acento md:gap-5">
+            <span className="flex h-[52px] min-w-[62px] items-center justify-center rounded-[15px] bg-acento text-fondo">
+              <IconoPromo tamano={28} />
+            </span>
+            <p className="min-w-0 flex-1 truncate text-2xl font-bold md:text-[28px]">{descuento.nombre}</p>
+            <span className="shrink-0 text-2xl font-extrabold tracking-tight md:text-[32px]">−{formatearPesosCorto(descuento.monto)}</span>
+          </li>
+        ))}
       </ul>
 
       <section className="flex shrink-0 flex-col gap-4 rounded-[28px] bg-panel p-6 md:p-[30px] lg:w-[410px]">
@@ -120,9 +131,14 @@ function VentaEnCurso({ venta }: { venta: VentaEnVivo }) {
             {unidades} {unidades === 1 ? 'producto' : 'productos'}
           </span>
         </p>
-        <p key={venta.total} className="animate-pulso text-6xl font-extrabold tracking-tight whitespace-nowrap md:text-[84px] md:leading-none">
+        <p key={`total-${venta.total}`} className="animate-pulso text-6xl font-extrabold tracking-tight whitespace-nowrap md:text-[84px] md:leading-none">
           {formatearPesosCorto(venta.total)}
         </p>
+        {ahorro > 0 && (
+          <p key={`ahorro-${ahorro}`} className="animate-pop self-start rounded-full bg-acento px-4 py-1.5 text-lg font-bold text-fondo">
+            Ahorrás {formatearPesosCorto(ahorro)} con promos
+          </p>
+        )}
         <span className="flex-1" />
         {venta.recibido !== null && (
           <div className="flex h-[70px] items-center gap-3.5 rounded-[18px] bg-elevado px-5">

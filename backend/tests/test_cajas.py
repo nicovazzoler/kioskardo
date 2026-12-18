@@ -36,6 +36,7 @@ def test_resumen_de_caja_vacia(cliente, caja):
     assert resumen(cliente, caja) == {
         "cantidad_ventas": 0,
         "total_ventas": 0,
+        "descuentos": 0,
         "por_medio": {"efectivo": 0, "debito": 0, "credito": 0, "transferencia": 0, "qr": 0},
         "ingresos": 0,
         "egresos": 0,

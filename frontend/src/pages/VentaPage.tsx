@@ -157,12 +157,13 @@ function PuntoDeVenta({ cajaId }: { cajaId: string }) {
         const producto = item.producto_id ? productoPorId.get(item.producto_id) : undefined
         return { id: item.id, nombre: item.nombre, subtotal: item.subtotal, categoria: producto?.categoria ?? null, ...describirLinea(item, producto) }
       }),
+      descuentos: carrito.descuentos.map((d) => ({ id: d.promo_id, nombre: d.nombre, monto: d.monto })),
       total: carrito.total,
       recibido: medio === 'efectivo' ? recibido : null,
       cobrada: ultimaVenta && { id: ultimaVenta.venta.id, total: ultimaVenta.venta.total, vuelto: ultimaVenta.vuelto },
       atiende: quienAtiende && { id: quienAtiende.id, nombre: quienAtiende.nombre },
     }),
-    [carrito.items, carrito.total, medio, recibido, ultimaVenta, productoPorId, quienAtiende],
+    [carrito.items, carrito.descuentos, carrito.total, medio, recibido, ultimaVenta, productoPorId, quienAtiende],
   )
 
   useEffect(() => {
@@ -179,7 +180,7 @@ function PuntoDeVenta({ cajaId }: { cajaId: string }) {
       { id: nuevoId(), medio, monto: carrito.total, recibido: medio === 'efectivo' ? (recibido ?? carrito.total) : null },
     ]
     const items = carrito.items.map(({ unidad: _unidad, ...item }) => item)
-    const venta = await registrarVenta(cajaId, quien, items, definitivos)
+    const venta = await registrarVenta(cajaId, quien, items, carrito.descuentos, definitivos)
     const efectivo = definitivos.find((p) => p.recibido !== null)
     setUltimaVenta({ venta, vuelto: efectivo ? efectivo.recibido! - efectivo.monto : 0 })
     carrito.vaciar()

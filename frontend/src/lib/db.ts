@@ -50,3 +50,14 @@ db.version(5).stores({
 db.version(6).stores({
   promos: 'id',
 })
+// Las ventas guardadas antes de las promos no tienen el campo: se completa para no chequearlo en cada lado.
+db.version(7)
+  .stores({})
+  .upgrade((tx) =>
+    tx
+      .table('ventas')
+      .toCollection()
+      .modify((venta: Venta) => {
+        venta.descuentos ??= []
+      }),
+  )

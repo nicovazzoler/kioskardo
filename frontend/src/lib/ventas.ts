@@ -1,5 +1,6 @@
 import { redondearGramos } from './cantidad'
 import { db } from './db'
+import type { Descuento } from './aplicarPromos'
 import type { Venta, VentaItem, VentaPago } from './modelos'
 import { encolar } from './sincronizacion'
 import { nuevoId } from './uuid'
@@ -12,16 +13,27 @@ export function calcularTotal(items: Pick<VentaItem, 'subtotal'>[]): number {
   return items.reduce((suma, item) => suma + item.subtotal, 0)
 }
 
-export async function registrarVenta(cajaId: string, empleadoId: string | null, items: VentaItem[], pagos: VentaPago[]): Promise<Venta> {
+export function sumarDescuentos(descuentos: Pick<Descuento, 'monto'>[]): number {
+  return descuentos.reduce((suma, d) => suma + d.monto, 0)
+}
+
+export async function registrarVenta(
+  cajaId: string,
+  empleadoId: string | null,
+  items: VentaItem[],
+  descuentos: Descuento[],
+  pagos: VentaPago[],
+): Promise<Venta> {
   const venta: Venta = {
     id: nuevoId(),
     caja_id: cajaId,
     empleado_id: empleadoId,
-    total: calcularTotal(items),
+    total: calcularTotal(items) - sumarDescuentos(descuentos),
     anulada: false,
     creado_en: new Date().toISOString(),
     items,
     pagos,
+    descuentos: descuentos.map((d) => ({ id: nuevoId(), ...d })),
   }
 
   await db.transaction('rw', db.ventas, db.productos, async () => {

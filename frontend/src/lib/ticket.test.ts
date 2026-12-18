@@ -17,6 +17,7 @@ const venta: Venta = {
     { id: '3', producto_id: 'c', nombre: 'Alfajor triple de chocolate con dulce de leche extra', precio_unitario: 345000, cantidad: 1, subtotal: 345000 },
   ],
   pagos: [{ id: 'p', medio: 'efectivo', monto: 1070000, recibido: 2000000 }],
+  descuentos: [],
 }
 
 const textos = (columnas: number, v = venta) => armarTicket(v, kiosko, columnas).map((l) => l.texto)
@@ -52,6 +53,14 @@ describe('armarTicket', () => {
     const lineas = textos(32, { ...venta, anulada: true })
     expect(lineas).toContain('*** VENTA ANULADA ***')
     expect(lineas.some((l) => l.endsWith('N° 7F3A91C2'))).toBe(true)
+  })
+
+  it('con promo muestra el subtotal y el descuento restado antes del total', () => {
+    const conPromo = { ...venta, total: 820000, descuentos: [{ id: 'd', promo_id: 'p', nombre: '2x1 gaseosas', monto: 250000 }] }
+    const lineas = textos(32, conPromo)
+    const i = lineas.indexOf('SUBTOTAL             $ 10.700,00')
+    expect(lineas[i + 1]).toBe('Promo 2x1 gaseosas   -$ 2.500,00')
+    expect(lineas).toContain('TOTAL                 $ 8.200,00')
   })
 })
 

@@ -26,6 +26,7 @@ from app.modelos import (
     Presencia,
     Producto,
     Venta,
+    VentaDescuento,
     VentaItem,
     VentaPago,
 )
@@ -163,6 +164,7 @@ def _ventas(sesion: Session, kiosko_id: uuid.UUID):
         Columna("Fecha", 17, FECHA),
         Columna("N°", 11),
         Columna("Atendió", 16),
+        Columna("Descuento promos", 16, PESOS),
         Columna("Total", 12, PESOS),
         *[Columna(nombre, 13, PESOS) for nombre in MEDIOS.values()],
         Columna("Anulada", 9),
@@ -177,6 +179,14 @@ def _ventas(sesion: Session, kiosko_id: uuid.UUID):
     )
     for venta_id, medio, monto in filas_pagos:
         pagos[venta_id][medio] = monto
+    descuentos = dict(
+        sesion.execute(
+            select(VentaDescuento.venta_id, func.sum(VentaDescuento.monto))
+            .join(Venta)
+            .where(Venta.kiosko_id == kiosko_id)
+            .group_by(VentaDescuento.venta_id)
+        ).all()
+    )
     ventas = sesion.scalars(
         select(Venta).where(Venta.kiosko_id == kiosko_id).order_by(Venta.creado_en)
     )
@@ -185,6 +195,7 @@ def _ventas(sesion: Session, kiosko_id: uuid.UUID):
             _local(v.creado_en),
             _numero(v.id),
             nombres[v.empleado_id],
+            _pesos(descuentos.get(v.id)),
             _pesos(v.total),
             *[_pesos(pagos[v.id].get(medio)) for medio in MEDIOS],
             _si(v.anulada),
@@ -235,6 +246,7 @@ def _turnos(sesion: Session, kiosko_id: uuid.UUID):
         Columna("Inicial", 12, PESOS),
         Columna("Ventas", 8),
         Columna("Total vendido", 14, PESOS),
+        Columna("Descuento promos", 16, PESOS),
         *[Columna(nombre, 13, PESOS) for nombre in MEDIOS.values()],
         Columna("Ingresos", 12, PESOS),
         Columna("Egresos", 12, PESOS),
@@ -269,6 +281,7 @@ def _turnos(sesion: Session, kiosko_id: uuid.UUID):
             _pesos(caja.monto_inicial),
             resumen.cantidad_ventas,
             _pesos(resumen.total_ventas),
+            _pesos(resumen.descuentos),
             *[_pesos(resumen.por_medio[medio]) for medio in MEDIOS],
             _pesos(resumen.ingresos),
             _pesos(resumen.egresos),

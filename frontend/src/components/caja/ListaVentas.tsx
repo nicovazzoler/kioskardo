@@ -67,6 +67,13 @@ export function ListaVentas({ ventas, nombreDe }: Props) {
                           <td className="text-right">{formatearPesos(item.subtotal)}</td>
                         </tr>
                       ))}
+                      {venta.descuentos.map((descuento) => (
+                        <tr key={descuento.id} className="text-acento">
+                          <td className="py-0.5">Promo</td>
+                          <td className="w-full px-2">{descuento.nombre}</td>
+                          <td className="text-right whitespace-nowrap">−{formatearPesos(descuento.monto)}</td>
+                        </tr>
+                      ))}
                     </tbody>
                   </table>
                   <p className="text-tenue">

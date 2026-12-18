@@ -14,6 +14,8 @@ export interface LineaEnVivo {
 
 export interface VentaEnVivo {
   items: LineaEnVivo[]
+  // Puede faltar si la caja tiene una versión anterior a las promos.
+  descuentos?: { id: string; nombre: string; monto: number }[]
   total: number
   recibido: number | null
   cobrada: { id: string; total: number; vuelto: number } | null
