@@ -277,6 +277,8 @@ class CajaCerrar(BaseModel):
 class ResumenCaja(BaseModel):
     cantidad_ventas: int
     total_ventas: int
+    # Lo que se descontó por promos. total_ventas ya lo tiene restado.
+    descuentos: int
     por_medio: dict[MedioPago, int]
     ingresos: int
     egresos: int
@@ -338,16 +340,30 @@ class VentaPagoCrear(BaseModel):
         return self
 
 
+class VentaDescuentoCrear(BaseModel):
+    id: uuid.UUID
+    promo_id: uuid.UUID
+    nombre: str = Field(min_length=1, max_length=120)
+    monto: Annotated[int, Field(gt=0)]
+
+
 class VentaCrear(BaseModel):
     caja_id: uuid.UUID
     creado_en: datetime
     empleado_id: uuid.UUID | None = None
     items: list[VentaItemCrear] = Field(min_length=1)
     pagos: list[VentaPagoCrear] = Field(min_length=1)
+    descuentos: list[VentaDescuentoCrear] = Field(default=[], max_length=50)
 
     @property
     def total(self) -> int:
-        return sum(item.subtotal for item in self.items)
+        return sum(item.subtotal for item in self.items) - sum(d.monto for d in self.descuentos)
+
+    @model_validator(mode="after")
+    def una_vez_cada_promo(self) -> Self:
+        if len({d.promo_id for d in self.descuentos}) < len(self.descuentos):
+            raise ValueError("Una promo se aplica una sola vez por venta")
+        return self
 
     @model_validator(mode="after")
     def pagos_cubren_el_total(self) -> Self:
@@ -377,6 +393,15 @@ class VentaPagoLeer(BaseModel):
     recibido: int | None
 
 
+class VentaDescuentoLeer(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    promo_id: uuid.UUID
+    nombre: str
+    monto: int
+
+
 class VentaLeer(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -388,6 +413,7 @@ class VentaLeer(BaseModel):
     creado_en: datetime
     items: list[VentaItemLeer]
     pagos: list[VentaPagoLeer]
+    descuentos: list[VentaDescuentoLeer]
 
 
 def sin_espacios_sobrantes(valor: str) -> str:

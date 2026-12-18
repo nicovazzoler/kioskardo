@@ -14,7 +14,8 @@ VENTA = {
             "categoria": "bebidas",
         }
     ],
-    "total": 300000,
+    "descuentos": [{"id": "p1", "nombre": "2x1 en gaseosas", "monto": 150000}],
+    "total": 150000,
     "recibido": 500000,
     "cobrada": None,
     "atiende": {"id": "e1", "nombre": "Ana"},

@@ -2,7 +2,15 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.esquemas import ResumenCaja
-from app.modelos import Caja, MedioPago, MovimientoCaja, TipoMovimientoCaja, Venta, VentaPago
+from app.modelos import (
+    Caja,
+    MedioPago,
+    MovimientoCaja,
+    TipoMovimientoCaja,
+    Venta,
+    VentaDescuento,
+    VentaPago,
+)
 
 
 def calcular_resumen(sesion: Session, caja: Caja) -> ResumenCaja:
@@ -14,6 +22,12 @@ def calcular_resumen(sesion: Session, caja: Caja) -> ResumenCaja:
             Venta.caja_id == caja.id, Venta.anulada.is_(False)
         )
     ).one()
+
+    descuentos = sesion.scalar(
+        select(func.coalesce(func.sum(VentaDescuento.monto), 0))
+        .join(Venta)
+        .where(Venta.caja_id == caja.id, Venta.anulada.is_(False))
+    )
 
     por_medio = {medio: 0 for medio in MedioPago}
     filas = sesion.execute(
@@ -39,6 +53,7 @@ def calcular_resumen(sesion: Session, caja: Caja) -> ResumenCaja:
     return ResumenCaja(
         cantidad_ventas=cantidad,
         total_ventas=total,
+        descuentos=descuentos,
         por_medio=por_medio,
         ingresos=ingresos,
         egresos=egresos,

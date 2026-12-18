@@ -27,6 +27,7 @@ export function armarTicket(venta: Venta, kiosko: KioskoGuardar, columnas: numbe
     ...(venta.anulada ? [{ texto: '*** VENTA ANULADA ***', centrado: true, negrita: true }] : []),
     separador,
     ...simples(venta.items.flatMap((item) => renglonesItem(item, columnas))),
+    ...simples(renglonesDescuentos(venta, columnas)),
     separador,
     ...fila('TOTAL', pesos(venta.total), columnas).map((texto) => ({ texto, negrita: true, grande: true })),
     ...simples(
@@ -55,6 +56,15 @@ function renglonesItem(item: VentaItem, columnas: number): string[] {
     ? `  ${item.cantidad} x ${pesos(item.precio_unitario)}`
     : `  ${formatearCantidad(item.cantidad, 'kg')} x ${pesos(item.precio_unitario)}/kg`
   return [...partir(item.nombre, columnas), ...fila(detalle, pesos(item.subtotal), columnas)]
+}
+
+function renglonesDescuentos(venta: Venta, columnas: number): string[] {
+  if (venta.descuentos.length === 0) return []
+  const subtotal = venta.items.reduce((suma, item) => suma + item.subtotal, 0)
+  return [
+    ...fila('SUBTOTAL', pesos(subtotal), columnas),
+    ...venta.descuentos.flatMap((d) => fila(`Promo ${d.nombre}`, `-${pesos(d.monto)}`, columnas)),
+  ]
 }
 
 // Intl separa "$" del número con un espacio duro, que la impresora no tiene.

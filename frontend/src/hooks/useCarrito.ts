@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { aplicarPromos } from '../lib/aplicarPromos'
 import { redondearGramos } from '../lib/cantidad'
+import { hoyArgentina } from '../lib/fechas'
 import type { Producto, Unidad, VentaItem } from '../lib/modelos'
+import { estaVigente, usePromos } from '../lib/promos'
 import { nuevoId } from '../lib/uuid'
-import { calcularSubtotal, calcularTotal } from '../lib/ventas'
+import { calcularSubtotal, calcularTotal, sumarDescuentos } from '../lib/ventas'
 
 export interface ItemCarrito extends VentaItem {
   unidad: Unidad
@@ -23,6 +26,15 @@ export type Carrito = ReturnType<typeof useCarrito>
 // El carrito se guarda en localStorage: si se recarga la página a mitad de una venta, no se pierde.
 export function useCarrito() {
   const [items, setItems] = useState<ItemCarrito[]>(leerGuardado)
+  const promos = usePromos()
+  // Las que el cajero sacó de esta venta. Se vacía con la venta.
+  const [quitadas, setQuitadas] = useState<string[]>([])
+  const hoy = hoyArgentina()
+
+  const descuentos = useMemo(() => {
+    const aplicables = (promos ?? []).filter((p) => estaVigente(p, hoy) && !quitadas.includes(p.id))
+    return aplicarPromos(items, aplicables)
+  }, [items, promos, quitadas, hoy])
 
   useEffect(() => {
     try {
@@ -58,9 +70,28 @@ export function useCarrito() {
 
   const quitar = (id: string) => setItems((actuales) => actuales.filter((i) => i.id !== id))
 
-  const vaciar = () => setItems([])
+  const quitarPromo = (promoId: string) => setQuitadas((actuales) => [...actuales, promoId])
 
-  return { items, total: calcularTotal(items), agregarProducto, agregarPesado, agregarVarios, agregarPrecioLibre, cambiarCantidad, quitar, vaciar }
+  const vaciar = () => {
+    setItems([])
+    setQuitadas([])
+  }
+
+  const subtotal = calcularTotal(items)
+  return {
+    items,
+    descuentos,
+    subtotal,
+    total: subtotal - sumarDescuentos(descuentos),
+    agregarProducto,
+    agregarPesado,
+    agregarVarios,
+    agregarPrecioLibre,
+    cambiarCantidad,
+    quitar,
+    quitarPromo,
+    vaciar,
+  }
 }
 
 function nuevoItem(productoId: string | null, nombre: string, precio: number, cantidad: number, unidad: Unidad): ItemCarrito {

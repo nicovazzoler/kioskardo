@@ -90,6 +90,8 @@ export interface Caja {
 export interface ResumenCaja {
   cantidad_ventas: number
   total_ventas: number
+  // Lo que se descontó por promos. total_ventas ya lo tiene restado.
+  descuentos: number
   por_medio: Record<MedioPago, number>
   ingresos: number
   egresos: number
@@ -112,6 +114,16 @@ export interface Venta {
   creado_en: string
   items: VentaItem[]
   pagos: VentaPago[]
+  // Lo que descontó cada promo. `total` ya lo tiene restado.
+  descuentos: VentaDescuento[]
+}
+
+export interface VentaDescuento {
+  id: string
+  promo_id: string
+  // Copiado al vender, como el nombre de los ítems.
+  nombre: string
+  monto: number
 }
 
 export interface VentaPago {

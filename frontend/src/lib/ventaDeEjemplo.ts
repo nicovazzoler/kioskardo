@@ -14,4 +14,5 @@ export const VENTA_DE_EJEMPLO: Venta = {
     { id: '3', producto_id: null, nombre: 'Fiambre', precio_unitario: 345000, cantidad: 1, subtotal: 345000 },
   ],
   pagos: [{ id: 'p', medio: 'efectivo', monto: 1070000, recibido: 2000000 }],
+  descuentos: [],
 }

@@ -71,8 +71,8 @@ def test_los_numeros_coinciden_con_lo_cargado(cliente, caja, sesion):
     # Las dos ventas tienen la misma hora: se ordenan con la anulada al final.
     ventas = sorted(filas(libro, "Ventas"), key=anulada_al_final)
     assert [v[2:] for v in ventas] == [
-        ["Juan", 1500, 1000, 500, None, None, None, None],
-        [None, 500, 500, None, None, None, None, "Sí"],
+        ["Juan", None, 1500, 1000, 500, None, None, None, None],
+        [None, None, 500, 500, None, None, None, None, "Sí"],
     ]
     assert ventas[0][0] == datetime(2026, 9, 30, 10, 0)
     assert (
@@ -97,6 +97,7 @@ def test_los_numeros_coinciden_con_lo_cargado(cliente, caja, sesion):
         10000,
         1,
         1500,
+        0,
         1000,
         500,
         0,

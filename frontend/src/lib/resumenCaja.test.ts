@@ -14,6 +14,7 @@ function venta(total: number, pagos: [Venta['pagos'][number]['medio'], number][]
     creado_en: '',
     items: [],
     pagos: pagos.map(([medio, monto]) => ({ id: '', medio, monto, recibido: null })),
+    descuentos: [],
   }
 }
 
@@ -42,5 +43,14 @@ describe('calcularResumen', () => {
     expect(resumen.total_ventas).toBe(250000)
     expect(resumen.por_medio).toEqual({ efectivo: 130000, debito: 50000, credito: 0, transferencia: 0, qr: 70000 })
     expect(resumen.efectivo_esperado).toBe(1000000 + 130000 + 50000 - 200000)
+  })
+
+  it('suma lo descontado por promos de las ventas que valen', () => {
+    const promo = (monto: number) => [{ id: '', promo_id: 'p', nombre: '2x1', monto }]
+    const ventas = [
+      { ...venta(50000, [['efectivo', 50000]]), descuentos: promo(50000) },
+      { ...venta(80000, [['efectivo', 80000]], true), descuentos: promo(20000) },
+    ]
+    expect(calcularResumen(caja, ventas, []).descuentos).toBe(50000)
   })
 })

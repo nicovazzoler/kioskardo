@@ -2,15 +2,20 @@ import uuid
 
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
+from app.descuentos import descuento_maximo
 from app.esquemas import VentaCrear, VentaLeer
+from app.excel import ZONA
 from app.kiosko import KioskoIdDep, SesionDep
 from app.modelos import (
     Caja,
     MotivoStock,
     MovimientoStock,
     Producto,
+    Promo,
     Venta,
+    VentaDescuento,
     VentaItem,
     VentaPago,
 )
@@ -46,6 +51,7 @@ def registrar_venta(
     )
     if faltantes := ids_productos - encontrados:
         raise HTTPException(422, f"Productos inexistentes: {', '.join(map(str, faltantes))}")
+    validar_descuentos(sesion, kiosko_id, datos)
 
     venta = Venta(
         id=venta_id,
@@ -56,6 +62,7 @@ def registrar_venta(
         creado_en=datos.creado_en,
         items=[VentaItem(**item.model_dump()) for item in datos.items],
         pagos=[VentaPago(**pago.model_dump()) for pago in datos.pagos],
+        descuentos=[VentaDescuento(**d.model_dump()) for d in datos.descuentos],
     )
     sesion.add(venta)
     # MovimientoStock no tiene relationship con Venta, así que SQLAlchemy no sabe que la venta
@@ -76,6 +83,23 @@ def registrar_venta(
     sesion.commit()
     sesion.refresh(venta)
     return venta
+
+
+def validar_descuentos(sesion: Session, kiosko_id: uuid.UUID, datos: VentaCrear) -> None:
+    """La vigencia se mira contra el día de la venta: una venta sin conexión puede llegar
+    después de que la promo venció. Pausada no importa, por lo mismo.
+    """
+    dia = datos.creado_en.astimezone(ZONA).date()
+    for descuento in datos.descuentos:
+        promo = sesion.get(Promo, descuento.promo_id)
+        if promo is None or promo.kiosko_id != kiosko_id:
+            raise HTTPException(422, f"La promo '{descuento.nombre}' no existe")
+        if promo.hasta is not None and promo.hasta < dia:
+            raise HTTPException(422, f"La promo '{descuento.nombre}' ya había vencido")
+        if descuento.monto > descuento_maximo(promo, datos.items):
+            raise HTTPException(
+                422, f"El descuento de '{descuento.nombre}' es mayor al que da la promo"
+            )
 
 
 @router.post("/{venta_id}/anular")

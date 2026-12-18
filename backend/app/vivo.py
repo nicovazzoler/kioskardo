@@ -41,8 +41,15 @@ class Atiende(BaseModel):
     nombre: str = Field(max_length=100)
 
 
+class DescuentoEnVivo(BaseModel):
+    id: str = Field(max_length=64)
+    nombre: str = Field(max_length=120)
+    monto: Centavos
+
+
 class VentaEnVivo(BaseModel):
     items: list[LineaEnVivo] = Field(max_length=500)
+    descuentos: list[DescuentoEnVivo] = Field(default=[], max_length=50)
     total: Centavos
     # Con cuánto dijo que paga, si se eligió.
     recibido: Centavos | None

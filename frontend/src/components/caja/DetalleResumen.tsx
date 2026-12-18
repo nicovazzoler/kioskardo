@@ -32,6 +32,7 @@ export function DetalleResumen({ montoInicial, resumen }: Props) {
         <p className="flex flex-wrap justify-between gap-x-3 pb-2 text-xs text-tenue">
           <span>
             Ventas: <b className="text-tinta">{formatearPesosCorto(resumen.total_ventas)}</b>
+            {resumen.descuentos > 0 && ` · descontado en promos ${formatearPesosCorto(resumen.descuentos)}`}
           </span>
           <span>
             {resumen.cantidad_ventas} {resumen.cantidad_ventas === 1 ? 'venta' : 'ventas'}
