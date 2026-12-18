@@ -4,7 +4,7 @@ import { Campo } from '../components/Campos'
 import { ErrorApi } from '../lib/api'
 import { useConfig } from '../lib/config'
 import { cambiarBaja, crearLocal, listarLocalesDelSistema, type LocalDelSistema } from '../lib/cuenta'
-import { botonPrimario, claseInput, rotulo } from '../lib/estilos'
+import { botonPrimario, claseInput } from '../lib/estilos'
 import { cuandoSeUso } from '../lib/fechas'
 
 // Panel para los emails de ADMIN_EMAILS: dar de alta locales e invitar a sus dueños.
@@ -24,16 +24,21 @@ export function SistemaPage() {
     }
   }
 
+  const vencida = () => {
+    setCredencial(null)
+    setError('Pasó mucho tiempo desde que entraste. Entrá de nuevo.')
+  }
+
   return (
-    <div className="min-h-full">
-      <header className="flex items-center gap-3 border-b border-linea px-4 py-3 md:px-6">
+    <div className="flex min-h-full flex-col">
+      <header className="flex items-center gap-3 px-4 py-4 md:px-7">
         <img src="/logo.svg" alt="" className="size-8" />
-        <span className="font-display text-xl font-semibold tracking-tight">Kioskardo</span>
-        <span className={`${rotulo} text-acento`}>Sistema</span>
+        <span className="text-xl font-extrabold tracking-tight">Kioskardo</span>
+        <span className="rounded-full bg-acento/12 px-2.5 py-1 text-xs font-bold text-acento">Sistema</span>
       </header>
-      <main className="mx-auto max-w-4xl space-y-8 px-4 py-8">
-        {credencial && locales ? (
-          <>
+      {credencial && locales ? (
+        <div className="flex flex-1 flex-col lg:flex-row">
+          <main className="flex min-w-0 flex-1 flex-col gap-5 px-4 pb-8 md:px-7">
             <ListaLocales
               locales={locales}
               alCambiarBaja={async (local) => {
@@ -42,25 +47,22 @@ export function SistemaPage() {
                   const nuevo = await cambiarBaja(credencial, local.id, !local.de_baja_en)
                   setLocales(locales.map((l) => (l.id === nuevo.id ? nuevo : l)))
                 } catch (e) {
-                  const vencida = e instanceof ErrorApi && e.status === 401
-                  if (vencida) setCredencial(null)
-                  setError(vencida ? 'Pasó mucho tiempo desde que entraste. Entrá de nuevo.' : mensajeDeError(e))
+                  if (e instanceof ErrorApi && e.status === 401) vencida()
+                  else setError(mensajeDeError(e))
                 }
               }}
             />
             {error && <p className="text-sm text-error">{error}</p>}
-            <NuevoLocal
-              credencial={credencial}
-              alCrear={(local) => setLocales([local, ...locales])}
-              alVencer={() => {
-                setCredencial(null)
-                setError('Pasó mucho tiempo desde que entraste. Entrá de nuevo.')
-              }}
-            />
-          </>
-        ) : (
-          <div className="max-w-sm space-y-5">
-            <h1 className="font-display text-3xl font-semibold tracking-tight">Panel del sistema</h1>
+          </main>
+          <aside className="bg-panel p-6 lg:w-[360px] lg:shrink-0">
+            <NuevoLocal credencial={credencial} alCrear={(local) => setLocales([local, ...locales])} alVencer={vencida} />
+          </aside>
+        </div>
+      ) : (
+        <main className="flex flex-1 items-center justify-center p-6">
+          <div className="flex w-full max-w-sm animate-sube flex-col items-center gap-5 rounded-[24px] bg-panel p-8 text-center">
+            <h1 className="text-[28px] font-extrabold tracking-tight">Panel del sistema</h1>
+            <p className="text-sm text-tenue">Para dar de alta locales e invitar a sus dueños.</p>
             {config?.google_client_id ? (
               <BotonGoogle clientId={config.google_client_id} alEntrar={entrar} />
             ) : (
@@ -68,8 +70,8 @@ export function SistemaPage() {
             )}
             {error && <p className="text-sm text-error">{error}</p>}
           </div>
-        )}
-      </main>
+        </main>
+      )}
     </div>
   )
 }
@@ -91,78 +93,94 @@ function ListaLocales({ locales, alCambiarBaja }: PropsListaLocales) {
   const activos = locales.length - deBaja
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="font-display text-3xl font-semibold tracking-tight">Locales</h1>
-        <p className="mt-1 text-sm text-tenue">
-          {activos} {activos === 1 ? 'activo' : 'activos'}
-          {deBaja > 0 && ` · ${deBaja} de baja`}
-        </p>
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[26px] font-extrabold tracking-tight">Locales</h1>
+          <p className="text-sm text-tenue">Todos los comercios de este servidor</p>
+        </div>
+        <div className="flex gap-2">
+          <Numero nombre="Activos" valor={activos} />
+          {deBaja > 0 && <Numero nombre="De baja" valor={deBaja} />}
+          <Numero nombre="Dispositivos" valor={locales.reduce((suma, l) => suma + l.dispositivos, 0)} />
+        </div>
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-left">
-          <thead className={`${rotulo} text-tenue`}>
-            <tr className="border-b border-linea">
-              <th className="py-2 pr-4 font-bold">Local</th>
-              <th className="py-2 pr-4 font-bold">Dueño</th>
-              <th className="py-2 pr-4 text-right font-bold">Disp.</th>
-              <th className="py-2 pr-4 font-bold">Último uso</th>
-              <th className="py-2" />
-            </tr>
-          </thead>
-          <tbody>
-            {locales.map((local) => (
-              <tr key={local.id} className={`border-b border-linea align-top ${local.de_baja_en ? 'text-apagado' : ''}`}>
-                <td className="py-3 pr-4">
-                  <p className="font-semibold">{local.nombre}</p>
-                  {local.direccion && <p className="text-sm text-tenue">{local.direccion}</p>}
-                </td>
-                <td className="py-3 pr-4 text-sm">
-                  {local.duenios.map((email) => (
-                    <p key={email}>{email}</p>
-                  ))}
-                  {local.invitados.map((email) => (
-                    <p key={email} className="text-tenue">
-                      {email} · invitado
-                    </p>
-                  ))}
-                </td>
-                <td className="py-3 pr-4 text-right tabular-nums">{local.dispositivos}</td>
-                <td className="py-3 pr-4 text-sm whitespace-nowrap text-tenue">
-                  {local.de_baja_en ? 'de baja' : local.usado_en ? cuandoSeUso(local.usado_en) : 'nunca'}
-                </td>
-                <td className="py-3 text-right text-sm whitespace-nowrap">
-                  {local.de_baja_en ? (
-                    <button onClick={() => void alCambiarBaja(local)} className="font-semibold text-tinta-suave hover:text-tinta">
-                      Reactivar
+
+      <div>
+        <div className="hidden grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_60px_110px_130px] gap-4 px-3.5 pb-2 text-xs text-apagado md:grid">
+          <span>Local</span>
+          <span>Dueño</span>
+          <span className="text-right">Disp.</span>
+          <span>Último uso</span>
+          <span />
+        </div>
+        <ul className="flex flex-col gap-1">
+          {locales.map((local, indice) => (
+            <li
+              key={local.id}
+              style={{ animationDelay: `${Math.min(indice, 20) * 30}ms` }}
+              className={`grid animate-sube grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 rounded-xl px-3.5 py-3 hover:bg-tarjeta md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_60px_110px_130px] ${
+                local.de_baja_en ? 'text-apagado' : ''
+              }`}
+            >
+              <span className="flex min-w-0 items-center gap-3">
+                <span className={`h-[30px] w-1 shrink-0 rounded-full ${local.de_baja_en ? 'bg-borde' : 'bg-acento'}`} />
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold">{local.nombre}</span>
+                  {local.direccion && <span className="block truncate text-sm text-tenue">{local.direccion}</span>}
+                </span>
+              </span>
+              <span className="col-start-1 min-w-0 pl-4 text-sm md:col-start-auto md:pl-0">
+                {local.duenios.map((email) => (
+                  <span key={email} className="block truncate">
+                    {email}
+                  </span>
+                ))}
+                {local.invitados.map((email) => (
+                  <span key={email} className="block truncate text-tenue">
+                    {email} · invitado
+                  </span>
+                ))}
+              </span>
+              <span className="hidden text-right font-semibold md:block">{local.dispositivos}</span>
+              <span className="hidden text-sm whitespace-nowrap text-tenue md:block">{local.de_baja_en ? 'de baja' : local.usado_en ? cuandoSeUso(local.usado_en) : 'nunca'}</span>
+              <span className="col-start-2 row-span-2 row-start-1 text-right text-sm whitespace-nowrap md:col-start-auto md:row-span-1 md:row-start-auto">
+                {local.de_baja_en ? (
+                  <button onClick={() => void alCambiarBaja(local)} className="h-9 rounded-full bg-elevado px-3.5 font-semibold text-tinta hover:bg-borde">
+                    Reactivar
+                  </button>
+                ) : confirmando === local.id ? (
+                  <span className="flex justify-end gap-1.5">
+                    <button onClick={() => setConfirmando(null)} className="h-9 rounded-full px-3 text-tenue hover:bg-elevado hover:text-tinta">
+                      Cancelar
                     </button>
-                  ) : confirmando === local.id ? (
-                    <span className="flex justify-end gap-3">
-                      <button onClick={() => setConfirmando(null)} className="text-tenue hover:text-tinta">
-                        Cancelar
-                      </button>
-                      <button
-                        onClick={() => void alCambiarBaja(local).then(() => setConfirmando(null))}
-                        className="font-semibold text-error hover:text-tinta"
-                      >
-                        Sí, dar de baja
-                      </button>
-                    </span>
-                  ) : (
-                    <button onClick={() => setConfirmando(local.id)} className="font-semibold text-tinta-suave hover:text-tinta">
+                    <button onClick={() => void alCambiarBaja(local).then(() => setConfirmando(null))} className="h-9 rounded-full bg-error px-3 font-bold text-fondo">
                       Dar de baja
                     </button>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                  </span>
+                ) : (
+                  <button onClick={() => setConfirmando(local.id)} className="h-9 rounded-full px-3 font-semibold text-tenue hover:bg-elevado hover:text-tinta">
+                    Dar de baja
+                  </button>
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
-      <p className="text-sm text-tenue">
+      <p className="text-xs text-apagado">
         De baja, sus dispositivos suben lo que vendieron sin conexión y después piden entrar, y sus cuentas ya no lo ven. Los datos quedan: se puede
         reactivar.
       </p>
+    </div>
+  )
+}
+
+function Numero({ nombre, valor }: { nombre: string; valor: number }) {
+  return (
+    <div className="rounded-xl bg-tarjeta px-4 py-2">
+      <span className="block text-xs text-tenue">{nombre}</span>
+      <span className="block text-xl font-extrabold">{valor}</span>
     </div>
   )
 }
@@ -198,13 +216,10 @@ function NuevoLocal({ credencial, alCrear, alVencer }: PropsNuevoLocal) {
   }
 
   return (
-    <form onSubmit={crear} className="max-w-md space-y-4 border-t border-linea pt-6">
-      <div>
-        <h2 className="font-display text-xl font-semibold tracking-tight">Nuevo local</h2>
-        <p className="mt-1 text-sm text-tenue">El dueño entra con Google usando ese email y ya lo tiene.</p>
-      </div>
+    <form onSubmit={crear} className="flex flex-col gap-4 lg:sticky lg:top-6">
+      <h2 className="text-[22px] font-extrabold tracking-tight">Nuevo local</h2>
       <Campo etiqueta="Nombre del local">
-        <input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={120} className={claseInput()} />
+        <input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={120} placeholder="Ej: Kiosco La Esquina" className={claseInput()} />
       </Campo>
       <Campo etiqueta="Dirección (opcional)">
         <input value={direccion} onChange={(e) => setDireccion(e.target.value)} maxLength={200} className={claseInput()} />
@@ -212,8 +227,9 @@ function NuevoLocal({ credencial, alCrear, alVencer }: PropsNuevoLocal) {
       <Campo etiqueta="Email de Google del dueño">
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={claseInput()} />
       </Campo>
+      <p className="text-sm text-tenue">El dueño entra con Google usando ese email y ya lo tiene.</p>
       {error && <p className="text-sm text-error">{error}</p>}
-      <button type="submit" disabled={!nombre.trim() || !email.trim() || enviando} className={`${botonPrimario} px-5 py-3`}>
+      <button type="submit" disabled={!nombre.trim() || !email.trim() || enviando} className={`${botonPrimario} h-12`}>
         Crear el local
       </button>
     </form>
