@@ -1,31 +1,40 @@
-// Fondo un poco más claro y sin borde: se reconoce como campo sin parecer una caja.
+// Campo subrayado, sin caja: se escribe sobre la línea como en un formulario de papel.
 export function claseInput(conError = false) {
-  return `w-full min-w-0 rounded-xl bg-elevado px-3.5 py-2.5 text-base text-tinta placeholder:text-apagado outline-none ring-1 ring-inset focus:ring-acento ${
-    conError ? 'ring-error' : 'ring-transparent'
+  return `w-full min-w-0 border-b-2 bg-transparent px-0.5 py-2 text-base text-tinta placeholder:text-apagado outline-none focus:border-acento ${
+    conError ? 'border-error' : 'border-linea'
   }`
 }
 
-// El único botón relleno de cada pantalla: el resto son texto.
-export const botonPrimario = 'rounded-full bg-tinta font-bold text-fondo hover:bg-white disabled:opacity-40'
+// Para las pantallas sin sello (modales, formularios): la única píldora rellena de la pantalla.
+export const botonPrimario = 'rounded-full bg-sello font-bold text-sello-tinta hover:bg-acento disabled:opacity-40'
 
 export const botonSecundario = 'rounded-full font-semibold text-tinta-suave hover:bg-elevado hover:text-tinta disabled:opacity-40'
 
-// Una opción de un grupo (medio de pago, unidad, filtro): la elegida se subraya con el acento.
+// Acción chica pegada a lo que modifica ("Vaciar el ticket", "Pausar producto"): texto con ícono, sin fondo.
+export const accionChica = 'inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-tenue hover:text-tinta disabled:opacity-40'
+
+// Una opción de un grupo (medio de pago, unidad): palabra suelta; la elegida va en cursiva roja ondulada.
 export function claseOpcion(elegida: boolean) {
-  return elegida ? 'font-semibold text-tinta shadow-[inset_0_-2px_0_var(--color-acento)]' : 'text-tenue hover:text-tinta'
+  return elegida ? 'onda' : 'text-tinta-suave hover:text-tinta'
 }
 
-// Rótulos chicos en mayúsculas: estados ("EN LÍNEA"), medios de pago en las listas, encabezados de tabla.
-export const rotulo = 'text-[11px] font-bold tracking-[0.1em] uppercase'
+// Rótulos chicos: encabezados de sección y de columna, estados.
+export const rotulo = 'font-mono text-[11px] font-medium tracking-[0.08em] uppercase'
 
-// Opción suelta en píldora (filtro, motivo): la elegida va con el acento.
+// Opción suelta (filtro, sección): palabra en serif; la elegida va en cursiva roja ondulada.
 export function claseChip(elegida: boolean) {
-  return `inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition ${
-    elegida ? 'bg-acento text-fondo' : 'bg-tarjeta text-tinta-suave hover:text-tinta'
+  return `inline-flex min-h-11 shrink-0 items-center gap-1 font-display text-[22px] leading-none whitespace-nowrap transition ${
+    elegida ? 'onda' : 'text-tinta-suave hover:text-tinta'
   }`
 }
 
-// Botón de un control segmentado: va dentro de un contenedor `rounded-xl bg-fondo p-1`.
+// Opción de un par o trío (unidad, motivo, alcance): como claseChip pero más chica, para formularios.
 export function claseSegmento(elegido: boolean) {
-  return `h-9 rounded-[9px] text-sm font-semibold transition ${elegido ? 'bg-elevado text-tinta' : 'text-tenue hover:text-tinta'}`
+  return `min-h-10 px-1 font-display text-lg leading-none transition ${elegido ? 'onda' : 'text-tinta-suave hover:text-tinta'}`
+}
+
+// Letra de un monto que nunca se corta: `maximo` px, o menos si así no entra en `ancho` (px o cqi).
+// `em` es lo que ocupa cada carácter en esa fuente; con cqi, el padre tiene que ser `@container`.
+export function letraQueEntra(texto: string, maximo: number, ancho: string, em = 0.5) {
+  return { fontSize: `min(${maximo}px, calc(${ancho} / ${(texto.length * em).toFixed(2)}))` }
 }

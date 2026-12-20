@@ -21,7 +21,7 @@ export function AvisoDemo() {
   }
 
   return (
-    <div className="flex shrink-0 items-center gap-3 border-b border-linea bg-panel px-4 py-2 text-sm md:px-6">
+    <div className="flex shrink-0 items-center gap-3 bg-panel px-4 py-2 text-sm md:px-6">
       <span className={`${rotulo} text-acento`}>Demo</span>
       <span className="min-w-0 flex-1 truncate text-tinta-suave">
         <span className="hidden lg:inline">Probá lo que quieras: cada noche vuelve a los datos de muestra. </span>

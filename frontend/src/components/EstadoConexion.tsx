@@ -39,7 +39,7 @@ export function EstadoConexion() {
   }, [])
 
   return (
-    <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-tenue">
+    <span className="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-tenue">
       {rechazados.length > 0 && (
         <button
           onClick={() => {

@@ -33,8 +33,8 @@ export function SistemaPage() {
     <div className="flex min-h-full flex-col">
       <header className="flex items-center gap-3 px-4 py-4 md:px-7">
         <img src="/logo.svg" alt="" className="size-8" />
-        <span className="text-xl font-extrabold tracking-tight">Kioskardo</span>
-        <span className="rounded-full bg-acento/12 px-2.5 py-1 text-xs font-bold text-acento">Sistema</span>
+        <span className="font-display text-[26px] leading-tight">Kioskardo</span>
+        <span className="font-mono text-[11px] tracking-[0.08em] text-acento uppercase">Sistema</span>
       </header>
       {credencial && locales ? (
         <div className="flex flex-1 flex-col lg:flex-row">
@@ -61,7 +61,7 @@ export function SistemaPage() {
       ) : (
         <main className="flex flex-1 items-center justify-center p-6">
           <div className="flex w-full max-w-sm animate-sube flex-col items-center gap-5 rounded-[24px] bg-panel p-8 text-center">
-            <h1 className="text-[28px] font-extrabold tracking-tight">Panel del sistema</h1>
+            <h1 className="text-[28px] font-display tracking-tight">Panel del sistema</h1>
             <p className="text-sm text-tenue">Para dar de alta locales e invitar a sus dueños.</p>
             {config?.google_client_id ? (
               <BotonGoogle clientId={config.google_client_id} alEntrar={entrar} />
@@ -96,7 +96,7 @@ function ListaLocales({ locales, alCambiarBaja }: PropsListaLocales) {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-extrabold tracking-tight">Locales</h1>
+          <h1 className="font-display text-[34px] leading-tight">Locales</h1>
           <p className="text-sm text-tenue">Todos los comercios de este servidor</p>
         </div>
         <div className="flex gap-2">
@@ -180,7 +180,7 @@ function Numero({ nombre, valor }: { nombre: string; valor: number }) {
   return (
     <div className="rounded-xl bg-tarjeta px-4 py-2">
       <span className="block text-xs text-tenue">{nombre}</span>
-      <span className="block text-xl font-extrabold">{valor}</span>
+      <span className="block text-xl font-bold">{valor}</span>
     </div>
   )
 }
@@ -217,7 +217,7 @@ function NuevoLocal({ credencial, alCrear, alVencer }: PropsNuevoLocal) {
 
   return (
     <form onSubmit={crear} className="flex flex-col gap-4 lg:sticky lg:top-6">
-      <h2 className="text-[22px] font-extrabold tracking-tight">Nuevo local</h2>
+      <h2 className="text-[22px] font-display tracking-tight">Nuevo local</h2>
       <Campo etiqueta="Nombre del local">
         <input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={120} placeholder="Ej: Kiosco La Esquina" className={claseInput()} />
       </Campo>

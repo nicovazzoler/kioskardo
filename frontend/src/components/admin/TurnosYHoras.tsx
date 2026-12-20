@@ -39,12 +39,12 @@ export function TurnosYHoras() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
-          <h1 className="text-[26px] font-extrabold tracking-tight">Turnos y horas</h1>
+          <h1 className="font-display text-[34px] leading-tight">Turnos y horas</h1>
           <p className="text-sm text-tenue">Cada uno suma desde que entra al turno hasta que se va o se cierra</p>
         </div>
-        <div aria-label="Período" className="grid grid-flow-col gap-1 rounded-xl bg-tarjeta p-1">
+        <div aria-label="Período" className="flex flex-wrap gap-x-5">
           {opciones.map((opcion) => (
-            <button key={opcion.clave} onClick={() => setPeriodo(opcion)} aria-pressed={opcion.clave === periodo.clave} className={`${claseSegmento(opcion.clave === periodo.clave)} px-3.5`}>
+            <button key={opcion.clave} onClick={() => setPeriodo(opcion)} aria-pressed={opcion.clave === periodo.clave} className={claseSegmento(opcion.clave === periodo.clave)}>
               {opcion.nombre}
             </button>
           ))}
@@ -90,7 +90,7 @@ function HorasPorEmpleado({ cajas, ahora, nombre }: PropsTabla) {
           <span className="h-2 overflow-hidden rounded-full bg-elevado">
             <span className={`block h-full rounded-full ${colorDePersona(empleadoId)}`} style={{ width: `${Math.round((minutos / maximo) * 100)}%` }} />
           </span>
-          <span className="text-right font-extrabold">{formatearDuracion(minutos)}</span>
+          <span className="text-right font-bold">{formatearDuracion(minutos)}</span>
           <span className="hidden text-right text-tenue md:block">
             {turnos} {turnos === 1 ? 'turno' : 'turnos'}
           </span>

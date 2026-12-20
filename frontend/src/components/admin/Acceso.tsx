@@ -9,7 +9,7 @@ export function Acceso({ kiosko, conCuentas }: { kiosko: Kiosko; conCuentas: boo
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
       <div className="flex flex-col gap-8">
         <div>
-          <h1 className="text-[26px] font-extrabold tracking-tight">Acceso</h1>
+          <h1 className="font-display text-[34px] leading-tight">Acceso</h1>
           <p className="text-sm text-tenue">{conCuentas ? 'Quién administra el local y desde qué dispositivos se usa' : 'El código que protege Admin, las anulaciones y los precios'}</p>
         </div>
         {conCuentas && <ListaEncargados local={kiosko.nombre} />}

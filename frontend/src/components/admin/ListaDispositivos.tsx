@@ -34,7 +34,7 @@ export function ListaDispositivos({ local }: { local: string }) {
   return (
     <section className="flex flex-col gap-3">
       <div>
-        <h2 className="text-lg font-extrabold tracking-tight">Dispositivos</h2>
+        <h2 className="font-display text-[28px] leading-tight">Dispositivos</h2>
         <p className="text-sm text-tenue">Vinculados a {local}. Para sumar uno, entrá con Google en ese dispositivo.</p>
       </div>
 
@@ -49,7 +49,7 @@ export function ListaDispositivos({ local }: { local: string }) {
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">
                 {d.nombre}
-                {d.este && <span className="ml-2 rounded-full bg-acento px-2 py-0.5 align-middle text-[11px] font-bold text-fondo">Este</span>}
+                {d.este && <span className="ml-2 align-middle font-mono text-[11px] tracking-[0.08em] text-acento uppercase">Este</span>}
               </p>
               <p className="text-sm text-tenue">
                 {nombreDelUso(d.uso)} · {cuandoSeUso(d.usado_en)}

@@ -15,7 +15,7 @@ export function ModalTicket({ venta, alCerrar }: { venta: Venta; alCerrar: () =>
 
   return (
     <Modal titulo="Ticket" alCerrar={alCerrar}>
-      <div className="overflow-x-auto rounded-sm bg-elevado py-5">
+      <div className="overflow-x-auto py-5">
         <VistaTicket lineas={lineas} columnas={columnas} />
       </div>
       <button autoFocus onClick={() => imprimir(lineas)} className={`${botonPrimario} mt-4 w-full py-3 text-lg`}>

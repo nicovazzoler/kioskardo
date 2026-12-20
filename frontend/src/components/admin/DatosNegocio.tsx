@@ -44,7 +44,7 @@ export function DatosNegocio({ kiosko }: { kiosko: Kiosko }) {
       <div className="flex flex-col gap-8">
         <form onSubmit={guardar} className="flex flex-col gap-4" noValidate>
           <div>
-            <h1 className="text-[26px] font-extrabold tracking-tight">Datos del negocio</h1>
+            <h1 className="font-display text-[34px] leading-tight">Datos del negocio</h1>
             <p className="text-sm text-tenue">Salen arriba y abajo de cada ticket.</p>
           </div>
           <div className="grid gap-3.5 sm:grid-cols-2">
@@ -73,7 +73,7 @@ export function DatosNegocio({ kiosko }: { kiosko: Kiosko }) {
 
       <aside className="flex flex-col gap-4 rounded-[24px] bg-panel p-6">
         <div>
-          <h2 className="text-lg font-extrabold tracking-tight">Así sale el ticket</h2>
+          <h2 className="font-display text-[28px] leading-tight">Así sale el ticket</h2>
           <p className="text-sm text-tenue">Venta de ejemplo, se actualiza mientras escribís</p>
         </div>
         <div className="overflow-x-auto rounded-xl bg-fondo py-5">

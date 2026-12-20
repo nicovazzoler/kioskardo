@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { abrirCaja, leerUltimoContado } from '../../lib/cajas'
 import { centavosATexto, conMiles, formatearPesosCorto, parsearPesos, sinMiles } from '../../lib/dinero'
 import { useEmpleados } from '../../lib/empleados'
-import { botonPrimario } from '../../lib/estilos'
+import { botonPrimario, claseOpcion, claseSegmento, rotulo } from '../../lib/estilos'
 import { unirConY } from '../../lib/texto'
 import { TecladoMonto } from '../TecladoMonto'
 import { ElegirEmpleados } from '../turnos/ElegirEmpleados'
@@ -50,19 +50,19 @@ export function AbrirCaja({ montoSugerido, alAbrir, integrado = false }: Props) 
     <form onSubmit={abrir} className={integrado ? 'flex flex-col gap-6' : 'flex flex-col gap-7 px-4 py-6 md:px-14 md:py-10'}>
       {!integrado && (
         <div className="flex flex-col gap-1.5">
-          <span className="self-start rounded-full bg-damasco px-2.5 py-1 text-xs font-bold text-fondo">Caja cerrada</span>
-          <h1 className="text-[40px] leading-tight font-extrabold tracking-tight">Abrir turno</h1>
+          <span className={`${rotulo} text-damasco`}>Caja cerrada</span>
+          <h1 className="font-display text-6xl leading-none md:text-[72px]">Abrir turno</h1>
           <p className="text-[15px] text-tenue">Contá el efectivo del cajón y marcá quiénes trabajan.</p>
         </div>
       )}
 
       <div className={integrado ? 'flex flex-col gap-6' : 'grid gap-12 lg:grid-cols-[340px_minmax(0,1fr)]'}>
         <div className="flex flex-col gap-3">
-          <label htmlFor="efectivo-inicial" className="text-xs text-tenue">
+          <label htmlFor="efectivo-inicial" className={`${rotulo} text-tenue`}>
             Efectivo inicial
           </label>
           <div className="flex items-baseline gap-2">
-            <span className="text-4xl font-extrabold text-tenue">$</span>
+            <span className="font-display text-4xl text-tenue">$</span>
             <input
               id="efectivo-inicial"
               value={conMiles(texto)}
@@ -71,7 +71,7 @@ export function AbrirCaja({ montoSugerido, alAbrir, integrado = false }: Props) 
               placeholder="0"
               autoFocus={!integrado}
               aria-invalid={monto === null}
-              className="w-full min-w-0 bg-transparent text-[56px] leading-none font-extrabold tracking-tight outline-none placeholder:text-apagado"
+              className="w-full min-w-0 border-b-2 border-linea bg-transparent pb-1 font-display text-[56px] leading-none tracking-tight outline-none placeholder:text-apagado focus:border-acento"
             />
           </div>
           {monto === null && <p className="text-sm font-semibold text-error">Monto inválido</p>}
@@ -79,9 +79,7 @@ export function AbrirCaja({ montoSugerido, alAbrir, integrado = false }: Props) 
             <button
               type="button"
               onClick={() => setTexto(centavosATexto(sugerido))}
-              className={`self-start rounded-full px-3.5 py-2 text-xs font-semibold transition ${
-                monto === sugerido ? 'bg-acento text-fondo' : 'bg-elevado text-tinta-suave hover:text-tinta'
-              }`}
+              className={`self-start text-left text-sm transition ${claseOpcion(monto === sugerido)}`}
             >
               Sugerido: {formatearPesosCorto(sugerido)}, lo que se contó al cerrar
             </button>
@@ -94,26 +92,24 @@ export function AbrirCaja({ montoSugerido, alAbrir, integrado = false }: Props) 
         </div>
 
         <div className="flex min-w-0 flex-col gap-3">
-          <p className="text-xs text-tenue">¿Quién trabaja?</p>
+          <p className={`${rotulo} text-tenue`}>¿Quién trabaja?</p>
           {activos.length === 0 ? (
-            <p className="rounded-[14px] bg-tarjeta px-4 py-3 text-sm text-tenue">Para anotar quién trabaja y sus horas, cargá los empleados en Admin.</p>
+            <p className="text-sm text-tenue">Para anotar quién trabaja y sus horas, cargá los empleados en Admin.</p>
           ) : (
             <ElegirEmpleados empleados={activos} elegidos={elegidos} alCambiar={setElegidos} compacto={integrado} />
           )}
 
           {enElTurno.length > 1 && (
             <div className="flex animate-sube flex-col gap-2.5 pt-2.5">
-              <p className="text-xs text-tenue">¿Quién abre?</p>
-              <div role="group" aria-label="Quién abre" className="flex flex-wrap gap-2">
+              <p className={`${rotulo} text-tenue`}>¿Quién abre?</p>
+              <div role="group" aria-label="Quién abre" className="flex flex-wrap gap-x-5">
                 {enElTurno.map((empleado) => (
                   <button
                     key={empleado.id}
                     type="button"
                     onClick={() => setQuienAbre(empleado.id)}
                     aria-pressed={abre?.id === empleado.id}
-                    className={`h-10 rounded-full px-4 text-sm font-semibold transition ${
-                      abre?.id === empleado.id ? 'bg-acento text-fondo' : 'bg-elevado text-tinta-suave hover:text-tinta'
-                    }`}
+                    className={claseSegmento(abre?.id === empleado.id)}
                   >
                     {empleado.nombre}
                   </button>
@@ -123,7 +119,7 @@ export function AbrirCaja({ montoSugerido, alAbrir, integrado = false }: Props) 
             </div>
           )}
 
-          <button type="submit" disabled={monto === null || faltaQuien} className={`${botonPrimario} mt-3 h-14 text-[17px] font-extrabold`}>
+          <button type="submit" disabled={monto === null || faltaQuien} className={`${botonPrimario} mt-3 h-14 text-[17px] font-bold`}>
             {textoBoton}
           </button>
         </div>

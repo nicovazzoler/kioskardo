@@ -15,13 +15,13 @@ export function FilaOpcion({ titulo, detalle, elegida, alElegir }: Props) {
       type="button"
       aria-pressed={elegida}
       onClick={alElegir}
-      className={`flex w-full items-center gap-3 rounded-[14px] px-4 py-3.5 text-left transition ${elegida ? 'bg-acento text-fondo' : 'bg-tarjeta hover:bg-elevado'}`}
+      className={`flex w-full items-center gap-3 rounded-[14px] px-4 py-3.5 text-left transition ${elegida ? 'bg-papel text-papel-tinta' : 'bg-tarjeta hover:bg-elevado'}`}
     >
       <span className="min-w-0 flex-1">
         <span className="block font-bold">{titulo}</span>
-        <span className={`block text-sm ${elegida ? 'text-black/65' : 'text-tenue'}`}>{detalle}</span>
+        <span className={`block text-sm ${elegida ? 'text-papel-tenue' : 'text-tenue'}`}>{detalle}</span>
       </span>
-      <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${elegida ? 'bg-fondo text-tinta' : 'border border-borde text-transparent'}`}>
+      <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${elegida ? 'bg-sello text-sello-tinta' : 'border border-borde text-transparent'}`}>
         <IconoTilde tamano={16} />
       </span>
     </button>

@@ -38,7 +38,7 @@ export function ListaEncargados({ local }: { local: string }) {
   return (
     <section className="flex flex-col gap-3">
       <div>
-        <h2 className="text-lg font-extrabold tracking-tight">Encargados</h2>
+        <h2 className="font-display text-[28px] leading-tight">Encargados</h2>
         <p className="text-sm text-tenue">
           Entran con su cuenta de Google y pueden todo en {local}, menos sumar o quitar encargados.
         </p>
@@ -53,8 +53,8 @@ export function ListaEncargados({ local }: { local: string }) {
               {m.nombre && <p className="truncate text-sm text-tenue">{m.email}</p>}
             </div>
             <span
-              className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${
-                m.rol === 'duenio' ? 'bg-acento text-fondo' : m.pendiente ? 'bg-manteca/12 text-manteca' : 'bg-elevado text-tinta-suave'
+              className={`shrink-0 font-mono text-[11px] tracking-[0.08em] uppercase ${
+                m.rol === 'duenio' ? 'text-acento' : m.pendiente ? 'text-manteca' : 'text-tenue'
               }`}
             >
               {m.rol === 'duenio' ? 'Dueño' : m.pendiente ? 'Invitado' : 'Encargado'}

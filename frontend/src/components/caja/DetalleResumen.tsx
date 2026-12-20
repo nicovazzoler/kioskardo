@@ -1,4 +1,5 @@
 import { formatearPesosCorto } from '../../lib/dinero'
+import { rotulo } from '../../lib/estilos'
 import { MEDIOS_PAGO } from '../../lib/mediosPago'
 import type { ResumenCaja } from '../../lib/modelos'
 
@@ -19,47 +20,44 @@ export function DetalleResumen({ montoInicial, resumen }: Props) {
   ].filter(Boolean)
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-        <div>
-          <p className="text-xs text-tenue">Efectivo que tiene que haber</p>
-          <p className="text-[52px] leading-none font-extrabold tracking-tight">{formatearPesosCorto(resumen.efectivo_esperado)}</p>
-        </div>
-        <p className="pb-1 text-[13px] leading-relaxed text-tenue md:text-right">{partes.join(' · ')}</p>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap gap-x-12 gap-y-4">
+        <Numero rotulo="Vendido" valor={formatearPesosCorto(resumen.total_ventas)} />
+        <Numero rotulo="Efectivo en caja" valor={formatearPesosCorto(resumen.efectivo_esperado)} />
+        <Numero rotulo="Ventas" valor={String(resumen.cantidad_ventas)} />
       </div>
+      <p className="-mt-3 text-[13px] leading-relaxed text-tenue">
+        {partes.join(' · ')}
+        {resumen.cantidad_ventas > 0 && ` · ticket promedio ${formatearPesosCorto(promedio)}`}
+        {resumen.descuentos > 0 && ` · descontado en promos ${formatearPesosCorto(resumen.descuentos)}`}
+      </p>
 
       <div>
-        <p className="flex flex-wrap justify-between gap-x-3 pb-2 text-xs text-tenue">
-          <span>
-            Ventas: <b className="text-tinta">{formatearPesosCorto(resumen.total_ventas)}</b>
-            {resumen.descuentos > 0 && ` · descontado en promos ${formatearPesosCorto(resumen.descuentos)}`}
-          </span>
-          <span>
-            {resumen.cantidad_ventas} {resumen.cantidad_ventas === 1 ? 'venta' : 'ventas'}
-            {resumen.cantidad_ventas > 0 && ` · ticket promedio ${formatearPesosCorto(promedio)}`}
-          </span>
-        </p>
-        <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-5">
-          {MEDIOS_PAGO.map((m, indice) => {
+        <p className={`${rotulo} pb-1 text-tenue`}>Por medio de pago</p>
+        <ul className="grid gap-x-10 sm:grid-cols-2">
+          {MEDIOS_PAGO.map((m) => {
             const monto = resumen.por_medio[m.valor]
             const parte = resumen.total_ventas ? Math.round((monto / resumen.total_ventas) * 100) : 0
             return (
-              <li
-                key={m.valor}
-                style={{ animationDelay: `${indice * 40}ms` }}
-                className={`flex animate-sube flex-col gap-1 rounded-[14px] p-3.5 ${monto ? m.suave : 'bg-tarjeta'}`}
-              >
-                <span className={`flex items-center gap-1.5 text-xs font-semibold ${monto ? m.texto : 'text-apagado'}`}>
-                  <span className={`h-[7px] w-[7px] rounded-full ${m.color}`} />
-                  {m.nombre}
-                </span>
-                <span className={`text-2xl font-extrabold tracking-tight ${monto ? '' : 'text-apagado'}`}>{formatearPesosCorto(monto)}</span>
-                <span className="text-xs text-tenue">{monto ? `${parte}% del total` : 'Sin ventas'}</span>
+              <li key={m.valor} className={`flex min-h-9 items-baseline gap-2.5 ${monto ? '' : 'text-apagado'}`}>
+                <span>{m.nombre}</span>
+                {monto > 0 && <span className="font-mono text-[11px] text-tenue">{parte}%</span>}
+                <span aria-hidden="true" className="puntos" />
+                <span className="font-mono text-sm">{formatearPesosCorto(monto)}</span>
               </li>
             )
           })}
         </ul>
       </div>
+    </div>
+  )
+}
+
+function Numero({ rotulo: texto, valor }: { rotulo: string; valor: string }) {
+  return (
+    <div className="min-w-0">
+      <p className={`${rotulo} text-tenue`}>{texto}</p>
+      <p className="font-display text-5xl leading-none break-all md:text-[58px]">{valor}</p>
     </div>
   )
 }

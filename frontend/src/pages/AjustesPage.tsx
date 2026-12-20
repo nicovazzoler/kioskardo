@@ -6,7 +6,7 @@ import { ESTILO_USO } from '../components/cuenta/estiloUso'
 import { VistaTicket } from '../components/ticket/VistaTicket'
 import { camaraDisponible } from '../lib/camara'
 import { cambiarEsteDispositivo, listarDispositivos, useEsteDispositivo, type Dispositivo, type Uso } from '../lib/dispositivo'
-import { botonSecundario, claseInput } from '../lib/estilos'
+import { accionChica, claseInput, claseOpcion, rotulo } from '../lib/estilos'
 import { ErrorGemini, guardarClaveGemini, listarModelos, useClaveGemini } from '../lib/gemini'
 import { guardarColumnas, imprimir, leerColumnas, PAPELES } from '../lib/impresora'
 import { useKiosko } from '../lib/kiosko'
@@ -27,9 +27,9 @@ export function AjustesPage() {
 
   return (
     <div className="flex min-h-full">
-      <section className="flex min-w-0 flex-1 flex-col gap-7 px-4 py-5 md:px-7 md:py-6">
+      <section className="flex min-w-0 flex-1 flex-col gap-10 px-4 py-5 md:px-8 md:py-7">
         <div>
-          <h1 className="text-[26px] font-extrabold tracking-tight">Ajustes</h1>
+          <h1 className="font-display text-6xl leading-none md:text-[72px]">Ajustes</h1>
           <p className="text-sm text-tenue">
             De este dispositivo{kiosko ? ` · ${kiosko.nombre}` : ''}. Los datos del ticket se cambian en Admin.
           </p>
@@ -44,7 +44,7 @@ export function AjustesPage() {
         )}
       </section>
 
-      <aside className="hidden w-[360px] shrink-0 bg-panel p-6 lg:block">
+      <aside className="hidden w-[380px] shrink-0 px-7 pt-7 lg:block">
         <div className="sticky top-6">{dispositivo && dispositivo.uso !== 'caja' ? <OtroUso uso={dispositivo.uso} /> : <VistaPrevia columnas={columnas} />}</div>
       </aside>
     </div>
@@ -73,7 +73,7 @@ function EsteDispositivo({ dispositivo }: { dispositivo: Dispositivo }) {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2.5">
-        <p className="text-sm font-bold text-tenue">Este dispositivo es</p>
+        <p className={`${rotulo} text-tenue`}>Este dispositivo es</p>
         <ElegirUso valor={dispositivo.uso} alCambiar={(uso) => void guardar({ uso })} />
       </div>
       <div className="max-w-sm">
@@ -102,13 +102,13 @@ function OtroUso({ uso }: { uso: Exclude<Uso, 'caja'> }) {
   const estilo = ESTILO_USO[uso]
   const otro = OTROS_USOS[uso]
   return (
-    <div className="flex flex-col items-start gap-2.5 rounded-[20px] bg-tarjeta p-5 lg:bg-transparent lg:p-0">
+    <div className="flex flex-col items-start gap-2.5">
       <span className={`flex h-14 w-14 items-center justify-center rounded-2xl text-fondo ${estilo.color}`}>{estilo.icono}</span>
-      <p className="text-lg font-extrabold">{otro.titulo}</p>
+      <p className="font-display text-[28px] leading-tight">{otro.titulo}</p>
       <p className="text-sm text-tenue">La impresora se configura en la caja. {otro.detalle}</p>
       {uso === 'escaner' && !camaraDisponible ? null : (
-        <Link to={otro.destino} className="mt-1 flex h-11 items-center rounded-full bg-elevado px-5 text-sm font-bold hover:bg-borde">
-          {otro.boton}
+        <Link to={otro.destino} className={`${accionChica} text-acento!`}>
+          {otro.boton} →
         </Link>
       )}
     </div>
@@ -119,7 +119,7 @@ function OtrosDispositivos() {
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <h2 className="text-lg font-extrabold tracking-tight">Usar este dispositivo como…</h2>
+        <h2 className="font-display text-[32px] leading-tight">Usar este dispositivo como…</h2>
         <p className="text-sm text-tenue">Se conecta en vivo con la caja abierta en la tablet. Los dos necesitan internet.</p>
       </div>
       <div className="grid gap-2.5 sm:grid-cols-2">
@@ -168,10 +168,10 @@ function Impresora({ columnas, alCambiar }: { columnas: number; alCambiar: (colu
 
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-lg font-extrabold tracking-tight">Impresora</h2>
+      <h2 className="font-display text-[32px] leading-tight">Impresora</h2>
       <div className="flex flex-col gap-2">
-        <p className="text-sm text-tenue">Ancho del papel</p>
-        <div className="grid max-w-md grid-cols-2 gap-2.5">
+        <p className={`${rotulo} text-tenue`}>Ancho del papel</p>
+        <div className="flex flex-wrap gap-x-8 gap-y-2">
           {PAPELES.map((papel) => {
             const elegido = columnas === papel.columnas
             return (
@@ -180,21 +180,21 @@ function Impresora({ columnas, alCambiar }: { columnas: number; alCambiar: (colu
                 type="button"
                 onClick={() => elegirPapel(papel.columnas)}
                 aria-pressed={elegido}
-                className={`flex flex-col items-start rounded-[14px] px-4 py-3 text-left transition ${elegido ? 'bg-acento text-fondo' : 'bg-tarjeta hover:bg-elevado'}`}
+                className="group flex flex-col items-start text-left"
               >
-                <span className="text-xl font-extrabold">{papel.mm} mm</span>
-                <span className={`text-xs ${elegido ? 'text-black/65' : 'text-tenue'}`}>{papel.columnas} letras por línea</span>
+                <span className={`font-display text-[32px] leading-none transition ${claseOpcion(elegido)}`}>{papel.mm} mm</span>
+                <span className="mt-3 font-mono text-xs text-tenue">{papel.columnas} letras por línea</span>
               </button>
             )
           })}
         </div>
         <p className="text-xs text-apagado">Depende de la impresora que tenga vinculada este dispositivo.</p>
       </div>
-      <button type="button" onClick={() => imprimir(lineas)} className="h-11 self-start rounded-full bg-elevado px-5 text-sm font-bold hover:bg-borde">
+      <button type="button" onClick={() => imprimir(lineas)} className={`${accionChica} self-start`}>
         Imprimir prueba
       </button>
-      <div className="rounded-[20px] bg-tarjeta p-5 text-sm text-tenue">
-        <p className="font-bold text-tinta">Para conectar la impresora (una sola vez)</p>
+      <div className="max-w-xl text-sm text-tenue">
+        <p className="font-semibold text-tinta-suave">Para conectar la impresora (una sola vez)</p>
         <ol className="mt-2 list-decimal space-y-1.5 pl-5">
           <li>Instalar “RawBT print service” desde Play Store.</li>
           <li>Vincular la impresora en Ajustes de Android → Bluetooth. Si pide PIN, probar 0000 o 1234.</li>
@@ -236,17 +236,17 @@ function ListasConIa() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h2 className="text-lg font-extrabold tracking-tight">Listas de precios con IA</h2>
+        <h2 className="font-display text-[32px] leading-tight">Listas de precios con IA</h2>
         <p className="text-sm text-tenue">Para leer las listas de los proveedores con Google Gemini. La clave queda guardada solo en este dispositivo.</p>
       </div>
 
       {clave ? (
-        <div className="flex max-w-md flex-wrap items-center gap-2 rounded-[14px] bg-tarjeta py-3 pr-3 pl-4">
+        <div className="flex max-w-md flex-wrap items-center gap-x-5 gap-y-2">
           <div className="grow">
             <p className="text-sm font-bold">Clave cargada</p>
             <p className="font-mono text-sm text-tenue">····{clave.slice(-4)}</p>
           </div>
-          <button type="button" onClick={() => probar(clave)} disabled={prueba.tipo === 'probando'} className="h-9 rounded-full bg-elevado px-4 text-sm font-bold hover:bg-borde disabled:opacity-40">
+          <button type="button" onClick={() => probar(clave)} disabled={prueba.tipo === 'probando'} className={accionChica}>
             Probar
           </button>
           <button
@@ -255,7 +255,7 @@ function ListasConIa() {
               guardarClaveGemini(null)
               setPrueba({ tipo: 'nada' })
             }}
-            className={`${botonSecundario} h-9 px-3 text-sm`}
+            className={accionChica}
           >
             Borrar
           </button>
@@ -278,18 +278,18 @@ function ListasConIa() {
             aria-label="Clave de Gemini"
             className={claseInput(prueba.tipo === 'error')}
           />
-          <button type="submit" disabled={texto.trim().length < 20 || prueba.tipo === 'probando'} className="h-11 shrink-0 rounded-full bg-elevado px-5 text-sm font-bold hover:bg-borde disabled:opacity-40">
+          <button type="submit" disabled={texto.trim().length < 20 || prueba.tipo === 'probando'} className={`${accionChica} shrink-0`}>
             Guardar
           </button>
         </form>
       )}
 
       {prueba.tipo === 'probando' && <p className="text-sm text-tenue">Probando la clave…</p>}
-      {prueba.tipo === 'anda' && <p className="animate-pop text-sm font-semibold text-acento">Funciona · usa {prueba.modelo}</p>}
+      {prueba.tipo === 'anda' && <p className="animate-pop text-sm font-semibold text-ok">Funciona · usa {prueba.modelo}</p>}
       {prueba.tipo === 'error' && <p className="text-sm text-error">{prueba.mensaje}</p>}
 
-      <div className="rounded-[20px] bg-tarjeta p-5 text-sm text-tenue">
-        <p className="font-bold text-tinta">Para sacar la clave (gratis, una sola vez)</p>
+      <div className="max-w-xl text-sm text-tenue">
+        <p className="font-semibold text-tinta-suave">Para sacar la clave (gratis, una sola vez)</p>
         <ol className="mt-2 list-decimal space-y-1.5 pl-5">
           <li>
             Entrar a{' '}
@@ -318,10 +318,10 @@ function VistaPrevia({ columnas }: { columnas: number }) {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h2 className="text-lg font-extrabold tracking-tight">Así sale el ticket</h2>
+        <h2 className="font-display text-[32px] leading-tight">Así sale el ticket</h2>
         <p className="text-sm text-tenue">Con los datos del negocio de Admin</p>
       </div>
-      <div className="overflow-x-auto rounded-xl bg-fondo py-5">
+      <div className="overflow-x-auto py-5">
         <VistaTicket lineas={lineas} columnas={columnas} />
       </div>
     </div>

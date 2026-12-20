@@ -102,7 +102,7 @@ function PantallaEntrar({ clientId, alEntrar, error, alUsarClave }: { clientId: 
       <div className="flex flex-1 flex-col justify-center gap-7 px-6 py-10 md:px-12 lg:px-[88px]">
         <Logo />
         <div className="animate-sube">
-          <h1 className="text-[40px] leading-[1.02] font-extrabold tracking-tight md:text-[52px]">Entrá a tu kiosco</h1>
+          <h1 className="text-[40px] leading-[1.02] font-display tracking-tight md:text-[52px]">Entrá a tu kiosco</h1>
           <p className="mt-3.5 max-w-[420px] text-[17px] leading-normal text-tenue">
             Con la cuenta de Google con la que te dieron de alta. Después la tablet sigue andando aunque se corte internet.
           </p>
@@ -134,7 +134,7 @@ function PantallaEntrar({ clientId, alEntrar, error, alUsarClave }: { clientId: 
 
 function Logo() {
   return (
-    <span className="flex items-center gap-3 text-[22px] font-extrabold tracking-tight">
+    <span className="flex items-center gap-3 text-[22px] font-display tracking-tight">
       <img src="/logo.svg" alt="" className="size-11" />
       Kioskardo
     </span>
@@ -163,7 +163,7 @@ function ConCuenta({ cuenta, alSalir, children }: { cuenta: Cuenta; alSalir: () 
 function SinLocales({ cuenta }: { cuenta: Cuenta }) {
   return (
     <div className="space-y-4">
-      <h1 className="text-[32px] leading-tight font-extrabold tracking-tight">Tu cuenta no tiene locales</h1>
+      <h1 className="text-[32px] leading-tight font-display tracking-tight">Tu cuenta no tiene locales</h1>
       <p className="text-tinta-suave">
         Kioskardo se usa por invitación. Si ya te dieron el alta, fijate que sea con este email: <span className="font-semibold text-tinta">{cuenta.usuario.email}</span>.
       </p>
@@ -211,7 +211,7 @@ function ElegirLocal({ credencial, cuenta, alVencer }: Sesion & { alVencer: () =
     <form onSubmit={vincular} className="space-y-8">
       <div className="space-y-4">
         <div>
-          <h1 className="text-[32px] leading-tight font-extrabold tracking-tight">¿Qué local es este dispositivo?</h1>
+          <h1 className="text-[32px] leading-tight font-display tracking-tight">¿Qué local es este dispositivo?</h1>
           <p className="mt-1 text-tenue">Lo que se venda acá queda en el que elijas.</p>
         </div>
         <div className="space-y-2">

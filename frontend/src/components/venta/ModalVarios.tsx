@@ -21,7 +21,7 @@ export function ModalVarios({ alConfirmar, alCerrar }: Props) {
   }
 
   return (
-    <Modal titulo="Varios" alCerrar={alCerrar}>
+    <Modal titulo="Monto suelto" alCerrar={alCerrar}>
       <form onSubmit={confirmar} className="space-y-4">
         <Campo etiqueta="Monto">
           <InputPesos autoFocus valor={texto} alCambiar={setTexto} />

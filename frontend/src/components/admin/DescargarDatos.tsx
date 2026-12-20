@@ -28,7 +28,7 @@ export function DescargarDatos() {
   return (
     <section className="flex flex-col gap-3.5">
       <div>
-        <h2 className="text-lg font-extrabold tracking-tight">Tus datos</h2>
+        <h2 className="font-display text-[28px] leading-tight">Tus datos</h2>
         <p className="text-sm text-tenue">Todo lo cargado en el local, en un Excel que se abre con Excel o Google Sheets. Son tuyos.</p>
       </div>
       <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">

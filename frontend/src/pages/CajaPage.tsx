@@ -19,7 +19,7 @@ import { formatearPesosCorto } from '../lib/dinero'
 import { useEmpleados } from '../lib/empleados'
 import { formatearDia, formatearDuracion, formatearHora, minutosEntre } from '../lib/fechas'
 import type { Caja, Presencia, ResumenCaja, TipoMovimientoCaja } from '../lib/modelos'
-import { botonPrimario } from '../lib/estilos'
+import { accionChica, botonPrimario, claseChip, rotulo } from '../lib/estilos'
 import { colorDePersona } from '../lib/personas'
 import { calcularResumen } from '../lib/resumenCaja'
 
@@ -88,22 +88,22 @@ function CajaAbierta({ caja, alCerrar }: Props) {
 
   return (
     <div className="flex min-h-full">
-      <section className="flex min-w-0 flex-1 flex-col gap-5 px-4 py-5 md:px-7 md:py-6">
-        <div className="flex flex-wrap items-center gap-2.5">
+      <section className="flex min-w-0 flex-1 flex-col gap-7 px-4 py-5 md:px-8 md:py-7">
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-1">
           <div className="min-w-0 grow basis-full md:basis-0">
-            <h1 className="text-[26px] font-extrabold tracking-tight">Caja</h1>
-            <p className="text-[13px] text-tenue">
+            <h1 className="font-display text-6xl leading-none md:text-[72px]">Caja</h1>
+            <p className="mt-1 text-[13px] text-tenue">
               Turno abierto{caja.abierta_por && ` por ${nombreDe(caja.abierta_por) ?? '—'}`} el {formatearDia(caja.abierta_en)} a las {formatearHora(caja.abierta_en)} · lleva{' '}
               {formatearDuracion(minutosEntre(caja.abierta_en, ahora))}
             </p>
           </div>
-          <button onClick={() => setModal('ingreso')} className="h-[42px] rounded-full border border-borde px-4 text-sm font-semibold hover:bg-tarjeta">
-            + Ingreso
+          <button onClick={() => setModal('ingreso')} className={accionChica}>
+            + Anotar un ingreso
           </button>
-          <button onClick={() => setModal('egreso')} className="h-[42px] rounded-full border border-borde px-4 text-sm font-semibold hover:bg-tarjeta">
-            − Egreso
+          <button onClick={() => setModal('egreso')} className={accionChica}>
+            − Anotar un egreso
           </button>
-          <button onClick={() => setModal('cierre')} className={`${botonPrimario} h-[42px] px-5 text-sm lg:hidden`}>
+          <button onClick={() => setModal('cierre')} className={`${botonPrimario} h-11 px-5 text-sm lg:hidden`}>
             Cerrar turno
           </button>
         </div>
@@ -114,18 +114,18 @@ function CajaAbierta({ caja, alCerrar }: Props) {
 
         {vendido.length > 0 && (
           <div className="flex flex-col gap-2">
-            <p className="text-xs text-tenue">Vendió cada uno</p>
+            <p className={`${rotulo} text-tenue`}>Vendió cada uno</p>
             {vendido.map(([id, { total, ventas: cantidad }]) => {
               const nombre = nombreDe(id) ?? '—'
               return (
                 <div key={id} className="flex items-center gap-3">
                   <Avatar id={id} nombre={nombre} tamano={30} />
                   <span className="w-20 truncate text-sm font-semibold">{nombre}</span>
-                  <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-tarjeta">
+                  <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-elevado">
                     <span className={`block h-full rounded-full transition-[width] duration-500 ${colorDePersona(id)}`} style={{ width: `${maximo ? (total / maximo) * 100 : 0}%` }} />
                   </span>
-                  <span className="w-24 text-right text-sm font-semibold">{formatearPesosCorto(total)}</span>
-                  <span className="hidden w-16 text-right text-xs text-apagado sm:block">
+                  <span className="min-w-24 text-right font-mono text-sm whitespace-nowrap">{formatearPesosCorto(total)}</span>
+                  <span className="hidden w-16 shrink-0 text-right text-xs text-apagado sm:block">
                     {cantidad} {cantidad === 1 ? 'venta' : 'ventas'}
                   </span>
                 </div>
@@ -135,15 +135,11 @@ function CajaAbierta({ caja, alCerrar }: Props) {
         )}
 
         <div className="flex flex-col gap-2">
-          <div role="group" aria-label="Qué mostrar" className="flex gap-1 self-start rounded-xl bg-tarjeta p-1">
+          <div role="group" aria-label="Qué mostrar" className="flex gap-6">
             {(['ventas', 'movimientos'] as const).map((p) => (
-              <button
-                key={p}
-                onClick={() => setPestania(p)}
-                aria-pressed={pestania === p}
-                className={`h-9 rounded-[9px] px-3.5 text-sm font-semibold transition ${pestania === p ? 'bg-elevado text-tinta' : 'text-tenue hover:text-tinta'}`}
-              >
-                {p === 'ventas' ? 'Ventas' : 'Ingresos y egresos'} <span className="font-normal text-tenue">{p === 'ventas' ? ventas.length : movimientos.length}</span>
+              <button key={p} onClick={() => setPestania(p)} aria-pressed={pestania === p} className={claseChip(pestania === p)}>
+                {p === 'ventas' ? 'Ventas' : 'Ingresos y egresos'}
+                <sup className="font-mono text-[11px] not-italic text-tenue">{p === 'ventas' ? ventas.length : movimientos.length}</sup>
               </button>
             ))}
           </div>
@@ -151,8 +147,8 @@ function CajaAbierta({ caja, alCerrar }: Props) {
         </div>
       </section>
 
-      <aside className="hidden w-[360px] shrink-0 bg-panel p-6 lg:block">
-        <div className="sticky top-6">{panelCierre(true)}</div>
+      <aside className="hidden w-[380px] shrink-0 px-7 pt-7 pb-4 lg:block">
+        <div className="sticky top-7">{panelCierre(true)}</div>
       </aside>
 
       {(modal === 'ingreso' || modal === 'egreso') && <ModalMovimiento cajaId={caja.id} tipo={modal} alCerrar={() => setModal(null)} />}

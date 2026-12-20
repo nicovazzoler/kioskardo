@@ -11,7 +11,7 @@ export function TecladoMonto({ valor, alCambiar }: { valor: string; alCambiar: (
           key={tecla}
           type="button"
           onClick={() => tocar(tecla)}
-          className="h-[54px] rounded-xl bg-tarjeta text-xl font-semibold transition hover:bg-elevado active:scale-95"
+          className="h-[54px] rounded-full font-mono text-xl font-medium transition hover:bg-elevado active:scale-95"
         >
           {tecla}
         </button>
@@ -20,7 +20,7 @@ export function TecladoMonto({ valor, alCambiar }: { valor: string; alCambiar: (
         type="button"
         onClick={() => alCambiar(valor.slice(0, -1))}
         aria-label="Borrar"
-        className="h-[54px] rounded-xl bg-tarjeta text-xl text-tenue transition hover:bg-elevado hover:text-tinta active:scale-95"
+        className="h-[54px] rounded-full text-xl text-tenue transition hover:bg-elevado hover:text-tinta active:scale-95"
       >
         ⌫
       </button>

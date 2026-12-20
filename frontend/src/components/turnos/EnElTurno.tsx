@@ -21,18 +21,18 @@ export function EnElTurno({ cajaId }: { cajaId: string }) {
       {presencias.map((presencia) => {
         const nombre = nombreDe(presencia.empleado_id)
         return (
-          <span key={presencia.id} className={`flex h-11 items-center gap-2 rounded-full bg-tarjeta pr-1.5 pl-1.5 ${presencia.salida ? 'opacity-50' : ''}`}>
+          <span key={presencia.id} className={`flex h-11 items-center gap-2 pr-1.5 ${presencia.salida ? 'opacity-50' : ''}`}>
             <Avatar id={presencia.empleado_id} nombre={nombre} tamano={32} />
             <span className="flex flex-col pr-1.5 leading-tight">
               <span className="text-sm font-semibold">{nombre}</span>
-              <span className="text-[11px] text-tenue">
+              <span className="font-mono text-[11px] text-tenue">
                 {presencia.salida ? `${formatearHora(presencia.entrada)} → ${formatearHora(presencia.salida)}` : `desde ${formatearHora(presencia.entrada)}`}
               </span>
             </span>
             {!presencia.salida && (
               <button
                 onClick={() => confirm(`¿${nombre} se va del turno? Se anota su salida ahora.`) && void marcarSalida(presencia)}
-                className="h-8 rounded-full bg-elevado px-3 text-xs font-semibold text-tinta-suave hover:text-tinta"
+                className="h-8 px-1 text-xs font-semibold text-tenue underline decoration-dotted underline-offset-4 hover:text-tinta"
               >
                 Se va
               </button>

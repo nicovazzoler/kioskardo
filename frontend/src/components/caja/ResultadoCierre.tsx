@@ -23,8 +23,8 @@ export function ResultadoCierre({ caja, resumen, presencias, alTerminar }: Props
     <section className="mx-auto grid max-w-5xl gap-6 p-4 md:p-8 lg:grid-cols-[minmax(0,1fr)_400px]">
       <div className="animate-sube space-y-6">
         <div>
-          <span className="inline-flex h-7 items-center rounded-full bg-acento/12 px-3 text-xs font-bold text-acento">Turno cerrado</span>
-          <h1 className="mt-3 text-[40px] leading-none font-extrabold tracking-tight">Así quedó la caja</h1>
+          <span className="inline-flex h-7 items-center rounded-full bg-ok/12 px-3 text-xs font-bold text-ok">Turno cerrado</span>
+          <h1 className="mt-3 text-[40px] leading-none font-display tracking-tight">Así quedó la caja</h1>
           <p className="mt-2 font-mono text-sm text-tenue">
             {formatearDia(caja.abierta_en)} · {formatearHora(caja.abierta_en)} → {formatearHora(caja.cerrada_en!)} · {formatearDuracion(minutosEntre(caja.abierta_en, cerrada))}
           </p>
@@ -32,7 +32,7 @@ export function ResultadoCierre({ caja, resumen, presencias, alTerminar }: Props
 
         <div className="rounded-[22px] bg-tarjeta p-6">
           <p className="text-sm text-tenue">Contado</p>
-          <p className="text-5xl font-extrabold tracking-tight">{formatearPesosCorto(caja.monto_contado!)}</p>
+          <p className="text-5xl font-display tracking-tight">{formatearPesosCorto(caja.monto_contado!)}</p>
           <p className="mt-1 text-sm text-tenue">Tenía que haber {formatearPesosCorto(resumen.efectivo_esperado)}</p>
           <div className="mt-4 animate-pop">
             <Diferencia monto={caja.monto_contado! - resumen.efectivo_esperado} grande />
@@ -53,7 +53,7 @@ export function ResultadoCierre({ caja, resumen, presencias, alTerminar }: Props
                     <span className="font-mono text-xs text-tenue">
                       {formatearHora(presencia.entrada)} → {formatearHora(presencia.salida ?? caja.cerrada_en!)}
                     </span>
-                    <span className="w-20 text-right font-extrabold">{formatearDuracion(minutosEnTurno(presencia, cerrada))}</span>
+                    <span className="w-20 text-right font-bold">{formatearDuracion(minutosEnTurno(presencia, cerrada))}</span>
                   </li>
                 )
               })}
@@ -68,7 +68,7 @@ export function ResultadoCierre({ caja, resumen, presencias, alTerminar }: Props
 
       <div className="animate-sube space-y-4 self-start rounded-[24px] bg-panel p-6">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight">¿Sigue otro turno?</h2>
+          <h2 className="text-2xl font-display tracking-tight">¿Sigue otro turno?</h2>
           <p className="mt-1 text-sm text-tenue">Se abre ya, con la plata que se acaba de contar.</p>
         </div>
         <AbrirCaja integrado montoSugerido={caja.monto_contado} alAbrir={alTerminar} />

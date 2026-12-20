@@ -64,10 +64,10 @@ export function EscanerPage() {
   return (
     <div className="flex h-full flex-col gap-4 bg-fondo px-5 pt-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-tinta">
       <header className="flex items-center gap-2.5">
-        <Link to="/" aria-label="Volver al inicio" className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[9px] bg-lavanda font-extrabold text-fondo">
+        <Link to="/" aria-label="Volver al inicio" className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[9px] bg-lavanda font-bold text-fondo">
           K
         </Link>
-        <h1 className="flex-1 text-[22px] font-extrabold tracking-tight">Escáner</h1>
+        <h1 className="flex-1 text-[22px] font-display tracking-tight">Escáner</h1>
         <EstadoSala estado={estado} cajas={cajas} />
       </header>
 
@@ -77,7 +77,7 @@ export function EscanerPage() {
         <div className="flex flex-col gap-2">
           <div className="relative">
             <VisorCamara video={video} error={error} trazo="text-lavanda" />
-            {aviso?.ok && <span key={aviso.vez} aria-hidden="true" className="pointer-events-none absolute inset-0 animate-destello rounded-[22px] bg-acento opacity-0" />}
+            {aviso?.ok && <span key={aviso.vez} aria-hidden="true" className="pointer-events-none absolute inset-0 animate-destello rounded-[22px] bg-ok opacity-0" />}
           </div>
           <button onClick={() => setActiva(false)} className="h-10 self-center rounded-full px-4 text-sm font-semibold text-tenue hover:bg-elevado hover:text-tinta">
             Apagar la cámara
@@ -94,10 +94,10 @@ export function EscanerPage() {
         <div
           key={aviso.vez}
           role="status"
-          className={`flex items-center gap-3 rounded-2xl px-3.5 py-3 ${aviso.ok ? 'animate-entra bg-acento text-fondo' : 'animate-sacude bg-error/12 text-error'}`}
+          className={`flex items-center gap-3 rounded-2xl px-3.5 py-3 ${aviso.ok ? 'animate-entra bg-ok text-fondo' : 'animate-sacude bg-error/12 text-error'}`}
         >
           {aviso.ok && (
-            <span className="flex h-[34px] w-[34px] shrink-0 animate-pop items-center justify-center rounded-full bg-fondo text-acento">
+            <span className="flex h-[34px] w-[34px] shrink-0 animate-pop items-center justify-center rounded-full bg-fondo text-ok">
               <IconoTilde tamano={18} />
             </span>
           )}
@@ -136,7 +136,7 @@ export function EscanerPage() {
 
       <div className="flex items-end justify-between gap-3">
         <span className="pb-1.5 text-[13px] text-tenue">Total en la caja</span>
-        <span key={venta?.total ?? 0} className="origin-bottom-right animate-pulso text-[40px] leading-none font-extrabold tracking-tight">
+        <span key={venta?.total ?? 0} className="origin-bottom-right animate-pulso text-[40px] leading-none font-display tracking-tight">
           {formatearPesosCorto(venta?.total ?? 0)}
         </span>
       </div>

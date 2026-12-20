@@ -1,28 +1,39 @@
 @import "tailwindcss";
-@import "@fontsource-variable/archivo";
-@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
 
 @theme {
-  /* Superficies, de la más oscura a la más clara. */
-  --color-lateral: #0e0e0d;
-  --color-fondo: #121211;
-  --color-panel: #1b1b19;
-  --color-tarjeta: #1c1c1a;
-  --color-elevado: #262623;
-  --color-linea: #2a2a27;
-  --color-borde: #3a3a36;
+  /* El mostrador: superficies oscuras y cálidas, de la más oscura a la más clara. */
+  --color-lateral: #191714;
+  --color-fondo: #191714;
+  --color-panel: #211e1a;
+  --color-tarjeta: #24211c;
+  --color-elevado: #2e2a24;
+  --color-linea: #4e4940;
+  --color-borde: #3b362f;
 
-  /* Texto sobre las superficies oscuras. */
-  --color-tinta: #f2f1ec;
-  --color-tinta-suave: #cfcdc5;
-  --color-tenue: #a6a49c;
-  --color-apagado: #8f8d86;
+  --color-tinta: #ede6d6;
+  --color-tinta-suave: #cfc7b6;
+  --color-tenue: #a39c8c;
+  --color-apagado: #908979;
 
-  --color-acento: #a8e6c9;
-  --color-ok: #a8e6c9;
+  /* Rojo: lo activo y lo elegido. Verde: lo que salió bien (vuelto, en línea, guardado). */
+  --color-acento: #f0553f;
+  --color-ok: #7fcb9a;
   --color-error: #f4a3a0;
+  --color-sello: #cc3a25;
+  --color-sello-tinta: #fff6ec;
 
-  /* Colores vivos: van con texto oscuro encima, o al 12% de fondo con su color de texto. */
+  /* El papel: lo que se está armando o editando (el ticket, el arqueo, la ficha). */
+  --color-papel: #f6f0e2;
+  --color-papel-tinta: #2b2923;
+  --color-papel-tenue: #6b6457;
+  --color-papel-rojo: #c4321f;
+  --color-papel-verde: #2a7049;
+
+  /* Colores de categorías y personas: van con texto oscuro encima, o al 12% de fondo con su color de texto. */
   --color-salvia: #a8e6c9;
   --color-rosa: #f7b8d2;
   --color-manteca: #f4dc8c;
@@ -32,13 +43,14 @@
   --color-durazno: #f5a98f;
   --color-arena: #ddd5c6;
 
-  --font-sans: "Archivo Variable", system-ui, sans-serif;
-  --font-display: "Archivo Variable", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
   --animate-sube: sube 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-entra: entra 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-pop: pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  --animate-sella: sella 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
   --animate-flota: flota 3.2s ease-in-out infinite;
   --animate-pulso: pulso 0.25s ease-out;
   --animate-sacude: sacude 0.4s ease-in-out;
@@ -61,6 +73,13 @@
     from {
       opacity: 0;
       transform: scale(0.6);
+    }
+  }
+  /* Como un sello que cae sobre el papel: grande, y se asienta girado. */
+  @keyframes sella {
+    from {
+      opacity: 0;
+      transform: scale(1.6) rotate(-20deg);
     }
   }
   @keyframes pulso {
@@ -101,6 +120,86 @@
   }
 }
 
+/* Hoja de papel con el borde de abajo cortado en zigzag, como un ticket arrancado. */
+@utility papel {
+  position: relative;
+  background-color: var(--color-papel);
+  color: var(--color-papel-tinta);
+  filter: drop-shadow(0 24px 30px rgb(0 0 0 / 0.55)) drop-shadow(0 2px 3px rgb(0 0 0 / 0.4));
+  margin-bottom: 14px;
+
+  /* Adentro del papel los mismos nombres de color dan tinta oscura: los campos y textos se adaptan solos. */
+  --color-tinta: var(--color-papel-tinta);
+  --color-tinta-suave: #3f3a32;
+  --color-tenue: var(--color-papel-tenue);
+  --color-apagado: #7a7365;
+  --color-linea: rgb(43 41 35 / 0.35);
+  --color-borde: rgb(43 41 35 / 0.25);
+  --color-elevado: rgb(43 41 35 / 0.08);
+  --color-tarjeta: rgb(43 41 35 / 0.05);
+  --color-acento: var(--color-papel-rojo);
+  --color-ok: var(--color-papel-verde);
+  --color-error: var(--color-papel-rojo);
+  --color-fondo: var(--color-papel);
+  --color-damasco: #9a4f1f;
+  --color-manteca: #7a5c00;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: 14px;
+    background:
+      linear-gradient(135deg, var(--color-papel) 50%, transparent 50%) 0 0 / 14px 14px repeat-x,
+      linear-gradient(225deg, var(--color-papel) 50%, transparent 50%) 0 0 / 14px 14px repeat-x;
+  }
+}
+
+/* Línea de puntos entre el nombre y el precio, como en una carta. */
+@utility puntos {
+  flex: 1 1 0%;
+  min-width: 1.5rem;
+  border-bottom: 2px dotted var(--color-linea);
+  transform: translateY(-0.3em);
+}
+
+/* La opción elegida: cursiva roja con subrayado ondulado. */
+@utility onda {
+  font-style: italic;
+  color: var(--color-acento);
+  text-decoration: underline wavy 1.5px;
+  text-underline-offset: 0.3em;
+}
+
+/* El botón de la acción principal: un sello redondo, girado. */
+@utility sello {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background-color: var(--color-sello);
+  color: var(--color-sello-tinta);
+  transform: rotate(-8deg);
+  box-shadow:
+    inset 0 0 0 6px var(--color-sello),
+    inset 0 0 0 8px rgb(255 246 236 / 0.55),
+    0 16px 34px rgb(204 58 37 / 0.3);
+  transition: transform 0.15s;
+
+  &:hover:not(:disabled) {
+    transform: rotate(-4deg) scale(1.03);
+  }
+  &:active:not(:disabled) {
+    transform: rotate(-8deg) scale(0.95);
+  }
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
 html,
 body,
 #root {
@@ -108,7 +207,13 @@ body,
 }
 
 body {
-  @apply bg-fondo font-sans text-tinta antialiased;
+  @apply font-sans text-tinta antialiased;
+  /* Grano de papel y una luz cálida arriba a la derecha, como un mostrador iluminado. */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.5 0 0 0 0 0.42 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    radial-gradient(60vw 70vh at 86% 30%, rgb(255 214 150 / 0.08), transparent 70%),
+    var(--color-fondo);
+  background-attachment: fixed;
   color-scheme: dark;
   font-variant-numeric: tabular-nums;
   /* Evita el zoom por doble toque en botones: en caja se toca rápido y seguido. */

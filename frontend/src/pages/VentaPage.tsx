@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { EscanerCamara } from '../components/EscanerCamara'
-import { IconoBuscar, IconoCamara, IconoRecibo } from '../components/Iconos'
+import { IconoCamara, IconoRecibo } from '../components/Iconos'
 import { FormularioProducto } from '../components/inventario/FormularioProducto'
 import { ModalTicket } from '../components/ticket/ModalTicket'
 import { AbrirCaja } from '../components/venta/AbrirCaja'
@@ -19,10 +19,10 @@ import { elegirQuienAtiende, useAtiende } from '../lib/atiende'
 import { useCajaAbierta } from '../lib/cajas'
 import { camaraDisponible } from '../lib/camara'
 import { formatearCantidad } from '../lib/cantidad'
-import { CATEGORIAS, datosCategoria } from '../lib/categorias'
+import { CATEGORIAS } from '../lib/categorias'
 import { db } from '../lib/db'
 import { formatearPesosCorto } from '../lib/dinero'
-import { botonPrimario, botonSecundario } from '../lib/estilos'
+import { accionChica, claseChip, letraQueEntra, rotulo } from '../lib/estilos'
 import { useEmpleados } from '../lib/empleados'
 import { describirLinea } from '../lib/lineaVenta'
 import type { Categoria, MedioPago, Producto, Venta, VentaPago } from '../lib/modelos'
@@ -218,28 +218,24 @@ function PuntoDeVenta({ cajaId }: { cajaId: string }) {
   return (
     <div className="flex h-full">
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex flex-col gap-3 px-4 pt-2 md:gap-5 md:px-7 md:pt-6">
-          <div className="flex items-center gap-4">
-            <h1 className="hidden text-[22px] font-extrabold tracking-tight md:block">Venta</h1>
-            <label className="flex h-[46px] min-w-0 flex-1 items-center gap-2.5 rounded-xl bg-tarjeta px-4 text-tenue ring-1 ring-transparent focus-within:ring-acento">
-              <IconoBuscar tamano={18} />
-              <input
-                ref={inputBusqueda}
-                type="search"
-                autoFocus={tienePunteroFino}
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-                onKeyDown={alPresionarEnBusqueda}
-                placeholder="Buscá o escaneá un código"
-                aria-label="Buscar producto"
-                className="min-w-0 flex-1 bg-transparent text-[15px] text-tinta outline-none placeholder:text-apagado"
-              />
-              {tienePunteroFino && <span className="hidden text-xs text-apagado lg:inline">{buscando ? 'Enter = agregar' : 'Enter = cobrar'}</span>}
-            </label>
+        <div className="flex flex-col gap-2 px-4 pt-1 md:gap-4 md:px-8 md:pt-7">
+          <div className="flex items-end gap-3 border-b-2 border-linea focus-within:border-tinta">
+            <input
+              ref={inputBusqueda}
+              type="search"
+              autoFocus={tienePunteroFino}
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              onKeyDown={alPresionarEnBusqueda}
+              placeholder="¿Qué lleva?"
+              aria-label="Buscar producto o escanear un código"
+              className="min-w-0 flex-1 bg-transparent pb-1 font-display text-[40px] leading-tight text-tinta outline-none placeholder:text-apagado md:text-[56px]"
+            />
+            {tienePunteroFino && <span className="hidden pb-3 font-mono text-xs text-tenue lg:inline">{buscando ? '↵ agrega' : '↵ cobra'}</span>}
             {camaraDisponible && (
               <button
                 onClick={() => setModal({ tipo: 'camara' })}
-                className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-xl bg-tarjeta text-acento hover:text-tinta"
+                className="mb-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-tenue hover:bg-elevado hover:text-tinta"
                 aria-label="Escanear con la cámara"
               >
                 <IconoCamara tamano={22} />
@@ -248,142 +244,118 @@ function PuntoDeVenta({ cajaId }: { cajaId: string }) {
           </div>
 
           {codigoDesconocido && (
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-error/12 px-4 py-2.5">
+            <div className="flex animate-sacude flex-wrap items-center gap-x-4 gap-y-1">
               <span className="text-error">
                 No existe el código <strong className="font-mono">{codigoDesconocido}</strong>
               </span>
-              <button onClick={() => setModal({ tipo: 'crear', codigo: codigoDesconocido })} className={`${botonPrimario} shrink-0 px-4 py-2 text-sm`}>
-                Crear producto
+              <button onClick={() => setModal({ tipo: 'crear', codigo: codigoDesconocido })} className={accionChica}>
+                + Crear el producto
               </button>
             </div>
           )}
 
-          {/* En el celu, píldoras: los mosaicos de la tablet se comen media pantalla. */}
-          <div role="group" aria-label="Categorías" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] md:hidden">
+          <div role="group" aria-label="Categorías" className="-mx-4 flex gap-x-6 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
             {opcionesCategoria.map((opcion) => {
-              if (!opcion.valor || opcion.cantidad === 0) return null
+              if (opcion.valor && opcion.cantidad === 0) return null
               const elegida = !buscando && categoria === opcion.valor
               return (
                 <button
                   key={opcion.nombre}
                   onClick={() => elegirCategoria(elegida ? null : opcion.valor)}
                   aria-pressed={elegida}
-                  className={`h-[34px] shrink-0 rounded-full px-3 text-[13px] font-bold transition ${elegida ? `${opcion.color} text-fondo` : `${opcion.suave} ${opcion.texto}`}`}
+                  className={`${claseChip(elegida)} md:text-[27px]`}
                 >
                   {opcion.nombre}
-                </button>
-              )
-            })}
-          </div>
-
-          <div role="group" aria-label="Categorías" className="hidden gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] md:flex">
-            {opcionesCategoria.map((opcion, indice) => {
-              const elegida = !buscando && categoria === opcion.valor
-              const apagada = !buscando && categoria !== null && !elegida
-              return (
-                <button
-                  key={opcion.nombre}
-                  onClick={() => elegirCategoria(elegida ? null : opcion.valor)}
-                  aria-pressed={elegida}
-                  style={{ animationDelay: `${indice * 40}ms` }}
-                  className={`flex h-[88px] min-w-32 flex-1 shrink-0 animate-sube flex-col items-start justify-between rounded-[14px] p-2.5 text-left transition ${
-                    opcion.color ? `${opcion.color} text-fondo` : 'bg-elevado text-tinta'
-                  } ${elegida ? '-translate-y-0.5 shadow-lg shadow-black/40' : ''} ${apagada ? 'opacity-35' : ''}`}
-                >
-                  <span className="flex h-[26px] w-[26px] items-center justify-center rounded-lg bg-black/10 text-[13px] font-extrabold">
-                    {opcion.nombre[0]}
-                  </span>
-                  <span className="flex flex-col">
-                    <span className="text-sm leading-tight font-semibold">{opcion.nombre}</span>
-                    <span className="text-xs opacity-70">
-                      {opcion.cantidad} {opcion.cantidad === 1 ? 'producto' : 'productos'}
-                    </span>
-                  </span>
+                  <sup className="font-mono text-[11px] not-italic text-tenue">{opcion.cantidad}</sup>
                 </button>
               )
             })}
           </div>
         </div>
 
-        <section className="min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-4 md:px-7 md:pt-0">
-          <div className={`items-baseline gap-3 pt-4 pb-2.5 ${buscando ? 'flex' : 'hidden md:flex'}`}>
-            <h2 className="min-w-0 truncate text-lg font-bold tracking-tight">
-              {buscando ? `Buscando «${busqueda.trim()}»` : (datosCategoria(categoria)?.nombre ?? 'Todos los productos')}
-            </h2>
-            <span className="shrink-0 text-sm text-tenue">
-              {visibles.length} {visibles.length === 1 ? 'producto' : 'productos'}
-            </span>
-          </div>
+        <section className="min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-4 md:px-8">
+          {buscando && (
+            <p className={`${rotulo} pt-2 pb-1 text-tenue`}>
+              {visibles.length} {visibles.length === 1 ? 'resultado' : 'resultados'}
+            </p>
+          )}
           {visibles.length === 0 && (
-            <p className="rounded-xl bg-tarjeta px-4 py-6 text-tenue">
+            <p className="py-6 text-tenue">
               {!buscando ? 'Todavía no hay productos en esta categoría.' : pareceCodigoDeBarras(busqueda) ? 'Enter para buscar ese código.' : 'Ningún producto coincide.'}
             </p>
           )}
-          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:gap-2.5 xl:grid-cols-4">
+          <ul className="grid grid-cols-1 gap-x-10 xl:grid-cols-2">
             {visibles.map((producto, indice) => (
-              <TarjetaProducto
+              <FilaProducto
                 key={producto.id}
                 destacada={buscando && indice === 0 && tienePunteroFino}
                 producto={producto}
                 linea={lineaPorProducto.get(producto.id)}
                 alAgregar={() => agregar(producto)}
-                alCambiarCantidad={carrito.cambiarCantidad}
               />
             ))}
           </ul>
         </section>
 
-        <div className="bg-panel px-4 py-3 lg:hidden">
-          {hayItems ? (
-            <div className="flex items-center gap-3">
-              <button onClick={() => setModal({ tipo: 'hoja' })} className="flex min-w-0 flex-1 flex-col text-left">
-                <span className="text-xs text-tenue">
-                  {carrito.items.length} en la venta · <span className="underline">Ver venta</span>
-                </span>
-                <span key={carrito.total} className="origin-bottom-left animate-pulso text-[32px] leading-tight font-extrabold tracking-tight">
-                  {formatearPesosCorto(carrito.total)}
-                </span>
-              </button>
-              <button onClick={() => setModal({ tipo: 'hoja' })} className={`${botonPrimario} h-14 px-[26px] text-[17px] font-extrabold`}>
-                Cobrar
-              </button>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2">
-              {ultimaVenta ? (
-                <>
-                  <span className="flex-1 text-sm">
-                    Venta de {formatearPesosCorto(ultimaVenta.venta.total)}
-                    {ultimaVenta.vuelto > 0 && (
-                      <>
-                        {' · '}Vuelto <strong className="text-acento">{formatearPesosCorto(ultimaVenta.vuelto)}</strong>
-                      </>
-                    )}
+        <div className="shrink-0 px-3 lg:hidden">
+          <div className="papel mb-0! flex items-center gap-3 px-5 pt-3 pb-4 after:top-auto after:bottom-full after:rotate-180">
+            {hayItems ? (
+              <>
+                <button onClick={() => setModal({ tipo: 'hoja' })} className="@container flex min-w-0 flex-1 flex-col text-left">
+                  <span className="font-mono text-[11px] tracking-[0.08em] text-papel-tenue">
+                    {carrito.items.length} EN EL TICKET · VER ⌃
                   </span>
+                  <span
+                    key={carrito.total}
+                    style={letraQueEntra(formatearPesosCorto(carrito.total), 40, '100cqi')}
+                    className="origin-bottom-left animate-pulso font-display leading-none whitespace-nowrap"
+                  >
+                    {formatearPesosCorto(carrito.total)}
+                  </span>
+                </button>
+                <button onClick={() => setModal({ tipo: 'hoja' })} className="sello -mt-10 h-[104px] w-[104px] shrink-0">
+                  <span className="font-display text-[28px] leading-none italic">Cobrar</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <span className="min-w-0 flex-1 text-sm text-papel-tenue">
+                  {ultimaVenta ? (
+                    <>
+                      Venta de {formatearPesosCorto(ultimaVenta.venta.total)}
+                      {ultimaVenta.vuelto > 0 && (
+                        <>
+                          {' · '}Vuelto <strong className="text-papel-verde">{formatearPesosCorto(ultimaVenta.vuelto)}</strong>
+                        </>
+                      )}
+                    </>
+                  ) : (
+                    'El ticket está vacío'
+                  )}
+                </span>
+                {ultimaVenta && (
                   <button
                     onClick={() => setModal({ tipo: 'ticket', venta: ultimaVenta.venta })}
-                    className={`${botonSecundario} flex h-11 w-11 items-center justify-center`}
+                    className="flex h-11 w-11 items-center justify-center rounded-full text-papel-tenue hover:text-papel-tinta"
                     aria-label="Ver ticket"
                   >
                     <IconoRecibo tamano={18} />
                   </button>
-                </>
-              ) : (
-                <span className="flex-1 text-sm text-tenue">Sin productos en la venta</span>
-              )}
-              <button onClick={() => setModal({ tipo: 'varios' })} className={`${botonSecundario} h-11 px-3 text-sm`}>
-                Varios $
-              </button>
-            </div>
-          )}
+                )}
+                <button onClick={() => setModal({ tipo: 'varios' })} className="min-h-11 text-sm font-semibold text-papel-tinta">
+                  + Monto suelto
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
-      <aside className="hidden w-[360px] shrink-0 bg-panel p-[22px] lg:block">{panel(false)}</aside>
+      <aside className="hidden w-[400px] shrink-0 flex-col px-7 pt-7 pb-4 lg:flex xl:w-[430px]">{panel(false)}</aside>
 
       {modal?.tipo === 'hoja' && (
-        <Modal titulo="Venta actual" alCerrar={cerrarModal}>
-          {panel(true)}
+        <Modal titulo="El ticket" alCerrar={cerrarModal}>
+          <div className="pt-2">{panel(true)}</div>
         </Modal>
       )}
       {modal?.tipo === 'peso' && (
@@ -452,53 +424,37 @@ function PuntoDeVenta({ cajaId }: { cajaId: string }) {
   )
 }
 
-interface TarjetaProps {
+interface FilaProps {
   producto: Producto
   // Con teclado, Enter agrega el primer resultado: se marca cuál es.
   destacada?: boolean
   linea: ItemCarrito | undefined
   alAgregar: () => void
-  alCambiarCantidad: (id: string, cantidad: number) => void
 }
 
-// Pintada entera cuando ya está en la venta; si no, con el color de su categoría de fondo.
-function TarjetaProducto({ producto, destacada = false, linea, alAgregar, alCambiarCantidad }: TarjetaProps) {
+// Como un renglón de carta: nombre, puntos y precio. Si ya está en la venta lleva un sello con la cantidad.
+function FilaProducto({ producto, destacada = false, linea, alAgregar }: FilaProps) {
   const stock = etiquetaStock(producto)
-  const cat = datosCategoria(producto.categoria)
-  const llena = !!linea
-  const fondo = llena ? `${cat?.color ?? 'bg-tinta'} text-fondo` : `${cat?.suave ?? 'bg-tarjeta'} text-tinta`
-  const botonPaso = `flex h-8 w-8 items-center justify-center rounded-lg border text-base ${llena ? 'border-black/30' : 'border-tinta/25'}`
 
   return (
-    <li className={`flex h-24 flex-col rounded-xl md:h-[136px] transition hover:-translate-y-0.5 active:scale-[.97] ${fondo} ${destacada ? 'ring-2 ring-acento' : ''}`}>
+    <li>
       <button
         onClick={alAgregar}
-        className="flex min-h-0 flex-1 flex-col justify-between px-3 py-2.5 text-left md:justify-start md:gap-1 md:px-3.5 md:pt-3 md:pb-0"
         aria-label={`Agregar ${producto.nombre}`}
+        className={`flex min-h-12 w-full items-baseline gap-2.5 rounded-lg py-2 text-left transition hover:text-acento ${destacada ? '-mx-2 bg-elevado px-2' : ''} ${linea ? 'text-acento' : ''}`}
       >
-        <span className={`flex items-center gap-1.5 text-[11px] font-semibold md:text-xs ${llena ? 'text-black/65' : (cat?.texto ?? 'text-tenue')}`}>
-          <span className={`hidden h-[7px] w-[7px] rounded-full md:block ${llena ? 'bg-fondo' : (cat?.color ?? 'bg-tenue')}`} />
-          <span className="min-w-0 flex-1 truncate">{cat?.nombre ?? 'Sin categoría'}</span>
-          {linea && <span className="text-[13px] font-extrabold text-fondo md:hidden">× {linea.cantidad}</span>}
+        <span className="flex min-w-0 shrink flex-col">
+          <span className={`break-words ${linea ? 'font-display text-[20px] leading-tight italic' : 'text-base'}`}>{producto.nombre}</span>
+          {stock.alerta && <span className="font-mono text-[11px] text-error">{stock.texto}</span>}
         </span>
-        <span className="line-clamp-2 text-sm leading-tight font-semibold md:text-[15px]">{producto.nombre}</span>
-        <span className={`text-[13px] md:text-sm ${llena ? 'text-black/70' : 'text-tinta-suave'}`}>{etiquetaPrecio(producto)}</span>
-      </button>
-      {/* En el celu la cantidad se cambia en la hoja de la venta. */}
-      <div className="hidden h-10 shrink-0 items-center justify-between gap-2 px-3 pb-1 md:flex">
-        {!linea && <span className={`min-w-0 truncate text-xs ${stock.alerta ? 'font-semibold text-error' : 'text-tenue'}`}>{stock.texto}</span>}
+        <span aria-hidden="true" className="puntos" />
+        <span className="shrink-0 font-mono text-sm whitespace-nowrap">{etiquetaPrecio(producto)}</span>
         {linea && (
-          <span className="ml-auto flex shrink-0 items-center gap-1.5">
-            <button onClick={() => alCambiarCantidad(linea.id, linea.cantidad - 1)} aria-label={`Sacar uno de ${producto.nombre}`} className={botonPaso}>
-              −
-            </button>
-            <span className="min-w-4 text-center text-sm font-extrabold">{linea.cantidad}</span>
-            <button onClick={() => alCambiarCantidad(linea.id, linea.cantidad + 1)} aria-label={`Sumar uno de ${producto.nombre}`} className={botonPaso}>
-              +
-            </button>
+          <span key={linea.cantidad} className="flex h-8 w-8 shrink-0 -rotate-12 animate-sella items-center justify-center self-center rounded-full bg-sello font-mono text-[11px] font-semibold text-sello-tinta">
+            ×{linea.cantidad}
           </span>
         )}
-      </div>
+      </button>
     </li>
   )
 }

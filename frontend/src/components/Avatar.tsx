@@ -13,7 +13,7 @@ export function Avatar({ id, nombre, tamano = 36, sobreSuColor = false }: Props)
     <span
       aria-hidden="true"
       style={{ width: tamano, height: tamano, fontSize: tamano * 0.36 }}
-      className={`flex shrink-0 items-center justify-center rounded-full font-extrabold text-fondo ${sobreSuColor ? 'bg-black/12' : colorDePersona(id)}`}
+      className={`flex shrink-0 items-center justify-center rounded-full font-bold text-fondo ${sobreSuColor ? 'bg-black/12' : colorDePersona(id)}`}
     >
       {iniciales(nombre)}
     </span>

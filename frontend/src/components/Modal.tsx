@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 interface Props {
   titulo: string
@@ -16,7 +17,8 @@ export function Modal({ titulo, alCerrar, children, ancho = false }: Props) {
     return () => window.removeEventListener('keydown', alPresionar)
   }, [alCerrar])
 
-  return (
+  // En el body: dentro de un papel (girado y con sombra) el fixed quedaría atado al papel y con sus colores.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 md:items-center md:p-6" onClick={alCerrar}>
       <div
         role="dialog"
@@ -26,7 +28,7 @@ export function Modal({ titulo, alCerrar, children, ancho = false }: Props) {
         onClick={(evento) => evento.stopPropagation()}
       >
         <header className="flex items-start justify-between gap-3 px-7 pt-6 pb-3">
-          <h2 className="text-[26px] leading-tight font-extrabold tracking-tight">{titulo}</h2>
+          <h2 className="font-display text-[34px] leading-tight">{titulo}</h2>
           <button
             type="button"
             onClick={alCerrar}
@@ -38,6 +40,7 @@ export function Modal({ titulo, alCerrar, children, ancho = false }: Props) {
         </header>
         <div className="overflow-y-auto px-7 pt-2 pb-[max(1.75rem,env(safe-area-inset-bottom))]">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

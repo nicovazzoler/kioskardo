@@ -1,22 +1,11 @@
 import { useState } from 'react'
-import { formatearPesosCorto, parsearPesos } from '../../lib/dinero'
-import { botonPrimario, claseInput } from '../../lib/estilos'
-import { InputPesos } from '../Campos'
+import { conMiles, formatearPesosCorto, parsearPesos, sinMiles } from '../../lib/dinero'
+import { letraQueEntra } from '../../lib/estilos'
 import { Avatar } from '../Avatar'
 import { Diferencia } from './Diferencia'
 
 // En centavos, del más grande al más chico.
 const BILLETES = [2000000, 1000000, 200000, 100000, 50000, 20000, 10000]
-
-const COLOR_BILLETE: Record<number, string> = {
-  2000000: 'bg-damasco',
-  1000000: 'bg-celeste',
-  200000: 'bg-salvia',
-  100000: 'bg-manteca',
-  50000: 'bg-lavanda',
-  20000: 'bg-rosa',
-  10000: 'bg-arena',
-}
 
 interface Props {
   conTitulo?: boolean
@@ -44,85 +33,116 @@ export function PanelCierre({ conTitulo = true, esperado, cierra, alCambiarQuien
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div>
-        {conTitulo && <h2 className="text-[22px] font-extrabold tracking-tight">Cerrar el turno</h2>}
-        <p className="mt-1 text-[13px] text-tenue">Contá los billetes del cajón</p>
-      </div>
-
-      <ul className="flex flex-col gap-1">
-        {BILLETES.map((billete) => {
-          const cantidad = cantidades[billete] ?? 0
-          const nombre = formatearPesosCorto(billete)
-          return (
-            <li key={billete} className="flex h-[38px] items-center gap-2">
-              <span className={`w-[78px] rounded-lg py-1 text-center text-xs font-bold text-fondo ${COLOR_BILLETE[billete]}`}>{nombre}</span>
-              <button
-                type="button"
-                onClick={() => cambiar(billete, -1)}
-                aria-label={`Un billete menos de ${nombre}`}
-                className="h-8 w-8 rounded-[9px] border border-borde text-base hover:bg-elevado"
-              >
-                −
-              </button>
-              <span className="w-7 text-center text-[15px] font-extrabold">{cantidad}</span>
-              <button
-                type="button"
-                onClick={() => cambiar(billete, 1)}
-                aria-label={`Un billete más de ${nombre}`}
-                className="h-8 w-8 rounded-[9px] border border-borde text-base hover:bg-elevado"
-              >
-                +
-              </button>
-              <span className={`flex-1 text-right text-sm ${cantidad ? 'text-tinta-suave' : 'text-apagado'}`}>{formatearPesosCorto(billete * cantidad)}</span>
-            </li>
-          )
-        })}
-      </ul>
-
-      <label className="flex items-center gap-3">
-        <span className="shrink-0 text-[13px] text-tenue">Monedas y otros</span>
-        <InputPesos valor={suelto} alCambiar={setSuelto} error={montoSuelto === null} placeholder="0" aria-label="Monedas y otros billetes" />
-      </label>
-
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-end justify-between">
-          <span className="pb-1.5 text-[13px] text-tenue">Contado</span>
-          <span key={contado} className="origin-bottom-right animate-pulso text-[40px] leading-none font-extrabold tracking-tight">
-            {formatearPesosCorto(contado)}
-          </span>
+    <div className="flex flex-col">
+      <div className="papel flex -rotate-1 flex-col gap-4 px-6 pt-5 pb-14 font-mono text-[13px]">
+        <div className="text-center">
+          {conTitulo && <h2 className="font-semibold tracking-[0.12em]">ARQUEO DEL TURNO</h2>}
+          <p className="text-[11px] text-papel-tenue">Contá los billetes del cajón</p>
         </div>
-        <div className="flex items-center justify-between gap-2 text-[13px] text-tenue">
-          <span>Tiene que haber {formatearPesosCorto(esperado)}</span>
-          {tocado && <Diferencia monto={contado - esperado} />}
-        </div>
-      </div>
 
-      <textarea value={nota} onChange={(e) => setNota(e.target.value)} rows={2} className={claseInput()} placeholder="Nota (opcional): ej. faltante por un vuelto mal dado" />
+        <ul className="flex flex-col">
+          {BILLETES.map((billete) => {
+            const cantidad = cantidades[billete] ?? 0
+            const nombre = formatearPesosCorto(billete)
+            return (
+              <li key={billete} className="flex h-9 items-center gap-1.5">
+                <span className="w-[72px] shrink-0">{nombre}</span>
+                <BotonBillete etiqueta={`Un billete menos de ${nombre}`} alTocar={() => cambiar(billete, -1)}>
+                  −
+                </BotonBillete>
+                <span className="w-7 text-center text-[15px] font-semibold">{cantidad}</span>
+                <BotonBillete etiqueta={`Un billete más de ${nombre}`} alTocar={() => cambiar(billete, 1)}>
+                  +
+                </BotonBillete>
+                <span className={`min-w-0 flex-1 truncate text-right ${cantidad ? '' : 'text-papel-tenue'}`}>{formatearPesosCorto(billete * cantidad)}</span>
+              </li>
+            )
+          })}
+        </ul>
 
-      {cierra ? (
-        <div className="flex items-center gap-2.5 rounded-xl bg-elevado px-2.5 py-2">
-          <Avatar id={cierra.id} nombre={cierra.nombre} tamano={30} />
-          <span className="flex-1 text-sm">
-            Cierra <b>{cierra.nombre}</b>
+        <label className="flex items-baseline gap-3">
+          <span className="shrink-0 text-[11px] tracking-[0.08em] text-papel-tenue">MONEDAS Y OTROS</span>
+          <span className={`flex min-w-0 flex-1 items-baseline gap-1 border-b-2 ${montoSuelto === null ? 'border-papel-rojo' : 'border-papel-tinta'}`}>
+            <span aria-hidden="true" className="text-papel-tenue">$</span>
+            <input
+              value={conMiles(suelto)}
+              onChange={(e) => setSuelto(sinMiles(suelto, e.target.value))}
+              inputMode="decimal"
+              placeholder="0"
+              aria-label="Monedas y otros billetes"
+              className="min-w-0 flex-1 bg-transparent py-1 text-right text-[15px] outline-none placeholder:text-papel-tenue"
+            />
           </span>
-          {alCambiarQuienCierra && (
-            <button type="button" onClick={alCambiarQuienCierra} className="text-[13px] font-semibold text-acento hover:text-tinta">
-              Cambiar
-            </button>
+        </label>
+
+        <div aria-hidden="true" className="border-t-2 border-dashed border-papel-tenue/40" />
+
+        <div className="flex flex-col gap-1">
+          <p className="flex justify-between">
+            <span>DEBERÍA HABER</span>
+            <span>{formatearPesosCorto(esperado)}</span>
+          </p>
+          <p className="@container flex items-baseline justify-between gap-3">
+            <span className="font-semibold tracking-[0.1em]">CONTADO</span>
+            <span key={contado} style={letraQueEntra(formatearPesosCorto(contado), 44, '70cqi')} className="origin-right animate-pulso font-display leading-none whitespace-nowrap">
+              {formatearPesosCorto(contado)}
+            </span>
+          </p>
+          {tocado && (
+            <p className="text-right">
+              <Diferencia monto={contado - esperado} enPapel />
+            </p>
           )}
         </div>
-      ) : (
-        alCambiarQuienCierra && (
-          <button type="button" onClick={alCambiarQuienCierra} className="h-11 rounded-xl bg-elevado text-sm font-semibold text-acento hover:text-tinta">
-            Elegir quién cierra
-          </button>
-        )
-      )}
 
-      <button type="button" onClick={confirmar} disabled={!tocado || montoSuelto === null} className={`${botonPrimario} h-[54px] text-[17px] font-extrabold`}>
-        Cerrar caja
-      </button>
+        <textarea
+          value={nota}
+          onChange={(e) => setNota(e.target.value)}
+          rows={2}
+          className="w-full resize-none border-b-2 border-papel-tinta/40 bg-transparent font-sans text-sm outline-none placeholder:text-papel-tenue focus:border-papel-tinta"
+          placeholder="Nota (opcional): ej. faltante por un vuelto mal dado"
+        />
+
+        {cierra ? (
+          <p className="flex items-center gap-2.5 font-sans text-sm">
+            <Avatar id={cierra.id} nombre={cierra.nombre} tamano={28} />
+            <span className="flex-1">
+              Cierra <b>{cierra.nombre}</b>
+            </span>
+            {alCambiarQuienCierra && (
+              <button type="button" onClick={alCambiarQuienCierra} className="min-h-9 font-semibold text-papel-rojo hover:underline">
+                Cambiar
+              </button>
+            )}
+          </p>
+        ) : (
+          alCambiarQuienCierra && (
+            <button type="button" onClick={alCambiarQuienCierra} className="min-h-9 self-start font-sans text-sm font-semibold text-papel-rojo hover:underline">
+              Elegir quién cierra
+            </button>
+          )
+        )}
+      </div>
+
+      <div className="flex justify-end pr-2">
+        <button type="button" onClick={confirmar} disabled={!tocado || montoSuelto === null} className="sello -mt-12 h-[136px] w-[136px]">
+          <span className="font-display text-[32px] leading-none italic">Cerrar</span>
+          <span className="mt-1 font-mono text-xs font-semibold tracking-[0.08em]">LA CAJA</span>
+        </button>
+      </div>
     </div>
+  )
+}
+
+function BotonBillete({ etiqueta, alTocar, children }: { etiqueta: string; alTocar: () => void; children: string }) {
+  return (
+    <button
+      type="button"
+      onClick={alTocar}
+      aria-label={etiqueta}
+      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-papel-tinta/50 font-sans text-base leading-none hover:border-papel-tinta"
+    >
+      {children}
+    </button>
   )
 }

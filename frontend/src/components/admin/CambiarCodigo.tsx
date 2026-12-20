@@ -44,14 +44,14 @@ export function CambiarCodigo({ kiosko }: { kiosko: Kiosko }) {
   const encabezado = (
     <div className="flex flex-col gap-3">
       <div>
-        <h2 className="text-lg font-extrabold tracking-tight">Código de admin</h2>
+        <h2 className="font-display text-[28px] leading-tight">Código de admin</h2>
         <p className="text-sm text-tenue">Se pide para entrar a Admin, anular una venta o cambiar un precio. Funciona sin internet.</p>
       </div>
       <div className="flex items-center gap-2.5" aria-hidden="true">
         {Array.from({ length: LARGO_CODIGO }, (_, i) => (
           <span key={i} className={`h-3.5 w-3.5 rounded-full ${tieneCodigo ? 'bg-acento' : 'bg-elevado'}`} />
         ))}
-        <span className={`ml-1 text-sm font-semibold ${tieneCodigo ? 'text-acento' : 'text-damasco'}`}>{tieneCodigo ? 'Puesto' : 'Sin código'}</span>
+        <span className={`ml-1 text-sm font-semibold ${tieneCodigo ? 'text-ok' : 'text-damasco'}`}>{tieneCodigo ? 'Puesto' : 'Sin código'}</span>
       </div>
     </div>
   )
@@ -61,7 +61,7 @@ export function CambiarCodigo({ kiosko }: { kiosko: Kiosko }) {
       <div className="flex flex-col gap-4">
         {encabezado}
         <p className="text-sm text-tenue">
-          En la demo el código es <strong className="font-extrabold text-tinta">{CODIGO_DEMO}</strong> y no se puede cambiar.
+          En la demo el código es <strong className="font-bold text-tinta">{CODIGO_DEMO}</strong> y no se puede cambiar.
         </p>
       </div>
     )
@@ -70,7 +70,7 @@ export function CambiarCodigo({ kiosko }: { kiosko: Kiosko }) {
   return (
     <div className="flex flex-col gap-4">
       {encabezado}
-      {!tieneCodigo && <p className="rounded-xl bg-damasco/12 px-3 py-2.5 text-sm text-tinta-suave">Sin código, cualquiera puede entrar a Admin, anular ventas y cambiar precios.</p>}
+      {!tieneCodigo && <p className="text-sm text-damasco">Sin código, cualquiera puede entrar a Admin, anular ventas y cambiar precios.</p>}
       <form onSubmit={guardar} className="flex flex-col gap-3" noValidate>
         <div className="grid grid-cols-2 gap-2.5">
           <Campo etiqueta={tieneCodigo ? 'Código nuevo' : 'Código'}>

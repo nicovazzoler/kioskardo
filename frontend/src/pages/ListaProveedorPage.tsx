@@ -51,7 +51,7 @@ export function ListaProveedorPage() {
           <Link to="/inventario" className="text-sm font-semibold text-tenue hover:text-tinta">
             ← Inventario
           </Link>
-          <h1 className="text-[26px] font-extrabold tracking-tight">Lista del proveedor</h1>
+          <h1 className="font-display text-[34px] leading-tight">Lista del proveedor</h1>
           <p className="text-sm text-tenue">La IA lee los precios de la lista; vos revisás antes de que cambie nada.</p>
         </div>
 
@@ -87,7 +87,7 @@ export function ListaProveedorPage() {
 function FaltaClave() {
   return (
     <div className="animate-sube rounded-[20px] bg-tarjeta px-6 py-10 text-center">
-      <p className="text-lg font-extrabold text-tinta-suave">Falta la clave de Gemini</p>
+      <p className="text-lg font-bold text-tinta-suave">Falta la clave de Gemini</p>
       <p className="mx-auto mt-1 max-w-md text-tenue">
         La lectura usa la cuenta gratis de Google Gemini del negocio. Se carga una sola vez en Ajustes de este dispositivo.
       </p>
@@ -129,7 +129,7 @@ function ElegirArchivos({ archivos, error, alCambiar, alLeer }: ElegirArchivosPr
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-acento/12 text-acento">
           <IconoLista tamano={24} />
         </span>
-        <span className="text-lg font-extrabold tracking-tight">Elegí la lista</span>
+        <span className="font-display text-[28px] leading-tight">Elegí la lista</span>
         <span className="text-sm text-tenue">Fotos, PDF, Excel (.xlsx) o CSV · hasta {MAX_ARCHIVOS} archivos</span>
         {/* El accept solo ordena el selector: el tipo real se revisa por el contenido al leer. */}
         <input
@@ -182,7 +182,7 @@ function Leyendo({ alCancelar }: { alCancelar: () => void }) {
         <IconoLista tamano={36} />
         <span className="absolute inset-x-2 h-0.5 animate-barrido bg-acento shadow-[0_0_12px_var(--color-acento)]" />
       </div>
-      <p className="text-lg font-extrabold tracking-tight">Leyendo la lista…</p>
+      <p className="font-display text-[28px] leading-tight">Leyendo la lista…</p>
       <p className="text-sm text-tenue">Puede tardar hasta un minuto.</p>
       <button type="button" onClick={alCancelar} className={`${botonSecundario} h-10 px-4 text-sm`}>
         Cancelar
@@ -247,7 +247,7 @@ function Revision({ leidas, pares, sinProducto, alTerminar }: RevisionProps) {
 
       {pares.length === 0 ? (
         <div className="animate-sube rounded-[20px] bg-tarjeta px-6 py-10 text-center text-tenue">
-          <p className="text-lg font-extrabold text-tinta-suave">Ningún producto de la lista está en tu inventario.</p>
+          <p className="text-lg font-bold text-tinta-suave">Ningún producto de la lista está en tu inventario.</p>
           <p className="mt-1">Fijate que los códigos de barras de los productos estén cargados.</p>
         </div>
       ) : (
@@ -271,7 +271,7 @@ function Revision({ leidas, pares, sinProducto, alTerminar }: RevisionProps) {
 
       {sinProducto.length > 0 && (
         <div className="flex flex-col gap-2 pt-2">
-          <h2 className="text-lg font-extrabold tracking-tight">No están en tu inventario</h2>
+          <h2 className="font-display text-[28px] leading-tight">No están en tu inventario</h2>
           <p className="text-sm text-tenue">No se cambia nada de estos. Si los vendés, cargalos desde Inventario.</p>
           <ul className="flex flex-col gap-0.5 text-sm">
             {sinProducto.map((fila, i) => (
@@ -348,7 +348,7 @@ function FilaRevision({ par, costoNuevo, rara, textoPrecio, precio, marcada, ind
         aria-checked={marcada}
         aria-label={`Actualizar ${producto.nombre}`}
         onClick={alMarcar}
-        className={`mt-0.5 flex h-6 w-6 items-center justify-center rounded-full transition ${marcada ? 'bg-acento text-fondo' : 'bg-elevado text-transparent hover:text-apagado'}`}
+        className={`mt-0.5 flex h-6 w-6 items-center justify-center rounded-full transition ${marcada ? 'bg-sello text-sello-tinta' : 'bg-elevado text-transparent hover:text-apagado'}`}
       >
         <IconoTilde tamano={15} />
       </button>
@@ -371,7 +371,7 @@ function FilaRevision({ par, costoNuevo, rara, textoPrecio, precio, marcada, ind
         <div>
           <span className={`${rotulo} text-apagado`}>Costo</span>
           <p className="text-sm text-tenue">{producto.costo === null ? 'sin cargar' : formatearPesosCorto(producto.costo)}</p>
-          <p className="font-extrabold tracking-tight">
+          <p className="font-display tracking-tight">
             {formatearPesosCorto(costoNuevo)} <span className="text-xs font-semibold text-tenue">{variacion(costoNuevo, producto.costo)}</span>
           </p>
         </div>
@@ -383,7 +383,7 @@ function FilaRevision({ par, costoNuevo, rara, textoPrecio, precio, marcada, ind
             alCambiar={alCambiarPrecio}
             error={marcada && !precio}
             aria-label={`Precio nuevo de ${producto.nombre}`}
-            className="mt-0.5 py-1.5 font-extrabold"
+            className="mt-0.5 py-1.5 font-bold"
           />
           {margen !== null && <span className="mt-0.5 block text-xs text-apagado">margen {margen}%</span>}
         </label>
@@ -395,10 +395,10 @@ function FilaRevision({ par, costoNuevo, rara, textoPrecio, precio, marcada, ind
 function Listo({ cantidad, alLeerOtra }: { cantidad: number; alLeerOtra: () => void }) {
   return (
     <div className="flex animate-sube flex-col items-center gap-3 rounded-[20px] bg-tarjeta px-6 py-12 text-center">
-      <span className="flex h-14 w-14 animate-pop items-center justify-center rounded-full bg-acento text-fondo">
+      <span className="flex h-14 w-14 animate-pop items-center justify-center rounded-full bg-ok text-fondo">
         <IconoTilde tamano={28} />
       </span>
-      <p className="text-xl font-extrabold tracking-tight">
+      <p className="font-display text-[26px] leading-tight">
         {cantidad === 1 ? 'Se actualizó 1 producto' : `Se actualizaron ${cantidad} productos`}
       </p>
       <div className="mt-2 flex flex-wrap justify-center gap-2">

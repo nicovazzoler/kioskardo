@@ -35,7 +35,7 @@ export function ListaEmpleados() {
       <div className="flex flex-col gap-5">
         <div className="flex flex-wrap items-center gap-3">
           <div className="min-w-0 flex-1">
-            <h1 className="text-[26px] font-extrabold tracking-tight">Empleados</h1>
+            <h1 className="font-display text-[34px] leading-tight">Empleados</h1>
             <p className="text-sm text-tenue">
               {activos.length} activos{caja && ` · ${presentes.size} en el turno ahora`}
             </p>
@@ -168,7 +168,7 @@ function DetalleEmpleado({ empleado, enElTurno }: { empleado: Empleado; enElTurn
           <Avatar id={empleado.id} nombre={empleado.nombre} tamano={56} />
         </span>
         <div className="min-w-0">
-          <h2 className="truncate text-2xl font-extrabold tracking-tight">{empleado.nombre}</h2>
+          <h2 className="truncate text-2xl font-display tracking-tight">{empleado.nombre}</h2>
           <p className="text-sm text-tenue">{!empleado.activo ? 'Dado de baja' : enElTurno ? 'En el turno ahora' : 'Fuera de turno'}</p>
         </div>
       </div>
@@ -184,7 +184,7 @@ function DetalleEmpleado({ empleado, enElTurno }: { empleado: Empleado; enElTurn
                 {Array.from({ length: LARGO_PIN }, (_, i) => (
                   <span key={i} className={`h-3.5 w-3.5 rounded-full ${empleado.pin_hash ? 'bg-acento' : 'bg-elevado'}`} />
                 ))}
-                <span className={`ml-1 text-sm font-semibold ${empleado.pin_hash ? 'text-acento' : 'text-damasco'}`}>{empleado.pin_hash ? 'Puesto' : 'Sin PIN'}</span>
+                <span className={`ml-1 text-sm font-semibold ${empleado.pin_hash ? 'text-ok' : 'text-damasco'}`}>{empleado.pin_hash ? 'Puesto' : 'Sin PIN'}</span>
               </div>
               <p className="text-sm text-tenue">
                 {empleado.pin_hash ? 'Se lo pide al elegirlo para atender y al abrir o cerrar la caja.' : 'Sin PIN, cualquiera puede atender a su nombre.'}
