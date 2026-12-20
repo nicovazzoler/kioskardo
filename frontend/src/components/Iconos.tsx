@@ -35,6 +35,13 @@ export const IconoPromo = (p: PropsIcono) => (
   </Icono>
 )
 
+export const IconoLista = (p: PropsIcono) => (
+  <Icono {...p}>
+    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+    <path d="M14 3v5h5M9 13h6M9 17h4" />
+  </Icono>
+)
+
 export const IconoCaja = (p: PropsIcono) => (
   <Icono {...p}>
     <rect x="2.5" y="6" width="19" height="12" rx="2" />

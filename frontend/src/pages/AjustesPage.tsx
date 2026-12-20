@@ -6,7 +6,8 @@ import { ESTILO_USO } from '../components/cuenta/estiloUso'
 import { VistaTicket } from '../components/ticket/VistaTicket'
 import { camaraDisponible } from '../lib/camara'
 import { cambiarEsteDispositivo, listarDispositivos, useEsteDispositivo, type Dispositivo, type Uso } from '../lib/dispositivo'
-import { claseInput } from '../lib/estilos'
+import { botonSecundario, claseInput } from '../lib/estilos'
+import { ErrorGemini, guardarClaveGemini, listarModelos, useClaveGemini } from '../lib/gemini'
 import { guardarColumnas, imprimir, leerColumnas, PAPELES } from '../lib/impresora'
 import { useKiosko } from '../lib/kiosko'
 import { armarTicket } from '../lib/ticket'
@@ -35,6 +36,7 @@ export function AjustesPage() {
         </div>
         {dispositivo ? <EsteDispositivo key={dispositivo.id} dispositivo={dispositivo} /> : <OtrosDispositivos />}
         {esCaja && <Impresora columnas={columnas} alCambiar={setColumnas} />}
+        {esCaja && <ListasConIa />}
         {esCaja && (
           <div className="lg:hidden">
             <VistaPrevia columnas={columnas} />
@@ -199,6 +201,110 @@ function Impresora({ columnas, alCambiar }: { columnas: number; alCambiar: (colu
           <li>En RawBT, elegir esa impresora y el mismo ancho de papel que acá.</li>
           <li>Tocar “Imprimir prueba”. La primera vez Chrome pregunta con qué abrirlo: elegir RawBT y “Siempre”.</li>
         </ol>
+      </div>
+    </div>
+  )
+}
+
+type Prueba = { tipo: 'nada' } | { tipo: 'probando' } | { tipo: 'anda'; modelo: string } | { tipo: 'error'; mensaje: string }
+
+function ListasConIa() {
+  const clave = useClaveGemini()
+  const [texto, setTexto] = useState('')
+  const [prueba, setPrueba] = useState<Prueba>({ tipo: 'nada' })
+
+  // Devuelve si la clave anda, para no guardar una que Gemini rechaza.
+  const probar = async (aProbar: string) => {
+    setPrueba({ tipo: 'probando' })
+    try {
+      const [modelo] = await listarModelos(aProbar)
+      setPrueba({ tipo: 'anda', modelo })
+      return true
+    } catch (error) {
+      setPrueba({ tipo: 'error', mensaje: error instanceof ErrorGemini ? error.message : 'No se pudo probar la clave' })
+      return false
+    }
+  }
+
+  const guardar = async () => {
+    const limpia = texto.trim()
+    if (!(await probar(limpia))) return
+    guardarClaveGemini(limpia)
+    setTexto('')
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div>
+        <h2 className="text-lg font-extrabold tracking-tight">Listas de precios con IA</h2>
+        <p className="text-sm text-tenue">Para leer las listas de los proveedores con Google Gemini. La clave queda guardada solo en este dispositivo.</p>
+      </div>
+
+      {clave ? (
+        <div className="flex max-w-md flex-wrap items-center gap-2 rounded-[14px] bg-tarjeta py-3 pr-3 pl-4">
+          <div className="grow">
+            <p className="text-sm font-bold">Clave cargada</p>
+            <p className="font-mono text-sm text-tenue">····{clave.slice(-4)}</p>
+          </div>
+          <button type="button" onClick={() => probar(clave)} disabled={prueba.tipo === 'probando'} className="h-9 rounded-full bg-elevado px-4 text-sm font-bold hover:bg-borde disabled:opacity-40">
+            Probar
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              guardarClaveGemini(null)
+              setPrueba({ tipo: 'nada' })
+            }}
+            className={`${botonSecundario} h-9 px-3 text-sm`}
+          >
+            Borrar
+          </button>
+        </div>
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            void guardar()
+          }}
+          className="flex max-w-md gap-2"
+        >
+          <input
+            type="password"
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            placeholder="Pegá la clave acá"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Clave de Gemini"
+            className={claseInput(prueba.tipo === 'error')}
+          />
+          <button type="submit" disabled={texto.trim().length < 20 || prueba.tipo === 'probando'} className="h-11 shrink-0 rounded-full bg-elevado px-5 text-sm font-bold hover:bg-borde disabled:opacity-40">
+            Guardar
+          </button>
+        </form>
+      )}
+
+      {prueba.tipo === 'probando' && <p className="text-sm text-tenue">Probando la clave…</p>}
+      {prueba.tipo === 'anda' && <p className="animate-pop text-sm font-semibold text-acento">Funciona · usa {prueba.modelo}</p>}
+      {prueba.tipo === 'error' && <p className="text-sm text-error">{prueba.mensaje}</p>}
+
+      <div className="rounded-[20px] bg-tarjeta p-5 text-sm text-tenue">
+        <p className="font-bold text-tinta">Para sacar la clave (gratis, una sola vez)</p>
+        <ol className="mt-2 list-decimal space-y-1.5 pl-5">
+          <li>
+            Entrar a{' '}
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" className="font-semibold text-acento underline-offset-2 hover:underline">
+              aistudio.google.com/apikey
+            </a>{' '}
+            con la cuenta de Google del negocio.
+          </li>
+          <li>Tocar “Create API key” (crear clave). Si pide un proyecto, crear uno con cualquier nombre.</li>
+          <li>Copiar la clave y pegarla acá. No hace falta cargar una tarjeta.</li>
+        </ol>
+        <p className="mt-3 text-xs text-apagado">
+          Con el plan gratis el cupo por día es limitado y Google puede usar lo que recibe para mejorar sus productos. Solo se le mandan
+          las listas que se suben en Inventario.
+        </p>
       </div>
     </div>
   )
