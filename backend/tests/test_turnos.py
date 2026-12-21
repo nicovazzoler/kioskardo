@@ -79,12 +79,12 @@ def test_cerrar_el_turno_completa_la_salida_de_los_que_siguen(cliente, caja, jua
     guardar_presencia(
         cliente, caja, ana, "2026-11-20T08:00:00-03:00", salida="2026-11-20T10:00:00-03:00"
     )
-    cliente.post(
+    cierre = cliente.post(
         f"/api/cajas/{caja['id']}/cerrar",
         json={"monto_contado": 1000000, "cerrada_en": "2026-11-20T14:30:00-03:00"},
     )
 
-    presencias = cliente.get(f"/api/cajas/{caja['id']}").json()["presencias"]
+    presencias = cierre.json()["presencias"]
     salidas = {p["empleado_id"]: p["salida"][:16] for p in presencias}
     assert salidas == {juan["id"]: "2026-11-20T17:30", ana["id"]: "2026-11-20T13:00"}
 

@@ -290,7 +290,7 @@ function ElegirProductos({ elegidos, conCantidad, error, alCambiar }: ElegirProd
             const producto = porId.get(elegido.producto_id)
             const categoria = datosCategoria(producto?.categoria)
             return (
-              <li key={elegido.producto_id} className="flex min-h-11 animate-entra items-center gap-2.5 rounded-xl bg-tarjeta py-1 pr-1 pl-3">
+              <li key={elegido.producto_id} className="flex min-h-11 animate-entra items-center gap-2.5 border-b border-dotted border-linea py-1">
                 <span className={`h-6 w-1 shrink-0 rounded-full ${categoria?.color ?? 'bg-borde'}`} />
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold">{producto?.nombre ?? 'Producto borrado'}</span>
                 {conCantidad && (
@@ -317,7 +317,7 @@ function ElegirProductos({ elegidos, conCantidad, error, alCambiar }: ElegirProd
           })}
         </ul>
       )}
-      <label className="flex h-11 items-center gap-2 rounded-xl bg-elevado px-3.5 text-tenue ring-1 ring-transparent ring-inset focus-within:ring-acento">
+      <label className="flex h-11 items-center gap-2 border-b-2 border-linea text-tenue focus-within:border-acento">
         <IconoBuscar tamano={16} />
         <input
           type="search"

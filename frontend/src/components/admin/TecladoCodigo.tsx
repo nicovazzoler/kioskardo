@@ -89,7 +89,7 @@ export function TecladoCodigo({ alCompletar, mensajeError = 'Código incorrecto'
 
 function BotonTecla({ alTocar, children }: { alTocar: () => void; children: string }) {
   return (
-    <button type="button" onClick={alTocar} className="h-14 rounded-xl bg-elevado text-2xl font-semibold transition hover:bg-borde active:scale-95">
+    <button type="button" onClick={alTocar} className="h-14 rounded-full font-mono text-2xl font-medium transition hover:bg-elevado active:scale-95">
       {children}
     </button>
   )

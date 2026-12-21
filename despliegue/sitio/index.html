@@ -3,20 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0f1626" />
+    <meta name="theme-color" content="#191714" />
     <meta name="description" content="Punto de venta para kioscos." />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fuentes/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/estilo.css" />
     <title>Kioskardo</title>
   </head>
   <body>
     <main>
-      <img src="/logo.svg" alt="" />
-      <h1>Kioskardo</h1>
-      <p>Vendé, controlá el stock y cerrá la caja, aunque se corte internet.</p>
-      <a class="principal" href="https://kioskardo-demo.vazzoler.com.ar/">Probar la demo</a>
-      <a href="/app/">Entrar a mi kiosco</a>
+      <div>
+        <span class="marca"><img src="/logo.svg" alt="" />Kioskardo</span>
+        <h1>Vendé, contá y cerrá la caja <em>aunque se corte internet.</em></h1>
+        <p>El punto de venta para el kiosco: stock, turnos, promos y el ticket, desde la tablet del mostrador.</p>
+        <div class="acciones">
+          <a class="sello" href="https://kioskardo-demo.vazzoler.com.ar/"><b>Probar</b> <small>LA DEMO</small></a>
+          <a class="texto" href="/app/">Entrar a mi kiosco →</a>
+        </div>
+      </div>
+      <div class="papel" aria-hidden="true">
+        <h2>KIOSKO DE LA ESQUINA</h2>
+        <ul>
+          <li><span>Alfajor triple</span><span></span><span>$ 1.850</span></li>
+          <li><span>Gaseosa 500 ml</span><span></span><span>$ 2.500</span></li>
+          <li><span>2 × Chicles</span><span></span><span>$ 1.900</span></li>
+          <li><span>Galletitas</span><span></span><span>$ 2.650</span></li>
+        </ul>
+        <div class="total"><span>TOTAL</span><b>$ 8.900</b></div>
+        <p class="pie">¡Gracias por su compra!</p>
+      </div>
     </main>
   </body>
 </html>
