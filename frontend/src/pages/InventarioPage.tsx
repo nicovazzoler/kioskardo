@@ -91,9 +91,9 @@ export function InventarioPage() {
               Escanear
             </button>
           )}
-          <Link to="/inventario/lista" className={accionChica}>
+          <Link to="/inventario/cargar" className={accionChica}>
             <IconoLista tamano={16} />
-            Lista del proveedor
+            Cargar stock
           </Link>
           <button onClick={() => setFormulario({ modo: 'nuevo' })} className={accionChica}>
             + Producto nuevo

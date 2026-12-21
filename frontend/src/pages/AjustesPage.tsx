@@ -305,7 +305,7 @@ function ListasConIa() {
         </ol>
         <p className="mt-3 text-xs text-apagado">
           Con el plan gratis el cupo por día es limitado y Google puede usar lo que recibe para mejorar sus productos. Solo se le mandan
-          las listas que se suben en Inventario.
+          las listas que se suben en Stock → Cargar stock.
         </p>
       </div>
     </div>

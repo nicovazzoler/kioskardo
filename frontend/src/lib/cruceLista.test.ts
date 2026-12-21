@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { costoUnitario, cruzar, palabras, proponer, similitud } from './cruceLista'
+import { conNombreRecordado, costoUnitario, cruzar, palabras, proponer, similitud } from './cruceLista'
 import type { FilaLeida } from './gemini'
 import type { Producto } from './modelos'
 
@@ -15,6 +15,7 @@ function producto(id: string, nombre: string, datos: Partial<Producto> = {}): Pr
     categoria: null,
     stock_minimo: 0,
     activo: true,
+    nombres_en_listas: [],
     stock: 0,
     ...datos,
   }
@@ -61,10 +62,35 @@ describe('cruzar', () => {
     expect(pares).toEqual([])
   })
 
+  it('un nombre ya confirmado cruza exacto, aunque otro producto se le parezca más', () => {
+    const conRecordado = [
+      ...productos,
+      producto('e', 'Alfajor Jorgito blanco', { nombres_en_listas: ['ALF JORGITO BCO  x6'] }),
+    ]
+    const { pares } = cruzar([fila('alf jorgito bco x6', 5000)], conRecordado)
+    expect(pares).toMatchObject([{ producto: { id: 'e' }, por: 'recordado' }])
+  })
+
   it('cada producto se lo queda la fila que más se le parece', () => {
     const { pares, sinProducto } = cruzar([fila('Turrón Arcor 25g x 50', 300), fila('Turrón Arcor 25g', 10)], productos)
     expect(pares).toMatchObject([{ indice: 1, producto: { id: 'b' } }])
     expect(sinProducto).toHaveLength(1)
+  })
+})
+
+describe('conNombreRecordado', () => {
+  it('suma la descripción limpia y no repite la misma con otras mayúsculas o espacios', () => {
+    const p = producto('a', 'Alfajor', { nombres_en_listas: ['ALF. JORGITO'] })
+    expect(conNombreRecordado(p, '  Alf.   Nuevo ')).toEqual(['ALF. JORGITO', 'Alf. Nuevo'])
+    expect(conNombreRecordado(p, 'alf.  jorgito')).toBe(p.nombres_en_listas)
+  })
+
+  it('guarda los últimos 30', () => {
+    const p = producto('a', 'Alfajor', { nombres_en_listas: Array.from({ length: 30 }, (_, i) => `n${i}`) })
+    const nombres = conNombreRecordado(p, 'nuevo')
+    expect(nombres).toHaveLength(30)
+    expect(nombres.at(0)).toBe('n1')
+    expect(nombres.at(-1)).toBe('nuevo')
   })
 })
 

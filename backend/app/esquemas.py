@@ -113,6 +113,10 @@ class ProductoGuardar(BaseModel):
     categoria: Categoria | None = None
     stock_minimo: Cantidad = Decimal(0)
     activo: bool = True
+    # None = no tocarlos: un cliente con la versión anterior no los manda y no tiene que borrarlos.
+    nombres_en_listas: list[Annotated[str, Field(min_length=1, max_length=200)]] | None = Field(
+        default=None, max_length=30
+    )
 
     @field_validator("codigo_barras")
     @classmethod
@@ -149,6 +153,7 @@ class ProductoLeer(BaseModel):
     # float y no Decimal: Pydantic serializa Decimal como string y el frontend espera números.
     stock_minimo: float
     activo: bool
+    nombres_en_listas: list[str]
     stock: float
 
 

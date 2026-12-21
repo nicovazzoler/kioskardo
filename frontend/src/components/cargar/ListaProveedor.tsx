@@ -1,15 +1,17 @@
 import { useState, type DragEvent } from 'react'
 import { Link } from 'react-router'
-import { InputPesos } from '../components/Campos'
-import { IconoLista, IconoTilde } from '../components/Iconos'
-import { useConCodigo } from '../hooks/useConCodigo'
-import { ErrorArchivo, MAX_ARCHIVOS, prepararArchivos } from '../lib/archivosLista'
-import { cruzar, proponer, type Par } from '../lib/cruceLista'
-import { db } from '../lib/db'
-import { centavosATexto, formatearPesosCorto, parsearPesos } from '../lib/dinero'
-import { accionChica, claseChip, rotulo } from '../lib/estilos'
-import { ErrorGemini, leerLista, useClaveGemini, type FilaLeida } from '../lib/gemini'
-import { guardarProducto } from '../lib/productos'
+import { useConCodigo } from '../../hooks/useConCodigo'
+import { ErrorArchivo, MAX_ARCHIVOS, prepararArchivos } from '../../lib/archivosLista'
+import { conNombreRecordado, cruzar, proponer, type Par } from '../../lib/cruceLista'
+import { db } from '../../lib/db'
+import { centavosATexto, formatearPesosCorto, parsearPesos } from '../../lib/dinero'
+import { accionChica, claseChip, rotulo } from '../../lib/estilos'
+import { ErrorGemini, leerLista, useClaveGemini, type FilaLeida } from '../../lib/gemini'
+import type { Producto } from '../../lib/modelos'
+import { guardarProducto } from '../../lib/productos'
+import { InputPesos } from '../Campos'
+import { IconoLista, IconoTilde } from '../Iconos'
+import { ElegirProducto } from './ElegirProducto'
 
 type Etapa =
   | { tipo: 'elegir'; error?: string }
@@ -17,7 +19,7 @@ type Etapa =
   | { tipo: 'revisar'; leidas: number; pares: Par[]; sinProducto: FilaLeida[] }
   | { tipo: 'listo'; cantidad: number }
 
-export function ListaProveedorPage() {
+export function ListaProveedor() {
   const clave = useClaveGemini()
   const [etapa, setEtapa] = useState<Etapa>({ tipo: 'elegir' })
   const [archivos, setArchivos] = useState<File[]>([])
@@ -45,17 +47,9 @@ export function ListaProveedorPage() {
   }
 
   return (
-    <div className="h-full overflow-y-auto">
-      <section className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-5 md:px-8 md:py-7">
-        <div>
-          <Link to="/inventario" className={accionChica}>
-            ← Stock
-          </Link>
-          <h1 className="font-display text-5xl leading-none md:text-[64px]">Lista del proveedor</h1>
-          <p className="text-sm text-tenue">La IA lee los precios de la lista; vos revisás antes de que cambie nada.</p>
-        </div>
-
-        {!clave ? (
+    <>
+      <p className="text-sm text-tenue">La IA lee los precios de la lista; vos revisás antes de que cambie nada.</p>
+      {!clave ? (
           <FaltaClave />
         ) : etapa.tipo === 'elegir' ? (
           <ElegirArchivos
@@ -79,8 +73,7 @@ export function ListaProveedorPage() {
         ) : (
           <Listo cantidad={etapa.cantidad} alLeerOtra={empezarDeNuevo} />
         )}
-      </section>
-    </div>
+    </>
   )
 }
 
@@ -201,12 +194,16 @@ interface RevisionProps {
   alTerminar: (cantidad: number) => void
 }
 
-function Revision({ leidas, pares, sinProducto, alTerminar }: RevisionProps) {
+function Revision({ leidas, alTerminar, ...cruce }: RevisionProps) {
   const [conIva, setConIva] = useState(false)
+  const [pares, setPares] = useState(cruce.pares)
+  // Los índices de las filas sin producto arrancan en `leidas`: no chocan con los de los pares.
+  const [sinProducto, setSinProducto] = useState(cruce.sinProducto.map((fila, i) => ({ fila, indice: leidas + i })))
+  const [eligiendo, setEligiendo] = useState<{ fila: FilaLeida; indice: number } | null>(null)
   const [marcadas, setMarcadas] = useState(() => {
-    const seguras = pares.filter((par) => {
+    const seguras = cruce.pares.filter((par) => {
       const { cambia, rara } = proponer(par, false)
-      return par.por === 'codigo' && cambia && !rara
+      return (par.por === 'codigo' || par.por === 'recordado') && cambia && !rara
     })
     return new Set(seguras.map((par) => par.indice))
   })
@@ -223,6 +220,22 @@ function Revision({ leidas, pares, sinProducto, alTerminar }: RevisionProps) {
   const elegidas = filas.filter((f) => marcadas.has(f.par.indice))
   const hayPrecioInvalido = elegidas.some((f) => !f.precio)
 
+  const noEsEste = (par: Par) => {
+    setPares(pares.filter((p) => p !== par))
+    setSinProducto([...sinProducto, { fila: par.fila, indice: par.indice }])
+    const nuevas = new Set(marcadas)
+    nuevas.delete(par.indice)
+    setMarcadas(nuevas)
+  }
+
+  const elegir = (producto: Producto) => {
+    if (!eligiendo) return
+    setPares([...pares, { ...eligiendo, producto, por: 'elegido' }])
+    setSinProducto(sinProducto.filter((s) => s.indice !== eligiendo.indice))
+    setMarcadas(new Set(marcadas).add(eligiendo.indice))
+    setEligiendo(null)
+  }
+
   const alternar = (indice: number) => {
     const nuevas = new Set(marcadas)
     if (!nuevas.delete(indice)) nuevas.add(indice)
@@ -236,7 +249,9 @@ function Revision({ leidas, pares, sinProducto, alTerminar }: RevisionProps) {
       const actual = await db.productos.get(par.producto.id)
       if (!actual || !precio) continue
       const { id, stock: _stock, ...datos } = actual
-      await guardarProducto(id, { ...datos, costo: propuesta.costoNuevo, precio_venta: precio })
+      // Lo que se confirmó a mano se recuerda: la próxima lista lo cruza por este nombre, sin adivinar.
+      const nombres = par.por === 'nombre' || par.por === 'elegido' ? conNombreRecordado(actual, par.fila.descripcion) : actual.nombres_en_listas
+      await guardarProducto(id, { ...datos, costo: propuesta.costoNuevo, precio_venta: precio, nombres_en_listas: nombres })
     }
     alTerminar(elegidas.length)
   }
@@ -251,7 +266,7 @@ function Revision({ leidas, pares, sinProducto, alTerminar }: RevisionProps) {
       {pares.length === 0 ? (
         <div className="animate-sube text-tenue">
           <p className="font-display text-[28px] leading-tight text-tinta-suave">Ningún producto de la lista está en tu inventario.</p>
-          <p className="mt-1">Fijate que los códigos de barras de los productos estén cargados.</p>
+          <p className="mt-1">Fijate que los códigos de barras estén cargados, o elegí abajo cuál es cada uno.</p>
         </div>
       ) : (
         <ul className="flex flex-col">
@@ -266,6 +281,7 @@ function Revision({ leidas, pares, sinProducto, alTerminar }: RevisionProps) {
               marcada={marcadas.has(par.indice)}
               indice={i}
               alMarcar={() => alternar(par.indice)}
+              alDescartar={par.por === 'nombre' || par.por === 'elegido' ? () => noEsEste(par) : null}
               alCambiarPrecio={(texto) => setPrecios({ ...precios, [par.indice]: texto })}
             />
           ))}
@@ -275,13 +291,16 @@ function Revision({ leidas, pares, sinProducto, alTerminar }: RevisionProps) {
       {sinProducto.length > 0 && (
         <div className="flex flex-col gap-2 pt-2">
           <h2 className="font-display text-[28px] leading-tight">No están en tu inventario</h2>
-          <p className="text-sm text-tenue">No se cambia nada de estos. Si los vendés, cargalos desde Inventario.</p>
+          <p className="text-sm text-tenue">No se cambia nada de estos. Si alguno es tuyo con otro nombre, elegilo: la próxima lista lo cruza sola.</p>
           <ul className="flex flex-col text-sm">
-            {sinProducto.map((fila, i) => (
-              <li key={i} className="flex items-baseline gap-2.5 py-1.5">
+            {sinProducto.map(({ fila, indice }) => (
+              <li key={indice} className="flex items-baseline gap-2.5 py-1.5">
                 <span className="min-w-0 shrink truncate text-tinta-suave">{fila.descripcion}</span>
                 <span aria-hidden="true" className="puntos" />
                 <span className="shrink-0 font-mono text-tenue">{formatearPesosCorto(Math.round(fila.precio * 100))}</span>
+                <button type="button" onClick={() => setEligiendo({ fila, indice })} className={`${accionChica} min-h-9 shrink-0 text-acento!`}>
+                  Es…
+                </button>
               </li>
             ))}
           </ul>
@@ -316,6 +335,15 @@ function Revision({ leidas, pares, sinProducto, alTerminar }: RevisionProps) {
           </button>
         </div>
       )}
+      {eligiendo && (
+        <ElegirProducto
+          titulo="¿Cuál de tus productos es?"
+          sugerencia={eligiendo.fila.descripcion}
+          excluir={new Set(pares.map((p) => p.producto.id))}
+          alElegir={elegir}
+          alCerrar={() => setEligiendo(null)}
+        />
+      )}
       {modalCodigo}
     </>
   )
@@ -330,6 +358,7 @@ interface FilaRevisionProps {
   marcada: boolean
   indice: number
   alMarcar: () => void
+  alDescartar: (() => void) | null
   alCambiarPrecio: (texto: string) => void
 }
 
@@ -339,7 +368,14 @@ function variacion(nuevo: number, viejo: number | null): string | null {
   return porcentaje === 0 ? 'igual' : `${porcentaje > 0 ? '+' : ''}${porcentaje}%`
 }
 
-function FilaRevision({ par, costoNuevo, rara, textoPrecio, precio, marcada, indice, alMarcar, alCambiarPrecio }: FilaRevisionProps) {
+const ORIGEN: Record<Par['por'], { texto: string; color: string }> = {
+  codigo: { texto: 'Por código', color: 'text-acento' },
+  recordado: { texto: 'Ya confirmado', color: 'text-acento' },
+  nombre: { texto: 'Nombre parecido', color: 'text-manteca' },
+  elegido: { texto: 'Elegido por vos', color: 'text-tenue' },
+}
+
+function FilaRevision({ par, costoNuevo, rara, textoPrecio, precio, marcada, indice, alMarcar, alDescartar, alCambiarPrecio }: FilaRevisionProps) {
   const { producto, fila } = par
   const margen = precio && costoNuevo ? Math.round((precio / costoNuevo - 1) * 100) : null
   const animada = indice < 20
@@ -363,9 +399,12 @@ function FilaRevision({ par, costoNuevo, rara, textoPrecio, precio, marcada, ind
       <div className="min-w-0">
         <div className="flex flex-wrap items-baseline gap-x-2">
           <p className={`break-words ${marcada ? 'font-display text-[22px] leading-tight' : 'font-semibold'}`}>{producto.nombre}</p>
-          <span className={`${rotulo} ${par.por === 'codigo' ? 'text-acento' : 'text-manteca'}`}>
-            {par.por === 'codigo' ? 'Por código' : 'Nombre parecido'}
-          </span>
+          <span className={`${rotulo} ${ORIGEN[par.por].color}`}>{ORIGEN[par.por].texto}</span>
+          {alDescartar && (
+            <button type="button" onClick={alDescartar} className="text-xs text-tenue underline underline-offset-4 hover:text-tinta">
+              No es este
+            </button>
+          )}
         </div>
         <p className="truncate text-sm text-tenue">
           En la lista: {fila.descripcion} · {formatearPesosCorto(Math.round(fila.precio * 100))}

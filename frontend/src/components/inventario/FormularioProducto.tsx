@@ -186,6 +186,7 @@ function Formulario({
       categoria: campos.categoria,
       stock_minimo: stockMinimo!,
       activo: producto?.activo ?? true,
+      nombres_en_listas: producto?.nombres_en_listas ?? [],
     })
     if (esAlta && stockInicial) {
       const guardado = await db.productos.get(id)
