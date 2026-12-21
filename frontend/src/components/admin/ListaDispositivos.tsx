@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { desvincular, listarDispositivos, nombreDelUso, type Dispositivo, type Uso } from '../../lib/dispositivo'
 import { IconoCaja, IconoCelular, IconoEscanear, IconoPantalla } from '../Iconos'
+import { accionChica } from '../../lib/estilos'
 import { cuandoSeUso } from '../../lib/fechas'
 
 export function ListaDispositivos({ local }: { local: string }) {
@@ -42,8 +43,8 @@ export function ListaDispositivos({ local }: { local: string }) {
 
       <ul className="flex flex-col gap-1.5">
         {dispositivos?.map((d) => (
-          <li key={d.id} className="flex min-h-14 items-center gap-3 rounded-xl bg-tarjeta px-3 py-2">
-            <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-elevado text-tinta-suave">
+          <li key={d.id} className="flex min-h-14 items-center gap-3 py-2">
+            <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center text-tenue">
               <IconoDelUso uso={d.uso} />
             </span>
             <div className="min-w-0 flex-1">
@@ -56,16 +57,16 @@ export function ListaDispositivos({ local }: { local: string }) {
               </p>
             </div>
             {d.este ? null : confirmando === d.id ? (
-              <div className="flex shrink-0 gap-1.5 text-sm">
-                <button onClick={() => setConfirmando(null)} className="h-9 rounded-full px-3 text-tenue hover:bg-elevado hover:text-tinta">
+              <div className="flex shrink-0 gap-4">
+                <button onClick={() => setConfirmando(null)} className={accionChica}>
                   Cancelar
                 </button>
-                <button onClick={() => void confirmar(d.id)} className="h-9 rounded-full bg-error px-3 font-bold text-fondo">
+                <button onClick={() => void confirmar(d.id)} className={`${accionChica} text-error!`}>
                   Sí, desvincular
                 </button>
               </div>
             ) : (
-              <button onClick={() => setConfirmando(d.id)} className="h-9 shrink-0 rounded-full px-3 text-sm font-semibold text-tenue hover:bg-elevado hover:text-tinta">
+              <button onClick={() => setConfirmando(d.id)} className={`${accionChica} shrink-0`}>
                 Desvincular
               </button>
             )}

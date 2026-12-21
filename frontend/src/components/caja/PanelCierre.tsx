@@ -126,7 +126,7 @@ export function PanelCierre({ conTitulo = true, esperado, cierra, alCambiarQuien
 
       <div className="flex justify-end pr-2">
         <button type="button" onClick={confirmar} disabled={!tocado || montoSuelto === null} className="sello -mt-12 h-[136px] w-[136px]">
-          <span className="font-display text-[32px] leading-none italic">Cerrar</span>
+          <span className="font-display text-[32px] leading-none italic">Cerrar</span>{' '}
           <span className="mt-1 font-mono text-xs font-semibold tracking-[0.08em]">LA CAJA</span>
         </button>
       </div>

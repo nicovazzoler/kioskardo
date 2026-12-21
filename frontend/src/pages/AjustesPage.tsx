@@ -103,7 +103,7 @@ function OtroUso({ uso }: { uso: Exclude<Uso, 'caja'> }) {
   const otro = OTROS_USOS[uso]
   return (
     <div className="flex flex-col items-start gap-2.5">
-      <span className={`flex h-14 w-14 items-center justify-center rounded-2xl text-fondo ${estilo.color}`}>{estilo.icono}</span>
+      <span className={`flex h-14 w-14 items-center justify-center rounded-full text-lateral ${estilo.color}`}>{estilo.icono}</span>
       <p className="font-display text-[28px] leading-tight">{otro.titulo}</p>
       <p className="text-sm text-tenue">La impresora se configura en la caja. {otro.detalle}</p>
       {uso === 'escaner' && !camaraDisponible ? null : (
@@ -122,7 +122,7 @@ function OtrosDispositivos() {
         <h2 className="font-display text-[32px] leading-tight">Usar este dispositivo como…</h2>
         <p className="text-sm text-tenue">Se conecta en vivo con la caja abierta en la tablet. Los dos necesitan internet.</p>
       </div>
-      <div className="grid gap-2.5 sm:grid-cols-2">
+      <div className="grid gap-x-8 sm:grid-cols-2">
         <AccesoUso uso="pantalla" titulo="Pantalla del cliente" detalle="Muestra lo que se va cobrando, el total y el vuelto." destino="/pantalla" />
         <AccesoUso
           uso="escaner"
@@ -140,16 +140,16 @@ function AccesoUso({ uso, titulo, detalle, destino }: { uso: Uso; titulo: string
   const estilo = ESTILO_USO[uso]
   const contenido = (
     <>
-      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-fondo ${estilo.color}`}>{estilo.icono}</span>
+      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lateral ${estilo.color}`}>{estilo.icono}</span>
       <span className="min-w-0">
         <span className="block font-bold">{titulo}</span>
         <span className="block text-sm text-tenue">{detalle}</span>
       </span>
     </>
   )
-  const clase = `flex items-center gap-3 rounded-[14px] p-3.5 ${estilo.suave}`
+  const clase = '-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5'
   return destino ? (
-    <Link to={destino} className={`${clase} transition hover:-translate-y-0.5`}>
+    <Link to={destino} className={`${clase} transition hover:bg-elevado`}>
       {contenido}
     </Link>
   ) : (

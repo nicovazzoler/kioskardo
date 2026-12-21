@@ -43,7 +43,7 @@ export function ModalMovimiento({ cajaId, tipo, alCerrar }: Props) {
               onChange={(e) => setTexto(sinMiles(texto, e.target.value))}
               inputMode="decimal"
               placeholder="0"
-              className="w-full min-w-0 border-b-2 border-linea bg-transparent pb-1 font-display text-5xl tracking-tight outline-none placeholder:text-apagado focus:border-acento"
+              className="w-full min-w-0 border-b-2 border-linea bg-transparent pb-1 font-display text-5xl outline-none placeholder:text-apagado focus:border-acento"
             />
           </span>
         </label>

@@ -36,7 +36,7 @@ export function AjusteStock({ producto }: { producto: Producto }) {
       <div className="flex items-end justify-between gap-3">
         <div>
           <p className="text-xs text-tenue">En stock</p>
-          <p key={producto.stock} className={`animate-pulso text-[52px] leading-none font-display tracking-tight ${bajo ? 'text-acento' : ''}`}>
+          <p key={producto.stock} className={`animate-pulso text-[52px] leading-none font-display ${bajo ? 'text-acento' : ''}`}>
             {formatearCantidad(producto.stock, producto.unidad)}
           </p>
         </div>

@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { ErrorApi, extraerMensaje } from '../../lib/api'
 import { useConfig } from '../../lib/config'
 import { useEsteDispositivo } from '../../lib/dispositivo'
-import { claseInput } from '../../lib/estilos'
+import { accionChica, claseInput } from '../../lib/estilos'
 import { Avatar } from '../Avatar'
 import { listarMiembros, quitarEncargado, sumarEncargado, type Miembro } from '../../lib/miembros'
 import { BotonGoogle } from '../cuenta/BotonGoogle'
@@ -46,7 +46,7 @@ export function ListaEncargados({ local }: { local: string }) {
 
       <ul className="flex flex-col gap-1.5">
         {miembros?.map((m) => (
-          <li key={m.email} className="flex min-h-14 items-center gap-3 rounded-xl bg-tarjeta px-3 py-2">
+          <li key={m.email} className="flex min-h-14 items-center gap-3 py-2">
             <Avatar id={m.email} nombre={m.nombre ?? m.email} tamano={34} />
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{m.nombre ?? m.email}</p>
@@ -61,19 +61,19 @@ export function ListaEncargados({ local }: { local: string }) {
             </span>
             {habilitado && m.rol === 'encargado' &&
               (confirmando === m.email ? (
-                <div className="flex shrink-0 gap-1.5 text-sm">
-                  <button onClick={() => setConfirmando(null)} className="h-9 rounded-full px-3 text-tenue hover:bg-elevado hover:text-tinta">
+                <div className="flex shrink-0 gap-4">
+                  <button onClick={() => setConfirmando(null)} className={accionChica}>
                     Cancelar
                   </button>
                   <button
                     onClick={() => void cambiar((c) => quitarEncargado(c, m.email)).then(() => setConfirmando(null))}
-                    className="h-9 rounded-full bg-error px-3 font-bold text-fondo"
+                    className={`${accionChica} text-error!`}
                   >
                     Sí, quitar
                   </button>
                 </div>
               ) : (
-                <button onClick={() => setConfirmando(m.email)} className="h-9 shrink-0 rounded-full px-3 text-sm font-semibold text-tenue hover:bg-elevado hover:text-tinta">
+                <button onClick={() => setConfirmando(m.email)} className={`${accionChica} shrink-0`}>
                   Quitar
                 </button>
               ))}
@@ -116,9 +116,9 @@ function SumarEncargado({ alSumar }: { alSumar: (email: string) => Promise<boole
 
   return (
     <form onSubmit={sumar} className="space-y-1.5">
-      <div className="flex gap-2">
+      <div className="flex items-end gap-4">
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email de Google del encargado" aria-label="Email de Google del encargado" className={claseInput()} />
-        <button type="submit" disabled={!email.trim() || enviando} className="h-11 shrink-0 rounded-full bg-elevado px-5 text-sm font-bold hover:bg-borde disabled:opacity-40">
+        <button type="submit" disabled={!email.trim() || enviando} className={`${accionChica} shrink-0 text-acento!`}>
           Sumar
         </button>
       </div>

@@ -1,5 +1,4 @@
 import type { Empleado } from '../../lib/modelos'
-import { colorDePersona } from '../../lib/personas'
 import { Avatar } from '../Avatar'
 import { IconoTilde } from '../Iconos'
 
@@ -15,7 +14,7 @@ export function ElegirEmpleados({ empleados, elegidos, alCambiar, compacto = fal
   const alternar = (id: string) => alCambiar(elegidos.includes(id) ? elegidos.filter((e) => e !== id) : [...elegidos, id])
 
   return (
-    <ul className={`grid gap-2.5 ${compacto ? 'grid-cols-2' : 'sm:grid-cols-2'}`}>
+    <ul className={`grid gap-x-6 ${compacto ? 'grid-cols-2' : 'sm:grid-cols-2'}`}>
       {empleados.map((empleado, indice) => {
         const elegido = elegidos.includes(empleado.id)
         return (
@@ -24,19 +23,15 @@ export function ElegirEmpleados({ empleados, elegidos, alCambiar, compacto = fal
               type="button"
               onClick={() => alternar(empleado.id)}
               aria-pressed={elegido}
-              className={`flex w-full items-center gap-3 rounded-[14px] p-3 text-left transition hover:-translate-y-0.5 ${
-                elegido ? `${colorDePersona(empleado.id)} text-fondo` : 'bg-tarjeta'
-              }`}
+              className={`-mx-2 flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition hover:bg-elevado ${elegido ? 'text-acento' : ''}`}
             >
-              <Avatar id={empleado.id} nombre={empleado.nombre} tamano={compacto ? 34 : 42} sobreSuColor={elegido} />
+              <Avatar id={empleado.id} nombre={empleado.nombre} tamano={compacto ? 32 : 38} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-bold">{empleado.nombre}</span>
-                {!compacto && (
-                  <span className={`block text-xs ${elegido ? 'text-black/65' : 'text-tenue'}`}>{elegido ? 'Trabaja en este turno' : 'Tocá para sumarlo'}</span>
-                )}
+                <span className={`block truncate ${elegido ? 'font-display text-[21px] leading-tight italic' : 'font-semibold'}`}>{empleado.nombre}</span>
+                {!compacto && <span className="block text-xs text-tenue">{elegido ? 'Trabaja en este turno' : 'Tocá para sumarlo'}</span>}
               </span>
               <span
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${elegido ? 'bg-fondo text-tinta' : 'border border-borde text-transparent'}`}
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition ${elegido ? '-rotate-12 animate-sella bg-sello text-sello-tinta' : 'border-2 border-dashed border-linea text-transparent'}`}
               >
                 <IconoTilde tamano={16} />
               </span>

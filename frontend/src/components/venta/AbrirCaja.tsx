@@ -71,7 +71,7 @@ export function AbrirCaja({ montoSugerido, alAbrir, integrado = false }: Props) 
               placeholder="0"
               autoFocus={!integrado}
               aria-invalid={monto === null}
-              className="w-full min-w-0 border-b-2 border-linea bg-transparent pb-1 font-display text-[56px] leading-none tracking-tight outline-none placeholder:text-apagado focus:border-acento"
+              className="w-full min-w-0 border-b-2 border-linea bg-transparent pb-1 font-display text-[56px] leading-none outline-none placeholder:text-apagado focus:border-acento"
             />
           </div>
           {monto === null && <p className="text-sm font-semibold text-error">Monto inválido</p>}

@@ -4,7 +4,7 @@ import { Campo } from '../components/Campos'
 import { ErrorApi } from '../lib/api'
 import { useConfig } from '../lib/config'
 import { cambiarBaja, crearLocal, listarLocalesDelSistema, type LocalDelSistema } from '../lib/cuenta'
-import { botonPrimario, claseInput } from '../lib/estilos'
+import { accionChica, botonPrimario, claseInput } from '../lib/estilos'
 import { cuandoSeUso } from '../lib/fechas'
 
 // Panel para los emails de ADMIN_EMAILS: dar de alta locales e invitar a sus dueños.
@@ -33,7 +33,7 @@ export function SistemaPage() {
     <div className="flex min-h-full flex-col">
       <header className="flex items-center gap-3 px-4 py-4 md:px-7">
         <img src="/logo.svg" alt="" className="size-8" />
-        <span className="font-display text-[26px] leading-tight">Kioskardo</span>
+        <span className="font-display text-[30px] leading-tight italic">Kioskardo</span>
         <span className="font-mono text-[11px] tracking-[0.08em] text-acento uppercase">Sistema</span>
       </header>
       {credencial && locales ? (
@@ -54,14 +54,14 @@ export function SistemaPage() {
             />
             {error && <p className="text-sm text-error">{error}</p>}
           </main>
-          <aside className="bg-panel p-6 lg:w-[360px] lg:shrink-0">
+          <aside className="px-4 pb-8 md:px-7 lg:w-[380px] lg:shrink-0 lg:pt-1">
             <NuevoLocal credencial={credencial} alCrear={(local) => setLocales([local, ...locales])} alVencer={vencida} />
           </aside>
         </div>
       ) : (
         <main className="flex flex-1 items-center justify-center p-6">
-          <div className="flex w-full max-w-sm animate-sube flex-col items-center gap-5 rounded-[24px] bg-panel p-8 text-center">
-            <h1 className="text-[28px] font-display tracking-tight">Panel del sistema</h1>
+          <div className="flex w-full max-w-sm animate-sube flex-col items-center gap-5 text-center">
+            <h1 className="font-display text-5xl leading-none">Panel del sistema</h1>
             <p className="text-sm text-tenue">Para dar de alta locales e invitar a sus dueños.</p>
             {config?.google_client_id ? (
               <BotonGoogle clientId={config.google_client_id} alEntrar={entrar} />
@@ -99,7 +99,7 @@ function ListaLocales({ locales, alCambiarBaja }: PropsListaLocales) {
           <h1 className="font-display text-[34px] leading-tight">Locales</h1>
           <p className="text-sm text-tenue">Todos los comercios de este servidor</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-8">
           <Numero nombre="Activos" valor={activos} />
           {deBaja > 0 && <Numero nombre="De baja" valor={deBaja} />}
           <Numero nombre="Dispositivos" valor={locales.reduce((suma, l) => suma + l.dispositivos, 0)} />
@@ -107,7 +107,7 @@ function ListaLocales({ locales, alCambiarBaja }: PropsListaLocales) {
       </div>
 
       <div>
-        <div className="hidden grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_60px_110px_130px] gap-4 px-3.5 pb-2 text-xs text-apagado md:grid">
+        <div className="hidden grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_60px_110px_130px] gap-4 px-3.5 pb-2 font-mono text-[11px] tracking-[0.08em] text-apagado uppercase md:grid">
           <span>Local</span>
           <span>Dueño</span>
           <span className="text-right">Disp.</span>
@@ -119,14 +119,14 @@ function ListaLocales({ locales, alCambiarBaja }: PropsListaLocales) {
             <li
               key={local.id}
               style={{ animationDelay: `${Math.min(indice, 20) * 30}ms` }}
-              className={`grid animate-sube grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 rounded-xl px-3.5 py-3 hover:bg-tarjeta md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_60px_110px_130px] ${
+              className={`grid animate-sube grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 rounded-lg px-3.5 py-3 hover:bg-elevado md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_60px_110px_130px] ${
                 local.de_baja_en ? 'text-apagado' : ''
               }`}
             >
               <span className="flex min-w-0 items-center gap-3">
                 <span className={`h-[30px] w-1 shrink-0 rounded-full ${local.de_baja_en ? 'bg-borde' : 'bg-acento'}`} />
                 <span className="min-w-0">
-                  <span className="block truncate font-semibold">{local.nombre}</span>
+                  <span className="block truncate font-display text-[22px] leading-tight">{local.nombre}</span>
                   {local.direccion && <span className="block truncate text-sm text-tenue">{local.direccion}</span>}
                 </span>
               </span>
@@ -142,24 +142,24 @@ function ListaLocales({ locales, alCambiarBaja }: PropsListaLocales) {
                   </span>
                 ))}
               </span>
-              <span className="hidden text-right font-semibold md:block">{local.dispositivos}</span>
+              <span className="hidden text-right font-mono md:block">{local.dispositivos}</span>
               <span className="hidden text-sm whitespace-nowrap text-tenue md:block">{local.de_baja_en ? 'de baja' : local.usado_en ? cuandoSeUso(local.usado_en) : 'nunca'}</span>
               <span className="col-start-2 row-span-2 row-start-1 text-right text-sm whitespace-nowrap md:col-start-auto md:row-span-1 md:row-start-auto">
                 {local.de_baja_en ? (
-                  <button onClick={() => void alCambiarBaja(local)} className="h-9 rounded-full bg-elevado px-3.5 font-semibold text-tinta hover:bg-borde">
+                  <button onClick={() => void alCambiarBaja(local)} className={`${accionChica} text-acento!`}>
                     Reactivar
                   </button>
                 ) : confirmando === local.id ? (
-                  <span className="flex justify-end gap-1.5">
-                    <button onClick={() => setConfirmando(null)} className="h-9 rounded-full px-3 text-tenue hover:bg-elevado hover:text-tinta">
+                  <span className="flex justify-end gap-4">
+                    <button onClick={() => setConfirmando(null)} className={accionChica}>
                       Cancelar
                     </button>
-                    <button onClick={() => void alCambiarBaja(local).then(() => setConfirmando(null))} className="h-9 rounded-full bg-error px-3 font-bold text-fondo">
+                    <button onClick={() => void alCambiarBaja(local).then(() => setConfirmando(null))} className={`${accionChica} text-error!`}>
                       Dar de baja
                     </button>
                   </span>
                 ) : (
-                  <button onClick={() => setConfirmando(local.id)} className="h-9 rounded-full px-3 font-semibold text-tenue hover:bg-elevado hover:text-tinta">
+                  <button onClick={() => setConfirmando(local.id)} className={accionChica}>
                     Dar de baja
                   </button>
                 )}
@@ -178,9 +178,9 @@ function ListaLocales({ locales, alCambiarBaja }: PropsListaLocales) {
 
 function Numero({ nombre, valor }: { nombre: string; valor: number }) {
   return (
-    <div className="rounded-xl bg-tarjeta px-4 py-2">
-      <span className="block text-xs text-tenue">{nombre}</span>
-      <span className="block text-xl font-bold">{valor}</span>
+    <div>
+      <span className="block font-mono text-[11px] tracking-[0.08em] text-tenue uppercase">{nombre}</span>
+      <span className="block font-display text-[40px] leading-none">{valor}</span>
     </div>
   )
 }
@@ -216,8 +216,8 @@ function NuevoLocal({ credencial, alCrear, alVencer }: PropsNuevoLocal) {
   }
 
   return (
-    <form onSubmit={crear} className="flex flex-col gap-4 lg:sticky lg:top-6">
-      <h2 className="text-[22px] font-display tracking-tight">Nuevo local</h2>
+    <form onSubmit={crear} className="papel flex rotate-[0.6deg] flex-col gap-4 px-6 pt-5 pb-7 lg:sticky lg:top-6">
+      <h2 className="font-display text-[34px] leading-tight">Nuevo local</h2>
       <Campo etiqueta="Nombre del local">
         <input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={120} placeholder="Ej: Kiosco La Esquina" className={claseInput()} />
       </Campo>

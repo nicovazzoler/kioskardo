@@ -6,7 +6,7 @@ import { ListaEncargados } from './ListaEncargados'
 // Encargados y dispositivos solo existen al entrar con Google: con la clave o en la demo queda el código solo.
 export function Acceso({ kiosko, conCuentas }: { kiosko: Kiosko; conCuentas: boolean }) {
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
       <div className="flex flex-col gap-8">
         <div>
           <h1 className="font-display text-[34px] leading-tight">Acceso</h1>
@@ -17,7 +17,7 @@ export function Acceso({ kiosko, conCuentas }: { kiosko: Kiosko; conCuentas: boo
         {!conCuentas && <CambiarCodigo kiosko={kiosko} />}
       </div>
       {conCuentas && (
-        <aside className="rounded-[24px] bg-panel p-6">
+        <aside className="papel rotate-[0.6deg] px-6 pt-6 pb-7">
           <CambiarCodigo kiosko={kiosko} />
         </aside>
       )}

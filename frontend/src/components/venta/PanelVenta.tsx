@@ -124,7 +124,7 @@ export function PanelVenta(props: Props) {
           disabled={!hayItems || noAlcanza}
           className="sello -mt-12 h-[136px] w-[136px] shrink-0 px-3 xl:h-[150px] xl:w-[150px]"
         >
-          <span className="font-display text-[34px] leading-none italic">Cobrar</span>
+          <span className="font-display text-[34px] leading-none italic">Cobrar</span>{' '}
           {hayItems && (
             <span style={letraQueEntra(formatearPesosCorto(carrito.total), 12, '104px', 0.6)} className="mt-1 font-mono font-semibold whitespace-nowrap">
               {formatearPesosCorto(carrito.total)}

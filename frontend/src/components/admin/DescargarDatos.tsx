@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { accionChica } from '../../lib/estilos'
 import { descargarDatos } from '../../lib/exportar'
 
 const HOJAS = [
@@ -31,17 +32,17 @@ export function DescargarDatos() {
         <h2 className="font-display text-[28px] leading-tight">Tus datos</h2>
         <p className="text-sm text-tenue">Todo lo cargado en el local, en un Excel que se abre con Excel o Google Sheets. Son tuyos.</p>
       </div>
-      <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid gap-x-8 gap-y-1.5 sm:grid-cols-2">
         {HOJAS.map((hoja, indice) => (
-          <li key={hoja} className="flex items-center gap-2.5 rounded-xl bg-tarjeta px-3.5 py-3 text-sm text-tinta-suave">
-            <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${COLORES[indice % COLORES.length]}`} />
+          <li key={hoja} className="flex items-center gap-2.5 text-sm text-tinta-suave">
+            <span className={`h-2 w-2 shrink-0 rounded-full ${COLORES[indice % COLORES.length]}`} />
             {hoja}
           </li>
         ))}
       </ul>
-      <div className="flex flex-wrap items-center gap-3">
-        <button onClick={() => void descargar()} disabled={estado === 'armando'} className="h-11 rounded-full bg-elevado px-5 text-sm font-bold hover:bg-borde disabled:opacity-60">
-          {estado === 'armando' ? 'Armando el Excel…' : 'Descargar Excel'}
+      <div className="flex flex-wrap items-center gap-x-4">
+        <button onClick={() => void descargar()} disabled={estado === 'armando'} className={`${accionChica} text-acento!`}>
+          {estado === 'armando' ? 'Armando el Excel…' : '↓ Descargar Excel'}
         </button>
         <span className="text-xs text-apagado">Se arma en el servidor: lo vendido sin conexión aparece cuando se sube.</span>
       </div>

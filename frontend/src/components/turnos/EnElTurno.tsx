@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useEmpleados } from '../../lib/empleados'
 import { formatearHora } from '../../lib/fechas'
 import { marcarSalida, sumarAlTurno, usePresencias } from '../../lib/turnos'
+import { accionChica, claseSegmento } from '../../lib/estilos'
 import { Avatar } from '../Avatar'
 
 // Quiénes están en el turno abierto. "Se va" y "Sumar a alguien" anotan la hora en ese momento.
@@ -42,7 +43,7 @@ export function EnElTurno({ cajaId }: { cajaId: string }) {
       })}
       {paraSumar.length > 0 &&
         (sumando ? (
-          <span className="flex animate-sube flex-wrap items-center gap-2">
+          <span className="flex animate-sube flex-wrap items-center gap-x-5">
             <span className="text-sm text-tenue">¿Quién entra?</span>
             {paraSumar.map((empleado) => (
               <button
@@ -51,12 +52,12 @@ export function EnElTurno({ cajaId }: { cajaId: string }) {
                   void sumarAlTurno(cajaId, empleado.id)
                   setSumando(false)
                 }}
-                className="h-11 rounded-full bg-elevado px-4 text-sm font-semibold hover:bg-borde"
+                className={claseSegmento(false)}
               >
                 {empleado.nombre}
               </button>
             ))}
-            <button onClick={() => setSumando(false)} className="h-11 px-2 text-sm text-tenue hover:text-tinta">
+            <button onClick={() => setSumando(false)} className={accionChica}>
               Cancelar
             </button>
           </span>

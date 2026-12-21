@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { cambiarDesbloqueo, guardarCodigoAdmin, LARGO_CODIGO } from '../../lib/codigoAdmin'
 import { CODIGO_DEMO } from '../../lib/demo'
-import { claseInput } from '../../lib/estilos'
+import { accionChica, claseInput } from '../../lib/estilos'
 import type { Kiosko } from '../../lib/modelos'
 import { Campo } from '../Campos'
 
@@ -88,12 +88,12 @@ export function CambiarCodigo({ kiosko }: { kiosko: Kiosko }) {
           </Campo>
         </div>
         {(estado === 'no-coinciden' || error) && <p className="text-sm text-error">{error ?? 'Los dos códigos no coinciden'}</p>}
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="submit" disabled={!SOLO_DIGITOS.test(codigo) || !repetido} className="h-11 rounded-full bg-elevado px-5 text-sm font-bold hover:bg-borde disabled:opacity-40">
+        <div className="flex flex-wrap items-center gap-x-6">
+          <button type="submit" disabled={!SOLO_DIGITOS.test(codigo) || !repetido} className={`${accionChica} text-acento!`}>
             {tieneCodigo ? 'Cambiar código' : 'Poner código'}
           </button>
           {tieneCodigo && (
-            <button type="button" onClick={quitar} className="h-11 rounded-full px-4 text-sm font-semibold text-tenue hover:bg-elevado hover:text-tinta">
+            <button type="button" onClick={quitar} className={accionChica}>
               Quitar
             </button>
           )}

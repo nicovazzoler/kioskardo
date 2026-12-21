@@ -146,7 +146,7 @@ function Gracias({ total, vuelto }: { total: number; vuelto: number }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-8 text-center">
       <span className="sello h-40 w-40 animate-sella md:h-52 md:w-52">
-        <span className="font-display text-4xl italic md:text-5xl">Pagado</span>
+        <span className="font-display text-4xl italic md:text-5xl">Pagado</span>{' '}
         <span className="mt-1 font-mono text-sm font-semibold">{formatearPesosCorto(total)}</span>
       </span>
       <p className="animate-sube font-display text-7xl md:text-[140px] md:leading-[.95]">¡Gracias!</p>
