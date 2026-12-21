@@ -27,18 +27,20 @@ export function AjustesPage() {
 
   return (
     <div className="flex min-h-full">
-      <section className="flex min-w-0 flex-1 flex-col gap-10 px-4 py-5 md:px-8 md:py-7">
-        <div>
+      <section className="grid min-w-0 flex-1 grid-cols-1 content-start gap-10 px-4 py-5 md:px-8 md:py-7 2xl:grid-cols-2 2xl:gap-x-16">
+        <div className="2xl:col-span-2">
           <h1 className="font-display text-6xl leading-none md:text-[72px]">Ajustes</h1>
           <p className="text-sm text-tenue">
             De este dispositivo{kiosko ? ` · ${kiosko.nombre}` : ''}. Los datos del ticket se cambian en Admin.
           </p>
         </div>
-        {dispositivo ? <EsteDispositivo key={dispositivo.id} dispositivo={dispositivo} /> : <OtrosDispositivos />}
+        <div className="2xl:col-span-2">
+          {dispositivo ? <EsteDispositivo key={dispositivo.id} dispositivo={dispositivo} /> : <OtrosDispositivos />}
+        </div>
         {esCaja && <Impresora columnas={columnas} alCambiar={setColumnas} />}
         {esCaja && <ListasConIa />}
         {esCaja && (
-          <div className="lg:hidden">
+          <div className="lg:hidden 2xl:col-span-2">
             <VistaPrevia columnas={columnas} />
           </div>
         )}
@@ -122,7 +124,7 @@ function OtrosDispositivos() {
         <h2 className="font-display text-[32px] leading-tight">Usar este dispositivo como…</h2>
         <p className="text-sm text-tenue">Se conecta en vivo con la caja abierta en la tablet. Los dos necesitan internet.</p>
       </div>
-      <div className="grid gap-x-8 sm:grid-cols-2">
+      <div className="grid max-w-3xl gap-x-8 sm:grid-cols-2">
         <AccesoUso uso="pantalla" titulo="Pantalla del cliente" detalle="Muestra lo que se va cobrando, el total y el vuelto." destino="/pantalla" />
         <AccesoUso
           uso="escaner"

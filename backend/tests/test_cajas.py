@@ -18,7 +18,8 @@ def movimiento(cliente, caja, tipo, monto, motivo="Pago a proveedor", movimiento
 
 
 def resumen(cliente, caja):
-    return cliente.get(f"/api/cajas/{caja['id']}").json()["resumen"]
+    turnos = cliente.get("/api/cajas").json()
+    return next(turno for turno in turnos if turno["id"] == caja["id"])["resumen"]
 
 
 def cerrar(cliente, caja, contado, nota=None, cerrada_por=None):

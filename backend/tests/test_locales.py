@@ -74,7 +74,7 @@ def test_cajas_y_ventas_de_otro_kiosko_no_se_ven_ni_se_tocan(a, b):
 
     assert b.get("/api/cajas/abierta").json() is None
     assert b.get("/api/cajas").json() == []
-    for ruta in ("", "/ventas", "/movimientos", "/presencias"):
+    for ruta in ("/ventas", "/movimientos", "/presencias"):
         assert b.get(f"/api/cajas/{caja['id']}{ruta}").status_code == 404
     assert b.post(f"/api/ventas/{venta['id']}/anular").status_code == 404
     assert vender(b, caja, [item()], [pago(50000)]).status_code == 422

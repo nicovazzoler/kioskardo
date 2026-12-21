@@ -101,11 +101,6 @@ def abrir_caja(
     return caja
 
 
-@router.get("/{caja_id}")
-def detalle_caja(caja_id: uuid.UUID, sesion: SesionDep, kiosko_id: KioskoIdDep) -> CajaConResumen:
-    return con_resumen(sesion, buscar_caja(sesion, kiosko_id, caja_id))
-
-
 @router.post("/{caja_id}/cerrar")
 def cerrar_caja(
     caja_id: uuid.UUID, datos: CajaCerrar, sesion: SesionDep, kiosko_id: KioskoIdDep
