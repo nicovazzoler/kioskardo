@@ -60,7 +60,10 @@ def guardar_producto(
     elif producto.kiosko_id != kiosko_id:
         raise HTTPException(404, "Producto no encontrado")
 
-    for campo, valor in datos.model_dump().items():
+    campos = datos.model_dump()
+    if campos["nombres_en_listas"] is None:
+        del campos["nombres_en_listas"]
+    for campo, valor in campos.items():
         setattr(producto, campo, valor)
 
     try:

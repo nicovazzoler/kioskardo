@@ -61,3 +61,14 @@ db.version(7)
         venta.descuentos ??= []
       }),
   )
+// Lo mismo con los productos guardados antes de recordar los nombres de las listas.
+db.version(8)
+  .stores({})
+  .upgrade((tx) =>
+    tx
+      .table('productos')
+      .toCollection()
+      .modify((producto: Producto) => {
+        producto.nombres_en_listas ??= []
+      }),
+  )

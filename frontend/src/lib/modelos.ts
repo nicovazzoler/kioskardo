@@ -50,6 +50,8 @@ export interface ProductoGuardar {
   categoria: Categoria | null
   stock_minimo: number
   activo: boolean
+  // Cómo figura en las listas de los proveedores; el cruce de una lista nueva los busca tal cual.
+  nombres_en_listas: string[]
 }
 
 export interface Producto extends ProductoGuardar {

@@ -4,12 +4,14 @@ import { normalizar } from './texto'
 
 const SIMILITUD_MINIMA = 0.6
 const IVA = 1.21
+const MAXIMO_NOMBRES = 30
 
 export interface Par {
   indice: number
   fila: FilaLeida
   producto: Producto
-  por: 'codigo' | 'nombre'
+  // recordado: la fila se llama igual que en una lista ya confirmada. elegido: lo eligió la persona.
+  por: 'codigo' | 'recordado' | 'nombre' | 'elegido'
 }
 
 export interface Propuesta {
@@ -40,21 +42,35 @@ export function similitud(a: Set<string>, b: Set<string>): number {
   return (2 * comunes) / (a.size + b.size)
 }
 
+// "ALF.  Jorgito " y "alf. jorgito" son el mismo renglón de la lista.
+const claveDeNombre = (texto: string) => normalizar(texto).replace(/\s+/g, ' ')
+
+// Suma la descripción de la lista a los nombres del producto, si no la tenía. Los más viejos se van.
+export function conNombreRecordado(producto: Producto, descripcion: string): string[] {
+  const nombres = producto.nombres_en_listas
+  const limpio = descripcion.trim().replace(/\s+/g, ' ').slice(0, 200)
+  if (!limpio || nombres.some((n) => claveDeNombre(n) === claveDeNombre(limpio))) return nombres
+  return [...nombres, limpio].slice(-MAXIMO_NOMBRES)
+}
+
 // Un mismo código puede venir como EAN-13 o como UPC-A, que es el mismo sin el 0 de adelante.
 const sinCerosAdelante = (codigo: string) => codigo.trim().replace(/^0+/, '')
 
 export function cruzar(filas: FilaLeida[], productos: Producto[]): { pares: Par[]; sinProducto: FilaLeida[] } {
   const candidatos = productos.filter((p) => p.activo && !p.precio_libre)
   const porCodigo = new Map(candidatos.filter((p) => p.codigo_barras).map((p) => [sinCerosAdelante(p.codigo_barras!), p]))
+  const porNombreRecordado = new Map(candidatos.flatMap((p) => p.nombres_en_listas.map((n) => [claveDeNombre(n), p] as const)))
   const usados = new Set<string>()
   const pares: Par[] = []
   const pendientes: number[] = []
 
   filas.forEach((fila, indice) => {
-    const producto = fila.codigo ? porCodigo.get(sinCerosAdelante(fila.codigo)) : undefined
+    const porCodigoLeido = fila.codigo ? porCodigo.get(sinCerosAdelante(fila.codigo)) : undefined
+    const recordado = porNombreRecordado.get(claveDeNombre(fila.descripcion))
+    const [producto, por] = porCodigoLeido ? [porCodigoLeido, 'codigo' as const] : [recordado, 'recordado' as const]
     if (producto && !usados.has(producto.id)) {
       usados.add(producto.id)
-      pares.push({ indice, fila, producto, por: 'codigo' })
+      pares.push({ indice, fila, producto, por })
     } else pendientes.push(indice)
   })
 
@@ -86,13 +102,21 @@ export function costoUnitario(fila: FilaLeida, conIva: boolean): number {
   return Math.round(((fila.precio * 100) / (fila.unidades ?? 1)) * (conIva ? IVA : 1))
 }
 
-// Mantiene el margen que tenía el producto y redondea para arriba a $10.
+// Mantiene el margen que tenía el producto y redondea para arriba a $10. Sin costo anterior, no lo toca.
+export function precioConMismoMargen(producto: Producto, costoNuevo: number): number {
+  const costoViejo = producto.costo
+  return costoViejo && costoViejo > 0 ? Math.ceil((costoNuevo * producto.precio_venta) / costoViejo / 1000) * 1000 : producto.precio_venta
+}
+
 export function proponer(par: Par, conIva: boolean): Propuesta {
   const { producto } = par
   const costoNuevo = costoUnitario(par.fila, conIva)
   const costoViejo = producto.costo
-  const precioSugerido =
-    costoViejo && costoViejo > 0 ? Math.ceil((costoNuevo * producto.precio_venta) / costoViejo / 1000) * 1000 : producto.precio_venta
   const proporcion = costoViejo && costoViejo > 0 ? costoNuevo / costoViejo : 1
-  return { costoNuevo, precioSugerido, cambia: costoNuevo !== costoViejo, rara: proporcion > 2 || proporcion < 0.5 }
+  return {
+    costoNuevo,
+    precioSugerido: precioConMismoMargen(producto, costoNuevo),
+    cambia: costoNuevo !== costoViejo,
+    rara: proporcion > 2 || proporcion < 0.5,
+  }
 }

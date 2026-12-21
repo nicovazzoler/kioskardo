@@ -40,6 +40,20 @@ def test_guardar_dos_veces_el_mismo_id_actualiza(cliente):
     assert len(cliente.get("/api/productos").json()) == 1
 
 
+def test_los_nombres_en_listas_se_guardan_y_no_se_borran_si_no_vienen(cliente):
+    producto = nuevo_producto(cliente, nombres_en_listas=["ALF. GUAYMALLEN X 40"])
+    assert producto["nombres_en_listas"] == ["ALF. GUAYMALLEN X 40"]
+
+    sin_nombres = {"nombre": "Alfajor Guaymallén", "precio_venta": 60000}
+    guardado = cliente.put(f"/api/productos/{producto['id']}", json=sin_nombres).json()
+    assert guardado["precio_venta"] == 60000
+    assert guardado["nombres_en_listas"] == ["ALF. GUAYMALLEN X 40"]
+
+    vacios = {**sin_nombres, "nombres_en_listas": []}
+    vaciado = cliente.put(f"/api/productos/{producto['id']}", json=vacios).json()
+    assert vaciado["nombres_en_listas"] == []
+
+
 def test_normaliza_nombre_y_codigo_vacio(cliente):
     producto = nuevo_producto(cliente, nombre="  Chicle   Beldent ", codigo_barras="  ")
     assert producto["nombre"] == "Chicle Beldent"

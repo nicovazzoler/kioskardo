@@ -21,6 +21,7 @@ from sqlalchemy import (
     func,
     text,
 )
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -162,6 +163,10 @@ class Producto(Base):
     stock_minimo: Mapped[Decimal] = mapped_column(Numeric(12, 3), default=0)
     # Los productos no se borran (las ventas viejas los referencian): se desactivan.
     activo: Mapped[bool] = mapped_column(default=True)
+    # Cómo figura en las listas de los proveedores: el cruce de una lista nueva los busca tal cual.
+    nombres_en_listas: Mapped[list[str]] = mapped_column(
+        ARRAY(String(200)), default=list, server_default="{}"
+    )
     creado_en: Mapped[datetime] = columna_creado_en()
     actualizado_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
