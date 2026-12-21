@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { centavosATexto, conMiles, formatearPesosCorto, parsearPesos, sinMiles } from './dinero'
+import { centavosATexto, conMiles, formatearPesosCorto, MAXIMO_CENTAVOS, parsearPesos, sinMiles } from './dinero'
 
 describe('parsearPesos', () => {
   it.each([
@@ -13,6 +13,12 @@ describe('parsearPesos', () => {
     ['0,99', 99],
   ])('%s -> %i centavos', (texto, esperado) => {
     expect(parsearPesos(texto)).toBe(esperado)
+  })
+
+  it('acepta hasta el máximo y nada más arriba', () => {
+    expect(parsearPesos('999.999.999.999,99')).toBe(MAXIMO_CENTAVOS)
+    expect(parsearPesos('1.000.000.000.000')).toBeNull()
+    expect(parsearPesos('99999999999999')).toBeNull()
   })
 
   it.each(['', 'abc', '1,2,3', '-5', '12,345'])('"%s" es inválido', (texto) => {

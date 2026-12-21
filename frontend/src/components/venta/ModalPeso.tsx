@@ -70,9 +70,9 @@ export function ModalPeso({ producto, alConfirmar, alCerrar }: Props) {
           </Campo>
         )}
 
-        <div className="flex items-baseline justify-between border-y border-linea py-3">
+        <div className="flex items-baseline justify-between border-y-2 border-dashed border-linea py-3">
           <span className="text-tenue">{valido ? formatearCantidad(cantidad!, 'kg') : '—'}</span>
-          <span className="font-display text-2xl font-semibold tracking-tight tabular-nums">{subtotal ? formatearPesos(subtotal) : '—'}</span>
+          <span className="font-display text-2xl tabular-nums">{subtotal ? formatearPesos(subtotal) : '—'}</span>
         </div>
 
         <button type="submit" disabled={!valido} className={`${botonPrimario} w-full py-3`}>

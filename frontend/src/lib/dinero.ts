@@ -42,6 +42,10 @@ export function sinMiles(anterior: string, nuevo: string): string {
 }
 
 // "1.500,50" o "1500.5" -> centavos. null si no es válido.
+// $ 999.999.999.999,99. Más arriba, sumar o multiplicar montos se pasa de los enteros exactos de JS
+// (Number.MAX_SAFE_INTEGER) y empiezan a cambiar los centavos.
+export const MAXIMO_CENTAVOS = 99_999_999_999_999
+
 export function parsearPesos(texto: string): number | null {
   let limpio = texto.replace(/[\s$]/g, '')
   if (!limpio) return null
@@ -54,5 +58,6 @@ export function parsearPesos(texto: string): number | null {
   }
 
   if (!/^\d+(\.\d{1,2})?$/.test(limpio)) return null
-  return Math.round(Number(limpio) * 100)
+  const centavos = Math.round(Number(limpio) * 100)
+  return centavos > MAXIMO_CENTAVOS ? null : centavos
 }

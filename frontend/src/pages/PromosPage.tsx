@@ -2,9 +2,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
 import { FormularioPromo } from '../components/FormularioPromo'
 import { useMediaQuery } from '../hooks/useMediaQuery'
-import { datosCategoria } from '../lib/categorias'
 import { db } from '../lib/db'
-import { botonPrimario, claseChip } from '../lib/estilos'
+import { accionChica, claseChip } from '../lib/estilos'
 import { diaYMes, hoyArgentina } from '../lib/fechas'
 import type { Producto, Promo } from '../lib/modelos'
 import { describirRegla, estaVigente, usePromos } from '../lib/promos'
@@ -39,32 +38,32 @@ export function PromosPage() {
 
   return (
     <div className="flex h-full">
-      <section className="flex min-w-0 flex-1 flex-col gap-3.5 overflow-y-auto px-4 py-5 md:px-7 md:py-6">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex min-w-0 grow items-baseline gap-3">
-            <h1 className="text-[26px] font-extrabold tracking-tight">Promos</h1>
-            {promos && <span className="text-sm text-tenue">{vigentes.length} vigentes</span>}
+      <section className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-5 md:px-8 md:py-7">
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-1">
+          <div className="min-w-0 grow">
+            <h1 className="font-display text-6xl leading-none md:text-[72px]">Promos</h1>
+            <p className="mt-1 text-sm text-tenue">Así las ve el cliente en su pantalla.</p>
           </div>
-          <button onClick={() => setFormulario({ modo: 'nueva' })} className={`${botonPrimario} h-[42px] px-[18px] text-sm`}>
-            Nueva promo
+          <button onClick={() => setFormulario({ modo: 'nueva' })} className={accionChica}>
+            + Promo nueva
           </button>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex gap-x-6">
           <button onClick={() => setFiltro('vigentes')} aria-pressed={filtro === 'vigentes'} className={claseChip(filtro === 'vigentes')}>
-            Vigentes <span className={`font-bold ${filtro === 'vigentes' ? '' : 'text-apagado'}`}>{vigentes.length}</span>
+            Andando <sup className="font-mono text-[11px] not-italic text-tenue">{vigentes.length}</sup>
           </button>
           <button onClick={() => setFiltro('resto')} aria-pressed={filtro === 'resto'} className={claseChip(filtro === 'resto')}>
-            Pausadas y vencidas <span className={`font-bold ${filtro === 'resto' ? '' : 'text-apagado'}`}>{resto.length}</span>
+            Pausadas y vencidas <sup className="font-mono text-[11px] not-italic text-tenue">{resto.length}</sup>
           </button>
         </div>
 
         {promos === undefined ? null : visibles.length === 0 ? (
-          <div className="animate-sube rounded-[20px] bg-tarjeta px-6 py-10 text-center text-tenue">
+          <div className="animate-sube py-10 text-center text-tenue">
             {filtro === 'vigentes' ? (
               <>
-                <p className="text-lg font-extrabold text-tinta-suave">No hay promos vigentes.</p>
-                <p className="mt-1">Tocá “Nueva promo” para armar un 2x1, un combo o un descuento.</p>
+                <p className="font-display text-3xl text-tinta-suave italic">No hay promos andando.</p>
+                <p className="mt-1">Tocá “Promo nueva” para armar un 2x1, un combo o un descuento.</p>
               </>
             ) : (
               <p>No hay promos pausadas ni vencidas.</p>
@@ -88,10 +87,10 @@ export function PromosPage() {
       </section>
 
       {conPanel && (
-        <aside className="w-[360px] shrink-0 overflow-y-auto bg-panel p-6">
+        <aside className="w-[420px] shrink-0 overflow-y-auto px-7 pt-7 pb-6">
           {formularioAbierto || (
             <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-tenue">
-              <p className="text-xl font-extrabold tracking-tight text-tinta-suave">Elegí una promo</p>
+              <p className="font-display text-3xl text-tinta-suave italic">Elegí una promo</p>
               <p className="text-sm">Tocala en la lista para editarla, pausarla o cambiarle la fecha.</p>
             </div>
           )}
@@ -111,30 +110,23 @@ interface FilaPromoProps {
   alElegir: () => void
 }
 
+// Como un renglón de la carta que ve el cliente: nombre, puntos y la regla en rojo.
 function FilaPromo({ promo, productos, estado, indice, elegida, alElegir }: FilaPromoProps) {
-  const categoria = datosCategoria(productos[0]?.categoria)
   return (
     <li className={indice < 20 ? 'animate-sube' : undefined} style={indice < 20 ? { animationDelay: `${indice * 30}ms` } : undefined}>
       <button
         onClick={alElegir}
         aria-current={elegida}
-        className={`flex min-h-[62px] w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left transition ${
-          elegida ? (categoria?.suave ?? 'bg-tarjeta') : 'hover:bg-tarjeta'
-        } ${estado ? 'opacity-60' : ''}`}
+        className={`flex w-full flex-col rounded-lg px-2 py-2.5 text-left transition hover:bg-tarjeta ${estado ? 'text-tenue' : ''} ${elegida ? 'text-acento' : ''}`}
       >
-        <span className={`h-9 w-1 shrink-0 rounded-full ${categoria?.color ?? 'bg-borde'}`} />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] font-semibold">{promo.nombre}</span>
-          <span className="block truncate text-xs text-tenue">{unirConY(productos.map((p) => p.nombre)) || 'Sin productos'}</span>
+        <span className={`flex items-baseline gap-4 font-display leading-tight ${estado ? 'text-[26px]' : 'text-[32px]'}`}>
+          <span className={`min-w-0 break-words ${elegida ? 'italic' : ''}`}>{promo.nombre}</span>
+          <span aria-hidden="true" className="puntos" />
+          <span className={`max-w-[45%] shrink-0 text-right italic ${estado ? '' : 'text-acento'}`}>{describirRegla(promo)}</span>
         </span>
-        <span className="flex shrink-0 flex-col items-end gap-1">
-          <span className={`rounded-full px-2.5 py-[3px] text-xs font-bold ${categoria ? `${categoria.suave} ${categoria.texto}` : 'bg-elevado text-tinta-suave'}`}>
-            {describirRegla(promo)}
-          </span>
-          <span className="text-xs text-apagado">
-            {estado ?? (promo.hasta ? `hasta el ${diaYMes(promo.hasta)}` : 'sin fecha de fin')}
-            {promo.todos_los_locales && ' · todos los locales'}
-          </span>
+        <span className="mt-0.5 font-mono text-xs text-tenue">
+          {unirConY(productos.map((p) => p.nombre)) || 'Sin productos'} · {estado ?? (promo.hasta ? `hasta el ${diaYMes(promo.hasta)}` : 'sin fecha de fin')}
+          {promo.todos_los_locales && ' · todos los locales'}
         </span>
       </button>
     </li>

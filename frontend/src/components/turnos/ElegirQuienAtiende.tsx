@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { CODIGO_DEMO } from '../../lib/demo'
 import { pinCorrecto } from '../../lib/empleados'
 import { useKiosko } from '../../lib/kiosko'
-import { colorDePersona } from '../../lib/personas'
 import type { Empleado } from '../../lib/modelos'
 import { TecladoCodigo } from '../admin/TecladoCodigo'
 import { Avatar } from '../Avatar'
@@ -31,7 +30,7 @@ export function ElegirQuienAtiende({ candidatos, actual = null, titulo = 'Â¿QuiÃ
     <Modal titulo={titulo} alCerrar={alCerrar}>
       <p className="-mt-2 mb-5 text-sm text-tenue">{detalle}</p>
       <div className="flex flex-col gap-5 pb-1">
-        <ul className="grid grid-cols-2 gap-2.5">
+        <ul className="grid grid-cols-2 gap-x-6">
           {candidatos.map((empleado) => {
             const marcado = elegido?.id === empleado.id
             return (
@@ -40,14 +39,12 @@ export function ElegirQuienAtiende({ candidatos, actual = null, titulo = 'Â¿QuiÃ
                   type="button"
                   onClick={() => elegir(empleado)}
                   aria-pressed={marcado}
-                  className={`flex w-full items-center gap-3 rounded-[14px] p-3 text-left transition hover:-translate-y-0.5 ${
-                    marcado ? `${colorDePersona(empleado.id)} text-fondo` : 'bg-tarjeta'
-                  }`}
+                  className={`-mx-2 flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition hover:bg-elevado ${marcado ? 'text-acento' : ''}`}
                 >
-                  <Avatar id={empleado.id} nombre={empleado.nombre} tamano={42} sobreSuColor={marcado} />
+                  <Avatar id={empleado.id} nombre={empleado.nombre} tamano={40} />
                   <span className="min-w-0">
-                    <span className="block truncate text-[17px] font-bold">{empleado.nombre}</span>
-                    <span className={`block text-xs ${marcado ? 'text-black/65' : 'text-tenue'}`}>
+                    <span className={`block truncate ${marcado ? 'font-display text-[22px] leading-tight italic' : 'text-[17px]'}`}>{empleado.nombre}</span>
+                    <span className="block text-xs text-tenue">
                       {empleado.id === actual ? 'Atiende ahora' : empleado.pin_hash ? 'Con PIN' : 'Sin PIN'}
                     </span>
                   </span>

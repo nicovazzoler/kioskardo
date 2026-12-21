@@ -32,13 +32,13 @@ interface InputPesosProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'v
 export function InputPesos({ ref, valor, alCambiar, error = false, className = '', ...resto }: InputPesosProps) {
   return (
     <div className="relative">
-      <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-tenue">$</span>
+      <span className="pointer-events-none absolute top-1/2 left-0.5 -translate-y-1/2 text-tenue">$</span>
       <input
         ref={ref}
         value={valor}
         onChange={(e) => alCambiar(e.target.value)}
         inputMode="decimal"
-        className={`${claseInput(error)} pl-7 ${className}`}
+        className={`${claseInput(error)} pl-5! ${className}`}
         {...resto}
       />
     </div>

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { formatearCantidad, parsearCantidad, redondearGramos } from '../../lib/cantidad'
-import { claseSegmento } from '../../lib/estilos'
+import { accionChica, claseSegmento } from '../../lib/estilos'
 import type { MovimientoStockCrear, Producto } from '../../lib/modelos'
 import { moverStock } from '../../lib/productos'
 import { UltimosMovimientos } from './UltimosMovimientos'
@@ -36,7 +36,7 @@ export function AjusteStock({ producto }: { producto: Producto }) {
       <div className="flex items-end justify-between gap-3">
         <div>
           <p className="text-xs text-tenue">En stock</p>
-          <p key={producto.stock} className={`animate-pulso text-[52px] leading-none font-extrabold tracking-tight ${bajo ? 'text-damasco' : ''}`}>
+          <p key={producto.stock} className={`animate-pulso text-[52px] leading-none font-display ${bajo ? 'text-acento' : ''}`}>
             {formatearCantidad(producto.stock, producto.unidad)}
           </p>
         </div>
@@ -48,7 +48,7 @@ export function AjusteStock({ producto }: { producto: Producto }) {
       {/* Un form aparte (no anidado en el del producto) para que Enter confirme solo el movimiento. */}
       <form onSubmit={confirmar} className="flex flex-col gap-2.5">
         <p className="text-xs text-tenue">Cargar movimiento</p>
-        <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-fondo p-1">
+        <div className="flex flex-wrap gap-x-5">
           {ACCIONES.map((a) => (
             <button
               key={a.motivo}
@@ -65,10 +65,10 @@ export function AjusteStock({ producto }: { producto: Producto }) {
           ))}
         </div>
         <div className="flex items-center gap-2.5">
-          <button type="button" onClick={() => sumar(-1)} aria-label="Restar" className="h-11 w-11 shrink-0 rounded-xl border border-borde text-xl hover:bg-elevado">
+          <button type="button" onClick={() => sumar(-1)} aria-label="Restar" className="h-11 w-11 shrink-0 rounded-full border-2 border-borde text-xl hover:border-tinta">
             −
           </button>
-          <label className="flex min-w-0 flex-1 items-baseline justify-center gap-1.5 text-[26px] font-extrabold">
+          <label className="flex min-w-0 flex-1 items-baseline justify-center gap-1.5 font-display text-[34px]">
             <span className="text-tenue">{accion.signo}</span>
             <input
               value={texto}
@@ -82,14 +82,14 @@ export function AjusteStock({ producto }: { producto: Producto }) {
               className="w-20 min-w-0 bg-transparent text-center outline-none placeholder:text-apagado"
             />
           </label>
-          <button type="button" onClick={() => sumar(1)} aria-label="Sumar" className="h-11 w-11 shrink-0 rounded-xl border border-borde text-xl hover:bg-elevado">
+          <button type="button" onClick={() => sumar(1)} aria-label="Sumar" className="h-11 w-11 shrink-0 rounded-full border-2 border-borde text-xl hover:border-tinta">
             +
           </button>
         </div>
         <button
           type="submit"
           disabled={cantidad === null && !cargado}
-          className={`h-11 rounded-full bg-elevado text-sm font-bold hover:bg-borde disabled:opacity-40 ${cargado ? 'text-acento' : ''}`}
+          className={`${accionChica} self-start ${cargado ? 'text-ok' : ''}`}
         >
           {cargado ? <span className="inline-block animate-pop">Cargado</span> : `Cargar ${accion.nombre.toLowerCase()}`}
         </button>

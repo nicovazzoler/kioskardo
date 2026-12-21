@@ -96,14 +96,17 @@ export function FormularioProducto({ productoId, codigoInicial, alCerrar, alEdit
   }
   const categoria = datosCategoria(producto?.categoria)
   return (
-    <section aria-label={titulo} key={productoId ?? 'nuevo'} className="animate-sube">
+    <section aria-label={titulo} key={productoId ?? 'nuevo'} className="papel animate-sube rotate-[0.8deg] px-6 pt-5 pb-7">
       <header className="mb-5 flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1.5">
-          {categoria && <span className={`self-start rounded-full px-2.5 py-[3px] text-xs font-bold text-fondo ${categoria.color}`}>{categoria.nombre}</span>}
-          <h2 className="text-2xl leading-tight font-extrabold tracking-tight">{producto?.nombre ?? 'Nuevo producto'}</h2>
-          {producto && <span className="font-mono text-[13px] text-apagado">{producto.codigo_barras ?? 'sin código'}</span>}
+        <div className="flex min-w-0 flex-col gap-1">
+          {producto && (
+            <span className="font-mono text-[11px] tracking-[0.08em] text-tenue uppercase">
+              {categoria?.nombre ?? 'Sin categoría'} · {producto.codigo_barras ?? 'sin código'}
+            </span>
+          )}
+          <h2 className="font-display text-[34px] leading-none break-words">{producto?.nombre ?? 'Nuevo producto'}</h2>
         </div>
-        <button onClick={alCerrar} aria-label="Cerrar" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-elevado text-lg text-tenue hover:text-tinta">
+        <button onClick={alCerrar} aria-label="Cerrar" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg text-tenue hover:bg-elevado hover:text-tinta">
           ×
         </button>
       </header>
@@ -223,7 +226,7 @@ function Formulario({
             className={claseInput(hayDuplicado)}
           />
           {camaraDisponible && (
-            <button type="button" onClick={() => setCamara(true)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-elevado text-acento hover:text-tinta" aria-label="Escanear con cámara">
+            <button type="button" onClick={() => setCamara(true)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-tenue hover:bg-elevado hover:text-tinta" aria-label="Escanear con cámara">
               <IconoCamara />
             </button>
           )}
@@ -267,7 +270,7 @@ function Formulario({
       )}
 
       <Campo etiqueta="Categoría" grupo>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-x-4">
           {CATEGORIAS.map((c) => {
             const elegida = campos.categoria === c.valor
             return (
@@ -276,7 +279,7 @@ function Formulario({
                 type="button"
                 onClick={() => cambiar('categoria', elegida ? null : c.valor)}
                 aria-pressed={elegida}
-                className={`h-8 rounded-full px-3 text-xs font-semibold transition ${elegida ? `${c.color} text-fondo` : `${c.suave} ${c.texto}`}`}
+                className={claseSegmento(elegida)}
               >
                 {c.nombre}
               </button>
@@ -286,7 +289,7 @@ function Formulario({
       </Campo>
 
       <Campo etiqueta="Se vende por" grupo ayuda={precioLibre ? 'Al venderlo se tipea el monto. No lleva stock.' : undefined}>
-        <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-fondo p-1">
+        <div className="flex flex-wrap gap-x-5">
           {OPCIONES_VENTA.map((opcion) => (
             <button
               key={opcion.valor}

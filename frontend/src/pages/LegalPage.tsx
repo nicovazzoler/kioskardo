@@ -91,13 +91,13 @@ function Contacto({ config }: { config: ConfigServidor | null | undefined }) {
   )
 }
 
-const claseEnlace = 'text-tenue hover:text-tinta aria-[current=page]:text-tinta'
+const claseEnlace = 'font-display text-lg text-tinta-suave hover:text-tinta aria-[current=page]:onda'
 
 function PaginaLegal({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <div className="min-h-full">
-      <header className="flex items-center justify-between gap-4 border-b border-linea px-4 py-3 md:px-6">
-        <Link to="/" className="flex items-center gap-2.5 font-display text-xl font-semibold tracking-tight">
+      <header className="flex items-center justify-between gap-4 px-4 py-4 md:px-8">
+        <Link to="/" className="flex items-center gap-2.5 font-display text-[26px] italic">
           <img src="/logo.svg" alt="" className="size-8" />
           Kioskardo
         </Link>
@@ -112,8 +112,8 @@ function PaginaLegal({ titulo, children }: { titulo: string; children: ReactNode
       </header>
       <main className="mx-auto max-w-2xl space-y-10 px-4 py-8 md:py-12">
         <div>
-          <h1 className="font-display text-3xl font-semibold tracking-tight">{titulo}</h1>
-          <p className="mt-1 text-tenue">Actualizado el {ACTUALIZADO}.</p>
+          <h1 className="font-display text-5xl leading-none md:text-[64px]">{titulo}</h1>
+          <p className="mt-2 font-mono text-xs tracking-[0.08em] text-tenue uppercase">Actualizado el {ACTUALIZADO}</p>
         </div>
         {children}
       </main>
@@ -124,7 +124,7 @@ function PaginaLegal({ titulo, children }: { titulo: string; children: ReactNode
 function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section className="space-y-3">
-      <h2 className="font-display text-xl font-semibold tracking-tight">{titulo}</h2>
+      <h2 className="font-display text-[28px] leading-tight">{titulo}</h2>
       <div className="space-y-3 text-tinta-suave">{children}</div>
     </section>
   )

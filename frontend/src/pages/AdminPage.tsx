@@ -9,7 +9,7 @@ import { cambiarDesbloqueo, codigoCorrecto, useAdminDesbloqueado } from '../lib/
 import { CODIGO_DEMO } from '../lib/demo'
 import { esTokenDeDispositivo } from '../lib/dispositivo'
 import { IconoCandado } from '../components/Iconos'
-import { claseChip } from '../lib/estilos'
+import { accionChica, claseChip } from '../lib/estilos'
 import { useKiosko } from '../lib/kiosko'
 import type { Kiosko } from '../lib/modelos'
 import { leerToken } from '../lib/sesion'
@@ -41,10 +41,7 @@ function PedirCodigo({ kiosko }: { kiosko: Kiosko }) {
   return (
     <section className="flex min-h-full flex-col items-center justify-center gap-7 p-6">
       <div className="animate-sube text-center">
-        <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-acento/12 text-acento">
-          <IconoCandado tamano={24} />
-        </span>
-        <h1 className="text-[32px] font-extrabold tracking-tight">Admin</h1>
+        <h1 className="font-display text-[72px] leading-none">Admin</h1>
         <p className="mt-1 text-tenue">Ingresá el código del dueño</p>
       </div>
       <TecladoCodigo
@@ -73,35 +70,44 @@ function PanelAdmin({ kiosko }: { kiosko: Kiosko }) {
   }
 
   return (
-    <section className="flex flex-col gap-5 px-4 py-5 md:px-7 md:py-6">
-      <div className="flex items-center gap-3">
-        <nav aria-label="Secciones de admin" className="-mx-4 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0">
-          {SECCIONES.map(({ clave, nombre }) => (
-            <button key={clave} onClick={() => setSeccion(clave)} aria-current={seccion === clave} className={claseChip(seccion === clave)}>
+    <section className="flex flex-col gap-6 px-4 py-5 md:flex-row md:gap-10 md:px-8 md:py-7">
+      <div className="flex shrink-0 flex-col md:w-[240px]">
+        <h1 className="font-display text-6xl leading-none md:mb-5 md:text-[72px]">Admin</h1>
+        <nav aria-label="Secciones de admin" className="-mx-4 flex gap-x-5 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-col md:px-0">
+          {SECCIONES.map(({ clave, nombre }, indice) => (
+            <button
+              key={clave}
+              onClick={() => setSeccion(clave)}
+              aria-current={seccion === clave}
+              className={`${claseChip(seccion === clave)} gap-3 md:text-[26px]`}
+            >
+              <span className="hidden font-mono text-xs not-italic text-tenue md:inline">{String(indice + 1).padStart(2, '0')}</span>
               {nombre}
             </button>
           ))}
         </nav>
-        <button onClick={salir} className="hidden h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-sm font-semibold text-tenue hover:bg-tarjeta hover:text-tinta md:flex">
+        <button onClick={salir} className={`${accionChica} self-start md:mt-4`}>
           <IconoCandado tamano={16} />
           Salir de admin
         </button>
       </div>
 
-      {!kiosko.codigo_admin_hash && seccion !== 'acceso' && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-damasco/12 px-4 py-3 text-sm text-tinta-suave">
-          <span className="flex-1">Admin está abierto: cualquiera puede entrar, anular ventas y cambiar precios.</span>
-          <button onClick={() => setSeccion('acceso')} className="h-9 rounded-full bg-damasco px-3.5 font-bold text-fondo">
-            Poner un código
-          </button>
-        </div>
-      )}
+      <div className="flex min-w-0 flex-1 flex-col gap-5 md:pt-[92px]">
+        {!kiosko.codigo_admin_hash && seccion !== 'acceso' && (
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
+            <span className="text-damasco">Admin está abierto: cualquiera puede entrar, anular ventas y cambiar precios.</span>
+            <button onClick={() => setSeccion('acceso')} className={accionChica}>
+              Poner un código →
+            </button>
+          </div>
+        )}
 
-      <div key={seccion} className="animate-sube">
-        {seccion === 'empleados' && <ListaEmpleados />}
-        {seccion === 'turnos' && <TurnosYHoras />}
-        {seccion === 'negocio' && <DatosNegocio kiosko={kiosko} />}
-        {seccion === 'acceso' && <Acceso kiosko={kiosko} conCuentas={conCuentas} />}
+        <div key={seccion} className="animate-sube">
+          {seccion === 'empleados' && <ListaEmpleados />}
+          {seccion === 'turnos' && <TurnosYHoras />}
+          {seccion === 'negocio' && <DatosNegocio kiosko={kiosko} />}
+          {seccion === 'acceso' && <Acceso kiosko={kiosko} conCuentas={conCuentas} />}
+        </div>
       </div>
     </section>
   )

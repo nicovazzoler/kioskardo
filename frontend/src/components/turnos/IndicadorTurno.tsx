@@ -5,49 +5,39 @@ import { useCajaAbierta } from '../../lib/cajas'
 import { useEmpleados } from '../../lib/empleados'
 import { formatearDuracion, formatearHora, minutosEntre } from '../../lib/fechas'
 import type { Caja, Empleado } from '../../lib/modelos'
-import { unirConY } from '../../lib/texto'
 import { Avatar } from '../Avatar'
 import { ElegirQuienAtiende } from './ElegirQuienAtiende'
 
-// Para la barra lateral: quién atiende, quiénes más están y desde cuándo está abierto el turno.
-export function IndicadorTurno() {
+// Para el riel: quién atiende y desde cuándo. Tocar el nombre cambia quién atiende.
+export function TurnoEnRiel() {
   const caja = useCajaAbierta()
   const ahora = useAhora()
-  const { atiende, nombre, otros, cambiar, modal } = useCambiarQuienAtiende(caja ?? undefined)
+  const { atiende, nombre, cambiar, modal } = useCambiarQuienAtiende(caja ?? undefined)
 
   if (caja === undefined) return null
-  if (caja === null) {
-    return (
-      <div className="rounded-2xl bg-tarjeta px-3 py-2.5">
-        <p className="text-sm font-semibold">Caja cerrada</p>
-        <p className="text-xs text-tenue">Sin turno abierto</p>
-      </div>
-    )
-  }
+  if (caja === null) return <p className="text-xs text-tenue">Caja cerrada</p>
 
-  const desde = `desde ${formatearHora(caja.abierta_en)} · ${formatearDuracion(minutosEntre(caja.abierta_en, ahora))}`
   const conAlguien = !!atiende && atiende.presentes.length > 0
   return (
-    <div className="flex flex-col gap-2 rounded-2xl bg-tarjeta p-2.5">
-      <div className="flex items-center gap-2.5">
+    <>
+      <button
+        onClick={cambiar ?? undefined}
+        disabled={!cambiar}
+        title={cambiar ? 'Cambiar quién atiende' : undefined}
+        className="flex w-full flex-col items-center gap-1.5 rounded-xl py-1.5 enabled:hover:bg-elevado"
+      >
         {atiende?.empleadoId && nombre ? (
           <Avatar id={atiende.empleadoId} nombre={nombre} />
         ) : (
-          <span className="h-9 w-9 shrink-0 rounded-full border border-dashed border-borde" aria-hidden="true" />
+          <span className="h-9 w-9 shrink-0 rounded-full border border-dashed border-linea" aria-hidden="true" />
         )}
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">{conAlguien ? (nombre ?? '¿Quién atiende?') : 'Turno abierto'}</p>
-          <p className="truncate text-xs text-tenue">{desde}</p>
-        </div>
-      </div>
-      {otros.length > 0 && <p className="text-xs text-tenue">Con {unirConY(otros)}</p>}
-      {cambiar && (
-        <button onClick={cambiar} className="h-8 rounded-full bg-elevado text-xs font-semibold text-acento hover:text-tinta">
-          {atiende?.empleadoId ? 'Cambiar quién atiende' : 'Elegir quién atiende'}
-        </button>
-      )}
+        <span className="w-full truncate text-[13px] font-semibold">{conAlguien ? (nombre ?? 'Elegir') : 'Turno'}</span>
+        <span className="font-mono text-[11px] text-tenue">
+          {formatearHora(caja.abierta_en)} · {formatearDuracion(minutosEntre(caja.abierta_en, ahora))}
+        </span>
+      </button>
       {modal}
-    </div>
+    </>
   )
 }
 
@@ -80,7 +70,6 @@ function useCambiarQuienAtiende(caja: Caja | undefined) {
   return {
     atiende,
     nombre: atiende?.empleadoId ? nombreDe(atiende.empleadoId) : null,
-    otros: (atiende?.presentes ?? []).filter((id) => id !== atiende?.empleadoId).map(nombreDe),
     cambiar: puedeCambiar ? () => setEligiendo(true) : null,
     modal: eligiendo && caja && (
       <ElegirQuienAtiende

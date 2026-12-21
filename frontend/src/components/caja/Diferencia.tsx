@@ -1,16 +1,12 @@
 import { formatearPesosCorto } from '../../lib/dinero'
 
 // Contado menos esperado: 0 cuadra, positivo sobra plata, negativo falta.
-export function Diferencia({ monto, grande = false }: { monto: number; grande?: boolean }) {
+export function Diferencia({ monto, grande = false, enPapel = false }: { monto: number; grande?: boolean; enPapel?: boolean }) {
   const [texto, color] =
     monto === 0
-      ? ['Justo', 'bg-acento text-fondo']
+      ? ['Justo', enPapel ? 'text-papel-verde' : 'text-ok']
       : monto > 0
-        ? [`Sobran ${formatearPesosCorto(monto)}`, 'bg-manteca text-fondo']
-        : [`Faltan ${formatearPesosCorto(-monto)}`, 'bg-error text-fondo']
-  return (
-    <span className={`inline-flex items-center rounded-full font-bold whitespace-nowrap ${color} ${grande ? 'px-4 py-1.5 text-lg' : 'px-2.5 py-0.5 text-xs'}`}>
-      {texto}
-    </span>
-  )
+        ? [`Sobran ${formatearPesosCorto(monto)}`, enPapel ? 'text-papel-tinta' : 'text-manteca']
+        : [`Faltan ${formatearPesosCorto(-monto)}`, enPapel ? 'text-papel-rojo' : 'text-error']
+  return <span className={`font-mono font-semibold whitespace-nowrap uppercase ${color} ${grande ? 'text-lg' : 'text-[13px]'}`}>{texto}</span>
 }

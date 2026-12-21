@@ -36,7 +36,7 @@ export function ModalDosMedios({ total, alConfirmar, alCerrar }: Props) {
       <form onSubmit={confirmar} className="space-y-5">
         <div className="flex items-baseline justify-between">
           <span className="text-tenue">Total</span>
-          <span className="font-display text-4xl font-semibold tracking-tight tabular-nums">{formatearPesosCorto(total)}</span>
+          <span className="font-display text-4xl tabular-nums">{formatearPesosCorto(total)}</span>
         </div>
         <fieldset className="space-y-2">
           <legend className="mb-1.5 text-sm text-tenue">Primer pago</legend>
@@ -46,7 +46,7 @@ export function ModalDosMedios({ total, alConfirmar, alCerrar }: Props) {
         <fieldset className="space-y-2">
           <legend className="mb-1.5 text-sm text-tenue">Segundo pago (el resto)</legend>
           <SelectorMedio valor={segundoMedio} alCambiar={setSegundoMedio} deshabilitado={primerMedio} />
-          <p className="border-b border-linea py-2 text-right font-display text-2xl font-semibold tracking-tight tabular-nums">
+          <p className="border-b-2 border-dashed border-linea py-2 text-right font-display text-2xl tabular-nums">
             {resto !== null && resto > 0 ? formatearPesosCorto(resto) : '—'}
           </p>
         </fieldset>

@@ -19,8 +19,8 @@ export default defineConfig(({ mode }) => ({
         short_name: 'Kioskardo',
         description: 'Punto de venta para kioscos',
         lang: 'es-AR',
-        theme_color: '#121211',
-        background_color: '#121211',
+        theme_color: '#191714',
+        background_color: '#191714',
         display: 'standalone',
         start_url: '/',
         // Aparecen al mantener apretado el ícono de la app instalada (Android).

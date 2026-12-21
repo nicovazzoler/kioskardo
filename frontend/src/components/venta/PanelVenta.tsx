@@ -1,12 +1,12 @@
-import type { ReactElement } from 'react'
 import type { Carrito, ItemCarrito } from '../../hooks/useCarrito'
-import { datosCategoria } from '../../lib/categorias'
 import { formatearPesosCorto } from '../../lib/dinero'
-import { botonPrimario, botonSecundario } from '../../lib/estilos'
+import { accionChica, letraQueEntra } from '../../lib/estilos'
+import { formatearHora } from '../../lib/fechas'
+import { useKiosko } from '../../lib/kiosko'
 import { describirLinea } from '../../lib/lineaVenta'
 import { MEDIOS_PAGO } from '../../lib/mediosPago'
 import type { MedioPago, Producto, Venta } from '../../lib/modelos'
-import { IconoBasura, IconoEfectivo, IconoPromo, IconoQr, IconoRecibo, IconoTarjeta, IconoTilde, IconoTransferencia, type PropsIcono } from '../Iconos'
+import { IconoRecibo } from '../Iconos'
 import { VueltoOpcional } from './VueltoOpcional'
 
 interface Props {
@@ -21,178 +21,186 @@ interface Props {
   alVarios: () => void
   alDosMedios: () => void
   alCobrar: () => void
-  // Dentro de la hoja del celular el título ya lo pone el modal.
+  // En la hoja del celular el papel crece con los renglones y el que scrollea es el modal.
   enHoja?: boolean
 }
 
+// El ticket de papel que se va armando, con el sello de Cobrar apoyado abajo.
 export function PanelVenta(props: Props) {
   const { carrito, medio, recibido, ultimaVenta } = props
+  const kiosko = useKiosko()
   const hayItems = carrito.items.length > 0
-  const articulos = carrito.items.reduce((suma, i) => suma + (i.unidad === 'kg' ? 1 : i.cantidad), 0)
   const noAlcanza = medio === 'efectivo' && recibido !== null && recibido < carrito.total
 
   return (
-    <div className="flex h-full flex-col gap-3.5">
-      <div className="flex items-center gap-2.5">
-        <div className="min-w-0 flex-1">
-          {!props.enHoja && <h2 className="text-[17px] font-semibold">Venta actual</h2>}
-          <p className="text-xs text-tenue">{hayItems ? `${articulos} ${articulos === 1 ? 'artículo' : 'artículos'}` : 'Sin productos'}</p>
+    <div className={`flex flex-col ${props.enHoja ? '' : 'h-full min-h-0'}`}>
+      <div className="papel flex min-h-0 flex-1 rotate-[1.2deg] flex-col px-6 pt-5 pb-14 font-mono text-[13px]">
+        <p className="truncate text-center font-semibold tracking-[0.12em] uppercase">{kiosko?.nombre ?? 'Kioskardo'}</p>
+        <Guiones />
+
+        <div className={`-mx-2 px-2 ${props.enHoja ? '' : 'min-h-0 flex-1 overflow-y-auto'}`}>
+          {hayItems ? (
+            <ul className="flex flex-col gap-1.5">
+              {carrito.items.map((item) => (
+                <LineaVenta key={item.id} item={item} producto={props.productoDe(item.producto_id)} carrito={carrito} />
+              ))}
+              {carrito.descuentos.map((descuento) => (
+                <li key={descuento.promo_id} className="flex animate-entra items-start gap-2 font-semibold text-papel-rojo">
+                  <span className="min-w-0 flex-1 break-words uppercase">Promo {descuento.nombre}</span>
+                  <span className="shrink-0">−{formatearPesosCorto(descuento.monto)}</span>
+                  <BotonLinea etiqueta={`Quitar la promo ${descuento.nombre}`} alTocar={() => carrito.quitarPromo(descuento.promo_id)}>
+                    ×
+                  </BotonLinea>
+                </li>
+              ))}
+            </ul>
+          ) : ultimaVenta ? (
+            <VentaHecha {...ultimaVenta} alVerTicket={props.alVerTicket} />
+          ) : (
+            <p className="py-10 text-center font-sans text-sm text-papel-tenue">Tocá un producto o escaneá un código</p>
+          )}
         </div>
-        <button onClick={props.alVarios} className="h-9 rounded-full bg-elevado px-3.5 text-sm font-semibold text-tinta-suave hover:text-tinta">
-          Varios $
-        </button>
+
         {hayItems && (
-          <button
-            onClick={() => confirm('¿Vaciar la venta?') && carrito.vaciar()}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-elevado text-tenue hover:text-tinta"
-            aria-label="Vaciar la venta"
-          >
-            <IconoBasura tamano={16} />
-          </button>
-        )}
-      </div>
-
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        {hayItems ? (
-          <ul className="flex flex-col gap-1">
-            {carrito.items.map((item) => (
-              <LineaVenta key={item.id} item={item} producto={props.productoDe(item.producto_id)} carrito={carrito} />
-            ))}
-            {carrito.descuentos.map((descuento) => (
-              <li key={descuento.promo_id} className="flex animate-entra items-center gap-3 rounded-xl bg-acento/12 py-1.5 pr-1 pl-2.5 text-acento">
-                <IconoPromo tamano={18} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">{descuento.nombre}</p>
-                  <p className="text-xs text-tenue">Promo</p>
-                </div>
-                <span className="text-sm font-bold">−{formatearPesosCorto(descuento.monto)}</span>
-                <BotonChico etiqueta={`Quitar la promo ${descuento.nombre}`} alTocar={() => carrito.quitarPromo(descuento.promo_id)}>
-                  ×
-                </BotonChico>
-              </li>
-            ))}
-          </ul>
-        ) : ultimaVenta ? (
-          <div className="flex animate-sube flex-col gap-3 pt-2">
-            <p className="flex items-center gap-2 text-sm font-semibold text-ok">
-              <IconoTilde tamano={18} /> Venta registrada
-            </p>
-            <p className="text-4xl font-extrabold tracking-tight">{formatearPesosCorto(ultimaVenta.venta.total)}</p>
-            {ultimaVenta.vuelto > 0 && (
-              <div className="animate-pop rounded-2xl bg-acento px-4 py-3 text-fondo">
-                <p className="text-sm font-semibold opacity-70">Vuelto</p>
-                <p className="text-4xl font-extrabold tracking-tight">{formatearPesosCorto(ultimaVenta.vuelto)}</p>
-              </div>
+          <>
+            <Guiones />
+            {carrito.descuentos.length > 0 && (
+              <p className="flex justify-between text-papel-tenue">
+                <span>SUBTOTAL</span>
+                <span>{formatearPesosCorto(carrito.subtotal)}</span>
+              </p>
             )}
-            <button onClick={() => props.alVerTicket(ultimaVenta.venta)} className={`${botonSecundario} -ml-2 flex items-center gap-2 self-start px-3 py-2 text-sm`}>
-              <IconoRecibo tamano={18} />
-              Ver ticket
-            </button>
-          </div>
-        ) : (
-          <p className="pt-9 text-center text-sm text-tenue">Tocá un producto o escaneá un código</p>
+            <p className="@container flex items-baseline justify-between gap-3">
+              <span className="font-semibold tracking-[0.1em]">TOTAL</span>
+              <span
+                key={carrito.total}
+                style={letraQueEntra(formatearPesosCorto(carrito.total), 52, '75cqi')}
+                className="origin-right animate-pulso font-display leading-none whitespace-nowrap"
+              >
+                {formatearPesosCorto(carrito.total)}
+              </span>
+            </p>
+            {carrito.descuentos.length > 0 && (
+              <p key={carrito.subtotal - carrito.total} className="animate-pop text-right font-semibold text-papel-verde">
+                AHORRA {formatearPesosCorto(carrito.subtotal - carrito.total)}
+              </p>
+            )}
+
+            <div role="group" aria-label="Medio de pago" className="mt-3 flex flex-wrap gap-x-3.5 font-display text-xl leading-none">
+              {MEDIOS_PAGO.map((m) => (
+                <button
+                  key={m.valor}
+                  onClick={() => props.alCambiarMedio(m.valor)}
+                  aria-pressed={medio === m.valor}
+                  className={`min-h-10 ${medio === m.valor ? 'onda text-papel-rojo!' : 'hover:text-papel-rojo'}`}
+                >
+                  {m.corto}
+                </button>
+              ))}
+            </div>
+            {medio === 'efectivo' && <VueltoOpcional total={carrito.total} recibido={recibido} alCambiar={props.alCambiarRecibido} />}
+          </>
         )}
       </div>
 
-      {carrito.descuentos.length > 0 && (
-        <p className="-mb-2 flex justify-between text-[13px] text-tenue">
-          <span>Sin promos {formatearPesosCorto(carrito.subtotal)}</span>
-          <span key={carrito.total} className="animate-pop font-semibold text-acento">
-            Ahorra {formatearPesosCorto(carrito.subtotal - carrito.total)}
-          </span>
-        </p>
-      )}
-      <div className="flex items-end justify-between">
-        <span className="pb-2 text-[13px] text-tenue">Total</span>
-        <span key={carrito.total} className="origin-bottom-right animate-pulso text-[44px] leading-none font-extrabold tracking-tight lg:text-[52px]">
-          {formatearPesosCorto(carrito.total)}
-        </span>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <span className="text-xs text-tenue">Medio de pago</span>
-        <div role="group" aria-label="Medio de pago" className="grid grid-cols-5 gap-1.5">
-          {MEDIOS_PAGO.map((m) => {
-            const Icono = ICONO_MEDIO[m.valor]
-            const elegido = medio === m.valor
-            return (
-              <button
-                key={m.valor}
-                onClick={() => props.alCambiarMedio(m.valor)}
-                aria-pressed={elegido}
-                className={`flex h-[58px] flex-col items-center justify-center gap-1 rounded-xl transition ${elegido ? 'bg-tinta text-fondo' : 'bg-elevado text-tinta-suave hover:text-tinta'}`}
-              >
-                <Icono tamano={19} />
-                <span className="text-[11px] font-semibold">{m.corto}</span>
-              </button>
-            )
-          })}
+      <div className="relative flex shrink-0 items-start justify-between gap-2 pl-1">
+        <div className="flex flex-col pt-1">
+          {hayItems && (
+            <button onClick={() => confirm('¿Vaciar el ticket?') && carrito.vaciar()} className={accionChica}>
+              <span aria-hidden="true">×</span> Vaciar el ticket
+            </button>
+          )}
+          <button onClick={props.alVarios} className={accionChica}>
+            <span aria-hidden="true">+</span> Monto suelto
+          </button>
+          {hayItems && (
+            <button onClick={props.alDosMedios} className={accionChica}>
+              <span aria-hidden="true">÷</span> Paga con dos medios
+            </button>
+          )}
         </div>
-      </div>
-
-      {medio === 'efectivo' && hayItems && <VueltoOpcional total={carrito.total} recibido={recibido} alCambiar={props.alCambiarRecibido} />}
-
-      <button onClick={props.alCobrar} disabled={!hayItems || noAlcanza} className={`${botonPrimario} h-[54px] shrink-0 text-[17px] font-extrabold`}>
-        Cobrar {formatearPesosCorto(carrito.total)}
-      </button>
-      {hayItems && (
-        <button onClick={props.alDosMedios} className="-mt-1.5 self-center text-sm text-tenue underline underline-offset-4 hover:text-tinta">
-          Pagar con dos medios
+        <button
+          onClick={props.alCobrar}
+          disabled={!hayItems || noAlcanza}
+          className="sello -mt-12 h-[136px] w-[136px] shrink-0 px-3 xl:h-[150px] xl:w-[150px]"
+        >
+          <span className="font-display text-[34px] leading-none italic">Cobrar</span>{' '}
+          {hayItems && (
+            <span style={letraQueEntra(formatearPesosCorto(carrito.total), 12, '104px', 0.6)} className="mt-1 font-mono font-semibold whitespace-nowrap">
+              {formatearPesosCorto(carrito.total)}
+            </span>
+          )}
         </button>
-      )}
+      </div>
     </div>
   )
 }
 
-const ICONO_MEDIO: Record<MedioPago, (p: PropsIcono) => ReactElement> = {
-  efectivo: IconoEfectivo,
-  debito: IconoTarjeta,
-  credito: IconoTarjeta,
-  transferencia: IconoTransferencia,
-  qr: IconoQr,
+// Línea punteada de ticket. Es un borde y no texto: así ocupa justo el ancho del papel.
+function Guiones() {
+  return <div aria-hidden="true" className="my-3 shrink-0 border-t-2 border-dashed border-papel-tenue/40" />
+}
+
+function VentaHecha({ venta, vuelto, alVerTicket }: { venta: Venta; vuelto: number; alVerTicket: (venta: Venta) => void }) {
+  return (
+    <div className="@container flex animate-sube flex-col items-center gap-2 py-4 text-center">
+      <p className="font-semibold tracking-[0.1em] text-papel-verde">VENTA REGISTRADA · {formatearHora(venta.creado_en)}</p>
+      <p style={letraQueEntra(formatearPesosCorto(venta.total), 48, '100cqi')} className="font-display leading-none whitespace-nowrap">
+        {formatearPesosCorto(venta.total)}
+      </p>
+      {vuelto > 0 && (
+        <div className="mt-2 w-full animate-pop">
+          <p className="text-papel-tenue">VUELTO</p>
+          <p style={letraQueEntra(formatearPesosCorto(vuelto), 60, '100cqi')} className="font-display leading-none whitespace-nowrap text-papel-verde">
+            {formatearPesosCorto(vuelto)}
+          </p>
+        </div>
+      )}
+      <button onClick={() => alVerTicket(venta)} className="mt-2 inline-flex min-h-11 items-center gap-2 font-sans text-sm font-semibold text-papel-tenue hover:text-papel-tinta">
+        <IconoRecibo tamano={16} /> Ver el ticket
+      </button>
+    </div>
+  )
 }
 
 function LineaVenta({ item, producto, carrito }: { item: ItemCarrito; producto: Producto | undefined; carrito: Carrito }) {
-  const esPesable = item.unidad === 'kg'
-  const esLibre = !producto || producto.precio_libre
+  const porUnidad = item.unidad !== 'kg' && !!producto && !producto.precio_libre
   const { cantidad, detalle } = describirLinea(item, producto)
 
-  const cat = datosCategoria(producto?.categoria)
-
   return (
-    <li className="flex animate-entra items-center gap-3 rounded-xl py-1.5">
-      <span className={`h-9 w-2 shrink-0 rounded-full ${cat?.color ?? 'bg-borde'}`} aria-hidden="true" />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm">{item.nombre}</p>
-        <p className="truncate text-xs text-tenue">
-          {cantidad} · {detalle}
-        </p>
+    <li className="group animate-entra">
+      <div className="flex items-start gap-2">
+        <span className="shrink-0">{item.unidad === 'kg' ? cantidad : item.cantidad}</span>
+        <span className="min-w-0 flex-1 break-words">{item.nombre}</span>
+        <span className="shrink-0">{formatearPesosCorto(item.subtotal)}</span>
       </div>
-      <div className="flex flex-col items-end">
-        <span className="text-sm font-semibold">{formatearPesosCorto(item.subtotal)}</span>
-        <div className="-mr-1.5 flex">
-          {!esPesable && !esLibre && (
-            <>
-              <BotonChico etiqueta="Uno menos" alTocar={() => carrito.cambiarCantidad(item.id, item.cantidad - 1)}>
-                −
-              </BotonChico>
-              <BotonChico etiqueta="Uno más" alTocar={() => carrito.cambiarCantidad(item.id, item.cantidad + 1)}>
-                +
-              </BotonChico>
-            </>
-          )}
-          <BotonChico etiqueta="Quitar" alTocar={() => carrito.quitar(item.id)}>
-            ×
-          </BotonChico>
-        </div>
+      <div className="flex items-center justify-end gap-1 text-papel-tenue">
+        <span className="mr-auto pl-5 text-[11px]">{detalle}</span>
+        {porUnidad && (
+          <>
+            <BotonLinea etiqueta={`Uno menos de ${item.nombre}`} alTocar={() => carrito.cambiarCantidad(item.id, item.cantidad - 1)}>
+              −
+            </BotonLinea>
+            <BotonLinea etiqueta={`Uno más de ${item.nombre}`} alTocar={() => carrito.cambiarCantidad(item.id, item.cantidad + 1)}>
+              +
+            </BotonLinea>
+          </>
+        )}
+        <BotonLinea etiqueta={`Sacar ${item.nombre}`} alTocar={() => carrito.quitar(item.id)}>
+          ×
+        </BotonLinea>
       </div>
     </li>
   )
 }
 
-function BotonChico({ etiqueta, alTocar, children }: { etiqueta: string; alTocar: () => void; children: string }) {
+function BotonLinea({ etiqueta, alTocar, children }: { etiqueta: string; alTocar: () => void; children: string }) {
   return (
-    <button onClick={alTocar} aria-label={etiqueta} className="flex h-7 w-7 items-center justify-center rounded-full text-base leading-none text-tenue hover:bg-elevado hover:text-tinta">
+    <button
+      onClick={alTocar}
+      aria-label={etiqueta}
+      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-sans text-base leading-none text-papel-tenue hover:bg-papel-tinta/10 hover:text-papel-tinta"
+    >
       {children}
     </button>
   )

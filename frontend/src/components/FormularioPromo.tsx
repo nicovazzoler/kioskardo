@@ -33,10 +33,10 @@ export function FormularioPromo({ promo, alCerrar, comoPanel }: Props) {
     )
   }
   return (
-    <section aria-label={titulo} key={promo?.id ?? 'nueva'} className="animate-sube">
+    <section aria-label={titulo} key={promo?.id ?? 'nueva'} className="papel animate-sube rotate-[0.8deg] px-6 pt-5 pb-7">
       <header className="mb-1 flex items-start justify-between gap-3">
-        <h2 className="text-2xl leading-tight font-extrabold tracking-tight">{promo?.nombre ?? 'Nueva promo'}</h2>
-        <button onClick={alCerrar} aria-label="Cerrar" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-elevado text-lg text-tenue hover:text-tinta">
+        <h2 className="font-display text-[34px] leading-none break-words">{promo?.nombre ?? 'Nueva promo'}</h2>
+        <button onClick={alCerrar} aria-label="Cerrar" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg text-tenue hover:bg-elevado hover:text-tinta">
           ×
         </button>
       </header>
@@ -156,16 +156,14 @@ function Formulario({ promo, alCerrar }: { promo?: Promo; alCerrar: () => void }
       </Campo>
 
       <Campo etiqueta="Tipo" grupo ayuda={tipo.ejemplo}>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-x-4">
           {TIPOS_PROMO.map((t) => (
             <button
               key={t.valor}
               type="button"
               onClick={() => cambiar('tipo', t.valor)}
               aria-pressed={campos.tipo === t.valor}
-              className={`h-8 rounded-full px-3 text-xs font-semibold transition ${
-                campos.tipo === t.valor ? 'bg-acento text-fondo' : 'bg-elevado text-tinta-suave hover:text-tinta'
-              }`}
+              className={claseSegmento(campos.tipo === t.valor)}
             >
               {t.nombre}
             </button>
@@ -227,7 +225,7 @@ function Formulario({ promo, alCerrar }: { promo?: Promo; alCerrar: () => void }
         grupo
         ayuda={campos.todosLosLocales ? 'Se copia a tus otros locales con los mismos productos. Editarla en uno cambia todas.' : undefined}
       >
-        <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-fondo p-1">
+        <div className="flex flex-wrap gap-x-5">
           <button type="button" onClick={() => cambiar('todosLosLocales', false)} aria-pressed={!campos.todosLosLocales} className={claseSegmento(!campos.todosLosLocales)}>
             Este local
           </button>

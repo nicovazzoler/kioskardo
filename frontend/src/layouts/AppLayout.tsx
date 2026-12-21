@@ -1,95 +1,66 @@
-import { NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet } from 'react-router'
 import { AvisoDemo } from '../components/AvisoDemo'
 import { EstadoConexion } from '../components/EstadoConexion'
-import { IconoAjustes, IconoCaja, IconoCandado, IconoInventario, IconoPantalla, IconoPromo, IconoVenta } from '../components/Iconos'
 import { Ingreso } from '../components/cuenta/Ingreso'
-import { AtiendeCompacto, IndicadorTurno } from '../components/turnos/IndicadorTurno'
+import { AtiendeCompacto, TurnoEnRiel } from '../components/turnos/IndicadorTurno'
 import { useNecesitaClave } from '../lib/sesion'
 
-const GRUPOS = [
-  {
-    titulo: 'Mostrador',
-    secciones: [
-      { ruta: '/', nombre: 'Venta', Icono: IconoVenta },
-      { ruta: '/caja', nombre: 'Caja', Icono: IconoCaja },
-      { ruta: '/inventario', nombre: 'Inventario', Icono: IconoInventario },
-      { ruta: '/promos', nombre: 'Promos', Icono: IconoPromo },
-    ],
-  },
-  { titulo: 'Gestión', secciones: [{ ruta: '/admin', nombre: 'Admin', Icono: IconoCandado }] },
-  { titulo: 'Otros', secciones: [{ ruta: '/ajustes', nombre: 'Ajustes', Icono: IconoAjustes }] },
+const SECCIONES = [
+  { ruta: '/', nombre: 'Venta' },
+  { ruta: '/caja', nombre: 'Caja' },
+  { ruta: '/inventario', nombre: 'Stock' },
+  { ruta: '/promos', nombre: 'Promos' },
+  { ruta: '/admin', nombre: 'Admin' },
+  { ruta: '/ajustes', nombre: 'Ajustes' },
 ]
 
-const SECCIONES = GRUPOS.flatMap((g) => g.secciones)
+const claseSeccion = ({ isActive }: { isActive: boolean }) =>
+  `flex min-h-10 items-center justify-center text-[13px] font-semibold transition ${isActive ? 'text-acento' : 'text-tinta-suave hover:text-tinta'}`
 
-const claseItem = (activo: boolean) =>
-  `flex h-10 items-center gap-2.5 rounded-xl px-2.5 text-sm ${activo ? 'bg-elevado font-bold text-tinta' : 'font-medium text-tinta-suave hover:bg-tarjeta hover:text-tinta'}`
-
-// Celular: barra de navegación abajo, al alcance del pulgar.
-// Tablet/PC (md en adelante): barra lateral fija a la izquierda.
+// Celular: nombre y secciones arriba, en palabras. Tablet/PC (md en adelante): riel angosto a la izquierda.
 export function AppLayout() {
   const necesitaClave = useNecesitaClave()
 
   return (
     <div className="flex h-full flex-col md:flex-row">
-      <nav aria-label="Secciones" className="hidden w-[216px] shrink-0 flex-col bg-lateral px-3.5 pt-5 pb-4 md:flex">
-        <div className="flex items-center gap-2.5 px-1 pb-3">
-          <img src="/logo.svg" alt="" className="h-[34px] w-[34px]" />
-          <span className="text-[17px] font-extrabold tracking-tight">Kioskardo</span>
+      <nav aria-label="Secciones" className="hidden w-[104px] shrink-0 flex-col items-center gap-6 overflow-y-auto pt-7 pb-5 md:flex">
+        <Link to="/" className="font-display text-[34px] leading-none italic [writing-mode:vertical-rl] rotate-180">
+          Kioskardo
+        </Link>
+        <div className="my-auto flex w-full flex-col">
+          {SECCIONES.map(({ ruta, nombre }) => (
+            <NavLink key={ruta} to={ruta} end={ruta === '/'} className={claseSeccion}>
+              {nombre}
+            </NavLink>
+          ))}
+          <a href="/pantalla" target="_blank" className="flex min-h-10 items-center justify-center text-[13px] font-semibold text-tenue hover:text-tinta">
+            Pantalla ↗
+          </a>
         </div>
-        {GRUPOS.map((grupo) => (
-          <div key={grupo.titulo} className="flex flex-col gap-0.5">
-            <p className="px-2.5 pt-3.5 pb-1.5 text-[11px] font-semibold text-apagado">{grupo.titulo}</p>
-            {grupo.secciones.map(({ ruta, nombre, Icono }) => (
-              <NavLink key={ruta} to={ruta} end={ruta === '/'} className={({ isActive }) => claseItem(isActive)}>
-                <Icono tamano={18} />
-                {nombre}
-              </NavLink>
-            ))}
-            {grupo.titulo === 'Otros' && (
-              <a href="/pantalla" target="_blank" className={claseItem(false)}>
-                <IconoPantalla tamano={18} />
-                Pantalla del cliente
-              </a>
-            )}
-          </div>
-        ))}
-        <div className="mt-auto flex flex-col gap-3 px-1">
+        <div className="flex w-full flex-col items-center gap-3 px-2 text-center">
+          <TurnoEnRiel />
           <EstadoConexion />
-          <IndicadorTurno />
         </div>
-      </nav>
-
-      <nav aria-label="Secciones" className="order-last flex shrink-0 bg-lateral pb-[env(safe-area-inset-bottom)] md:hidden">
-        {SECCIONES.map(({ ruta, nombre, Icono }) => (
-          <NavLink
-            key={ruta}
-            to={ruta}
-            end={ruta === '/'}
-            className={({ isActive }) => `flex flex-1 flex-col items-center gap-1 py-2 text-xs ${isActive ? 'font-bold text-tinta' : 'text-tenue'}`}
-          >
-            {({ isActive }) => (
-              <>
-                <span className={`flex h-7 w-12 items-center justify-center rounded-full ${isActive ? 'bg-acento text-fondo' : ''}`}>
-                  <Icono tamano={20} />
-                </span>
-                {nombre}
-              </>
-            )}
-          </NavLink>
-        ))}
       </nav>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-3 px-4 py-3 md:hidden">
-          <span className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
-            <img src="/logo.svg" alt="" className="h-7 w-7" />
-            Kioskardo
-          </span>
-          <span className="flex min-w-0 items-center gap-4">
-            <AtiendeCompacto />
-            <EstadoConexion />
-          </span>
+        <header className="shrink-0 px-4 pt-3 md:hidden">
+          <div className="flex items-baseline justify-between gap-3">
+            <Link to="/" className="font-display text-[28px] leading-none italic">
+              Kioskardo
+            </Link>
+            <span className="flex min-w-0 items-center gap-4">
+              <AtiendeCompacto />
+              <EstadoConexion />
+            </span>
+          </div>
+          <nav aria-label="Secciones" className="-mx-4 flex gap-5 overflow-x-auto px-4 [scrollbar-width:none]">
+            {SECCIONES.map(({ ruta, nombre }) => (
+              <NavLink key={ruta} to={ruta} end={ruta === '/'} className={claseSeccion}>
+                {nombre}
+              </NavLink>
+            ))}
+          </nav>
         </header>
         <AvisoDemo />
         {/* Sin padding: cada página decide el suyo (la venta usa todo el alto y ancho). */}

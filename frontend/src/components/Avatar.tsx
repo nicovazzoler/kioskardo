@@ -4,16 +4,15 @@ interface Props {
   id: string
   nombre: string
   tamano?: number
-  // Dentro de algo ya pintado con el color de la persona: si no, el círculo no se vería.
-  sobreSuColor?: boolean
 }
 
-export function Avatar({ id, nombre, tamano = 36, sobreSuColor = false }: Props) {
+// text-lateral y no text-fondo: adentro de un papel, fondo pasa a ser el color del papel.
+export function Avatar({ id, nombre, tamano = 36 }: Props) {
   return (
     <span
       aria-hidden="true"
       style={{ width: tamano, height: tamano, fontSize: tamano * 0.36 }}
-      className={`flex shrink-0 items-center justify-center rounded-full font-extrabold text-fondo ${sobreSuColor ? 'bg-black/12' : colorDePersona(id)}`}
+      className={`flex shrink-0 items-center justify-center rounded-full font-bold text-lateral ${colorDePersona(id)}`}
     >
       {iniciales(nombre)}
     </span>

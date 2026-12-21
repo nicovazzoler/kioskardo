@@ -8,7 +8,7 @@ export function EstadoSala({ estado, cajas }: { estado: EstadoVivo; cajas: numbe
         ? ['bg-error', 'Sin conexión']
         : cajas === 0
           ? ['bg-manteca', 'Esperando a la caja']
-          : ['bg-acento', 'Conectado a la caja']
+          : ['bg-ok', 'Conectado a la caja']
 
   return (
     <span className="flex shrink-0 items-center gap-1.5 text-xs text-tenue">

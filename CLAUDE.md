@@ -70,30 +70,32 @@ para funcionar sin conexión: si cambia una, hay que cambiar la otra.
 """
 ```
 
-## Identidad visual: "Viva y oscura"
+## Identidad visual: "Ticket de noche"
 
-El lienzo de referencia tiene todas las pantallas. Los colores y animaciones están en `frontend/src/index.css`: usar las clases, nunca un hex suelto.
+Un mostrador oscuro y, arriba, papeles: el ticket, el arqueo, el formulario abierto. El lienzo de referencia tiene todas las pantallas. Los colores, utilidades y animaciones están en `frontend/src/index.css`: usar las clases, nunca un hex suelto.
 
 Superficies y texto:
-- Fondo `bg-fondo`, menú `bg-lateral`, panel de la derecha `bg-panel`, tarjetas `bg-tarjeta`, controles `bg-elevado`.
+- Mostrador `bg-fondo`; `bg-tarjeta` y `bg-elevado` solo para un hover o un control. No hay recuadros: se separa con espacio, con renglones de puntos (`puntos`) o con un papel.
 - Texto `text-tinta`; secundario `text-tenue`; lo menos importante `text-apagado`.
-- No se separa con líneas: se separa con superficies de otro tono y espacio.
+- Lo que se está armando o editando va en `papel` (zigzag abajo incluido). Adentro del papel las mismas clases (`text-tinta`, `text-acento`, `text-ok`…) ya cambian a tinta oscura.
 
 Color:
-- Cada categoría tiene su color vivo (`lib/categorias.ts`) y cada persona el suyo (`lib/personas.ts`).
-- Sin elegir, un ítem va con su color al 12% de fondo (`suave`) y el texto del color. Elegido o en la venta, va pintado entero con texto `text-fondo`.
-- `acento` (menta) marca lo activo y lo que salió bien: vuelto, "En línea", la opción elegida.
+- `acento` (rojo) es lo activo o elegido: la opción con `onda`, la sección del menú, lo que está en la venta.
+- `ok` (verde) es lo que salió bien: vuelto, "En línea", guardado. Nunca para elegir.
+- `sello` es el botón de la acción principal: un solo sello por pantalla (Cobrar, Cerrar la caja). Si se apoya sobre un papel, el papel deja 56 px abajo (`pb-14`).
+- Categorías (`lib/categorias.ts`) y personas (`lib/personas.ts`) mantienen su color.
 
 Formas:
-- Botones y chips en píldora (`rounded-full`).
-- Tarjetas y mosaicos de 12 a 14 px de esquina; paneles grandes de 20 a 28 px.
-- El único botón relleno claro (`botonPrimario`) es la acción principal de la pantalla.
+- Opciones como palabras, no pastillas: `claseChip`, `claseSegmento`, `claseOpcion` (la elegida va con `onda`).
+- Acciones secundarias en texto (`accionChica`), pegadas a lo que modifican; nunca flotando solas.
+- Inputs con línea abajo (`claseInput`).
 
 Letra:
-- Archivo para todo; los montos y títulos en `font-extrabold` con `tracking-tight`.
-- IBM Plex Mono (`font-mono`) solo para códigos, horas y tickets.
-- Los números siempre tabulares (ya viene en el `body`).
+- Instrument Sans para el texto; Instrument Serif (`font-display`) para títulos, totales y opciones.
+- JetBrains Mono (`font-mono`) para precios en listas, códigos, horas, tickets y rótulos (`rotulo`).
+- Un monto nunca se corta con "…": si puede ser largo, `letraQueEntra` le achica la letra.
 
 Movimiento:
-- `animate-sube` para lo que aparece, `animate-entra` para una línea nueva, `animate-pop` para un resultado (vuelto, tilde) y `animate-pulso` cuando cambia un total.
+- `animate-sube` para lo que aparece, `animate-entra` para una línea nueva, `animate-pop` para un resultado (vuelto, tilde), `animate-pulso` cuando cambia un total y `animate-sella` cuando cae un sello.
 - Con "reducir movimiento" del sistema no se anima nada: ya está en `index.css`.
+- `Modal` se monta en `document.body`: adentro de un papel rotado, un `fixed` quedaría atrapado y heredaría la tinta del papel.
