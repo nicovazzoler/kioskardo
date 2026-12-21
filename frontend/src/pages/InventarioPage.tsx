@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState, type KeyboardEvent } from 'react'
+import { Link } from 'react-router'
 import { EscanerCamara } from '../components/EscanerCamara'
-import { IconoBuscar, IconoEscanear } from '../components/Iconos'
+import { IconoBuscar, IconoEscanear, IconoLista } from '../components/Iconos'
 import { FormularioProducto } from '../components/inventario/FormularioProducto'
 import { useEscaner } from '../hooks/useEscaner'
 import { useMediaQuery } from '../hooks/useMediaQuery'
@@ -91,6 +92,10 @@ export function InventarioPage() {
               Escanear
             </button>
           )}
+          <Link to="/inventario/lista" className="flex h-[42px] items-center gap-2 rounded-full border border-borde px-4 text-sm font-semibold hover:bg-tarjeta">
+            <IconoLista tamano={16} />
+            Lista del proveedor
+          </Link>
           <button onClick={() => setFormulario({ modo: 'nuevo' })} className={`${botonPrimario} h-[42px] px-[18px] text-sm`}>
             Nuevo producto
           </button>
