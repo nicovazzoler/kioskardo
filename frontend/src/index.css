@@ -47,7 +47,7 @@
   --font-display: "Instrument Serif", Georgia, serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
-  --animate-sube: sube 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-sube: sube 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-entra: entra 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-pop: pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
   --animate-sella: sella 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;

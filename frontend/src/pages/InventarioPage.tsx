@@ -11,7 +11,7 @@ import { formatearCantidad } from '../lib/cantidad'
 import { CATEGORIAS } from '../lib/categorias'
 import { db } from '../lib/db'
 import { formatearPesosCorto } from '../lib/dinero'
-import { accionChica, claseChip, letraQueEntra, rotulo } from '../lib/estilos'
+import { accionChica, claseChip, escalon, letraQueEntra, rotulo } from '../lib/estilos'
 import type { Categoria, Producto } from '../lib/modelos'
 import { buscarPorCodigo } from '../lib/productos'
 import { normalizar, pareceCodigoDeBarras } from '../lib/texto'
@@ -194,7 +194,7 @@ function FilaProducto({ producto, indice, elegido, alElegir }: { producto: Produ
   const margen = producto.costo && !producto.precio_libre ? Math.round(((producto.precio_venta - producto.costo) / producto.costo) * 100) : null
 
   return (
-    <li className={indice < 20 ? 'animate-sube' : undefined} style={indice < 20 ? { animationDelay: `${indice * 30}ms` } : undefined}>
+    <li className={indice < 20 ? 'animate-sube' : undefined} style={indice < 20 ? escalon(indice) : undefined}>
       <button
         onClick={alElegir}
         aria-current={elegido}

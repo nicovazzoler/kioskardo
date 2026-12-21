@@ -4,7 +4,7 @@ import { Campo } from '../components/Campos'
 import { ErrorApi } from '../lib/api'
 import { useConfig } from '../lib/config'
 import { cambiarBaja, crearLocal, listarLocalesDelSistema, type LocalDelSistema } from '../lib/cuenta'
-import { accionChica, botonPrimario, claseInput } from '../lib/estilos'
+import { accionChica, botonPrimario, claseInput, escalon } from '../lib/estilos'
 import { cuandoSeUso } from '../lib/fechas'
 
 // Panel para los emails de ADMIN_EMAILS: dar de alta locales e invitar a sus dueños.
@@ -118,7 +118,7 @@ function ListaLocales({ locales, alCambiarBaja }: PropsListaLocales) {
           {locales.map((local, indice) => (
             <li
               key={local.id}
-              style={{ animationDelay: `${Math.min(indice, 20) * 30}ms` }}
+              style={escalon(indice)}
               className={`grid animate-sube grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 rounded-lg px-3.5 py-3 hover:bg-elevado md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_60px_110px_130px] ${
                 local.de_baja_en ? 'text-apagado' : ''
               }`}
