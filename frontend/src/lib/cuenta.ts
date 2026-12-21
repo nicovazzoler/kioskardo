@@ -33,6 +33,11 @@ export function entrarConGoogle(credencial: string): Promise<Cuenta> {
   return pedirApi<Cuenta>('/cuenta/google', { method: 'POST', body: JSON.stringify({ credencial }) })
 }
 
+// Cada cuenta abre un local sola; el servidor devuelve 409 si ya tiene uno.
+export function abrirLocal(credencial: string, nombre: string, direccion: string | null): Promise<Cuenta> {
+  return pedirApi<Cuenta>('/cuenta/locales', { method: 'POST', body: JSON.stringify({ credencial, nombre, direccion }) })
+}
+
 export async function vincularDispositivo(credencial: string, kioskoId: string, nombre: string, uso: Uso): Promise<Dispositivo> {
   const { token, dispositivo } = await pedirApi<{ token: string; dispositivo: Dispositivo }>('/cuenta/dispositivos', {
     method: 'POST',

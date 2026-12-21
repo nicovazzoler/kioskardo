@@ -55,6 +55,38 @@ def test_una_credencial_que_no_verifica_da_401(anonimo):
     assert anonimo.post("/api/cuenta/google", json={"credencial": "trucha"}).status_code == 401
 
 
+def test_una_cuenta_abre_su_primer_local_y_queda_de_duenia(anonimo):
+    datos = {"credencial": "marcelo", "nombre": "  Kiosco   Lucho ", "direccion": ""}
+    respuesta = anonimo.post("/api/cuenta/locales", json=datos)
+    assert respuesta.status_code == 200, respuesta.text
+    [local] = respuesta.json()["locales"]
+    assert local["nombre"] == "Kiosco Lucho"
+    assert local["direccion"] is None
+    assert local["rol"] == "duenio"
+
+
+def test_el_segundo_local_lo_da_de_alta_el_admin(anonimo):
+    datos = {"credencial": "marcelo", "nombre": "Kiosco Lucho"}
+    assert anonimo.post("/api/cuenta/locales", json=datos).status_code == 200
+    otro = {**datos, "nombre": "Kiosco Lucho 2"}
+    assert anonimo.post("/api/cuenta/locales", json=otro).status_code == 409
+
+    for nombre in ("Prueba 1", "Prueba 2"):
+        del_admin = {"credencial": "admin", "nombre": nombre}
+        assert anonimo.post("/api/cuenta/locales", json=del_admin).status_code == 200
+
+
+def test_un_encargado_igual_puede_abrir_su_propio_local(anonimo):
+    local = crear_local(anonimo, credencial="dueno")
+    invitar = {"credencial": "dueno", "email": "marcelo@ejemplo.com"}
+    cliente_dueno, _ = vincular(anonimo, local, credencial="dueno")
+    assert cliente_dueno.post("/api/miembros/encargados", json=invitar).status_code == 200
+    anonimo.post("/api/cuenta/google", json={"credencial": "marcelo"})
+
+    abrir = {"credencial": "marcelo", "nombre": "El mío"}
+    assert anonimo.post("/api/cuenta/locales", json=abrir).status_code == 200
+
+
 def test_el_admin_da_de_alta_un_local_y_el_duenio_lo_ve_al_entrar(anonimo):
     datos = {"credencial": "admin", "nombre": "Kiosco Lucho", "email_duenio": "Marcelo@Ejemplo.com"}
     creado = anonimo.post("/api/sistema/locales", json=datos).json()

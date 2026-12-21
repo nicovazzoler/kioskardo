@@ -462,18 +462,22 @@ class CuentaLeer(BaseModel):
     admin: bool
 
 
-class LocalCrear(ConGoogle):
+class LocalAbrir(ConGoogle):
     nombre: str = Field(min_length=1, max_length=120)
     direccion: str | None = Field(default=None, max_length=200)
-    email_duenio: str = Field(min_length=3, max_length=320, pattern=PATRON_EMAIL)
 
     _nombre = field_validator("nombre")(sin_espacios_sobrantes)
-    _email = field_validator("email_duenio")(email_en_minusculas)
 
     @field_validator("direccion")
     @classmethod
     def vacio_es_none(cls, valor: str | None) -> str | None:
         return " ".join(valor.split()) or None if valor else None
+
+
+class LocalCrear(LocalAbrir):
+    email_duenio: str = Field(min_length=3, max_length=320, pattern=PATRON_EMAIL)
+
+    _email = field_validator("email_duenio")(email_en_minusculas)
 
 
 class MiembroLeer(BaseModel):
