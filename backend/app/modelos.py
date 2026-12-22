@@ -432,3 +432,16 @@ class Invitacion(Base):
     kiosko_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("kioskos.id"), primary_key=True)
     rol: Mapped[Rol] = mapped_column(columna_enum(Rol))
     creado_en: Mapped[datetime] = columna_creado_en()
+
+
+class SolicitudAlta(Base):
+    """Una cuenta que pidió abrir su local. El admin la da de alta o la descarta."""
+
+    __tablename__ = "solicitudes_alta"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    # Una por cuenta: si pide de nuevo, se actualiza la que ya estaba.
+    usuario_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("usuarios.id"), unique=True)
+    nombre: Mapped[str] = mapped_column(String(120))
+    direccion: Mapped[str | None] = mapped_column(String(200))
+    creado_en: Mapped[datetime] = columna_creado_en()

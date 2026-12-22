@@ -90,6 +90,7 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-sin-configurar}
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
       CONTACTO_EMAIL: ${CONTACTO_EMAIL:-}
+      ALTA_AUTOMATICA: ${ALTA_AUTOMATICA:-0}
     volumes:
       - socket_oficial:/var/run/postgresql
     networks: [oficial]

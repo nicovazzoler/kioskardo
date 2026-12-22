@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 
 from fastapi.testclient import TestClient
 
+from app.config import config
 from app.main import app
 from app.modelos import Dispositivo
 
@@ -48,6 +49,7 @@ def test_la_primera_vez_crea_el_usuario_sin_locales(anonimo):
         "usuario": {"nombre": "Marcelo", "email": "marcelo@ejemplo.com"},
         "locales": [],
         "admin": False,
+        "solicitud": None,
     }
 
 
@@ -55,36 +57,82 @@ def test_una_credencial_que_no_verifica_da_401(anonimo):
     assert anonimo.post("/api/cuenta/google", json={"credencial": "trucha"}).status_code == 401
 
 
-def test_una_cuenta_abre_su_primer_local_y_queda_de_duenia(anonimo):
-    datos = {"credencial": "marcelo", "nombre": "  Kiosco   Lucho ", "direccion": ""}
-    respuesta = anonimo.post("/api/cuenta/locales", json=datos)
+def pedir(cliente, credencial="marcelo", nombre="Kiosco Lucho", **otros):
+    datos = {"credencial": credencial, "nombre": nombre, **otros}
+    return cliente.post("/api/cuenta/solicitudes", json=datos)
+
+
+def solicitudes(cliente):
+    return cliente.post("/api/sistema/solicitudes/listar", json={"credencial": "admin"}).json()
+
+
+def test_pedir_un_local_no_lo_abre_hasta_que_lo_aprueba_el_admin(anonimo):
+    respuesta = pedir(anonimo, nombre="  Kiosco   Lucho ", direccion="")
     assert respuesta.status_code == 200, respuesta.text
-    [local] = respuesta.json()["locales"]
-    assert local["nombre"] == "Kiosco Lucho"
-    assert local["direccion"] is None
-    assert local["rol"] == "duenio"
+    cuenta = respuesta.json()
+    assert cuenta["locales"] == []
+    assert cuenta["solicitud"] == {"nombre": "Kiosco Lucho", "direccion": None}
+
+    [solicitud] = solicitudes(anonimo)
+    assert (solicitud["nombre"], solicitud["email"], solicitud["persona"]) == (
+        "Kiosco Lucho",
+        "marcelo@ejemplo.com",
+        "Marcelo",
+    )
+    aprobar = f"/api/sistema/solicitudes/{solicitud['id']}/aprobar"
+    local = anonimo.post(aprobar, json={"credencial": "admin"}).json()
+    assert local["duenios"] == ["marcelo@ejemplo.com"]
+
+    cuenta = anonimo.post("/api/cuenta/google", json={"credencial": "marcelo"}).json()
+    assert [(x["nombre"], x["rol"]) for x in cuenta["locales"]] == [("Kiosco Lucho", "duenio")]
+    assert cuenta["solicitud"] is None
+    assert solicitudes(anonimo) == []
 
 
-def test_el_segundo_local_lo_da_de_alta_el_admin(anonimo):
-    datos = {"credencial": "marcelo", "nombre": "Kiosco Lucho"}
-    assert anonimo.post("/api/cuenta/locales", json=datos).status_code == 200
-    otro = {**datos, "nombre": "Kiosco Lucho 2"}
-    assert anonimo.post("/api/cuenta/locales", json=otro).status_code == 409
-
-    for nombre in ("Prueba 1", "Prueba 2"):
-        del_admin = {"credencial": "admin", "nombre": nombre}
-        assert anonimo.post("/api/cuenta/locales", json=del_admin).status_code == 200
+def test_pedir_de_nuevo_actualiza_la_misma_solicitud(anonimo):
+    pedir(anonimo, nombre="Kiosco Lucho")
+    pedir(anonimo, nombre="Kiosco Lucho II")
+    assert [s["nombre"] for s in solicitudes(anonimo)] == ["Kiosco Lucho II"]
 
 
-def test_un_encargado_igual_puede_abrir_su_propio_local(anonimo):
+def test_descartar_borra_la_solicitud_sin_abrir_nada(anonimo):
+    pedir(anonimo)
+    [solicitud] = solicitudes(anonimo)
+    descartar = f"/api/sistema/solicitudes/{solicitud['id']}/descartar"
+    assert anonimo.post(descartar, json={"credencial": "admin"}).status_code == 204
+    cuenta = anonimo.post("/api/cuenta/google", json={"credencial": "marcelo"}).json()
+    assert (cuenta["locales"], cuenta["solicitud"]) == ([], None)
+
+
+def test_con_alta_automatica_el_local_se_abre_al_pedirlo(anonimo, monkeypatch):
+    monkeypatch.setattr(config, "alta_automatica", True)
+    cuenta = pedir(anonimo).json()
+    assert [(x["nombre"], x["rol"]) for x in cuenta["locales"]] == [("Kiosco Lucho", "duenio")]
+    assert cuenta["solicitud"] is None
+
+
+def test_quien_ya_tiene_un_local_no_puede_pedir_otro(anonimo):
+    crear_local(anonimo)
+    assert pedir(anonimo, nombre="Kiosco Lucho 2").status_code == 409
+    assert solicitudes(anonimo) == []
+
+
+def test_un_encargado_igual_puede_pedir_su_propio_local(anonimo):
     local = crear_local(anonimo, credencial="dueno")
-    invitar = {"credencial": "dueno", "email": "marcelo@ejemplo.com"}
     cliente_dueno, _ = vincular(anonimo, local, credencial="dueno")
+    invitar = {"credencial": "dueno", "email": "marcelo@ejemplo.com"}
     assert cliente_dueno.post("/api/miembros/encargados", json=invitar).status_code == 200
-    anonimo.post("/api/cuenta/google", json={"credencial": "marcelo"})
+    assert pedir(anonimo, nombre="El mío").json()["solicitud"]["nombre"] == "El mío"
 
-    abrir = {"credencial": "marcelo", "nombre": "El mío"}
-    assert anonimo.post("/api/cuenta/locales", json=abrir).status_code == 200
+
+def test_las_solicitudes_son_solo_para_los_admins(anonimo):
+    pedir(anonimo)
+    [solicitud] = solicitudes(anonimo)
+    ajeno = {"credencial": "marcelo"}
+    assert anonimo.post("/api/sistema/solicitudes/listar", json=ajeno).status_code == 403
+    for accion in ("aprobar", "descartar"):
+        url = f"/api/sistema/solicitudes/{solicitud['id']}/{accion}"
+        assert anonimo.post(url, json=ajeno).status_code == 403
 
 
 def test_el_admin_da_de_alta_un_local_y_el_duenio_lo_ve_al_entrar(anonimo):

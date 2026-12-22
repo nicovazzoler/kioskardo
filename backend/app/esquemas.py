@@ -455,11 +455,18 @@ class LocalLeer(BaseModel):
     dispositivos: int
 
 
+class SolicitudPropia(BaseModel):
+    nombre: str
+    direccion: str | None
+
+
 class CuentaLeer(BaseModel):
     usuario: UsuarioLeer
     locales: list[LocalLeer]
     # Entra al panel del sistema.
     admin: bool
+    # El local que pidió y el admin todavía no dio de alta.
+    solicitud: SolicitudPropia | None = None
 
 
 class LocalAbrir(ConGoogle):
@@ -494,6 +501,15 @@ class MiembroCambiar(ConGoogle):
     email: str = Field(min_length=3, max_length=320, pattern=PATRON_EMAIL)
 
     _email = field_validator("email")(email_en_minusculas)
+
+
+class SolicitudDelSistema(BaseModel):
+    id: uuid.UUID
+    nombre: str
+    direccion: str | None
+    email: str
+    persona: str
+    creado_en: datetime
 
 
 class LocalDelSistema(BaseModel):

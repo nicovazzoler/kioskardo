@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ErrorApi, extraerMensaje } from '../../lib/api'
-import { abrirLocal, entrarConGoogle, vincularDispositivo, type Cuenta } from '../../lib/cuenta'
+import { entrarConGoogle, pedirLocal, vincularDispositivo, type Cuenta } from '../../lib/cuenta'
 import { rutaDelUso, type Uso } from '../../lib/dispositivo'
 import { accionChica, botonPrimario, claseInput, rotulo } from '../../lib/estilos'
 import { cargarGoogle } from '../../lib/google'
@@ -46,9 +46,9 @@ export function EntrarConGoogle({ clientId, alUsarClave }: Props) {
       ) : (
         <ConCuenta cuenta={sesion.cuenta} alSalir={() => salir()}>
           {sesion.cuenta.locales.length === 0 ? (
-            <AbrirLocal
+            <PedirLocal
               {...sesion}
-              alAbrir={(cuenta) => setSesion({ ...sesion, cuenta })}
+              alResponder={(cuenta) => setSesion({ ...sesion, cuenta })}
               alVencer={() => salir('Pasó mucho tiempo desde que entraste. Entrá de nuevo.')}
             />
           ) : (
@@ -104,7 +104,7 @@ function PantallaEntrar({ clientId, alEntrar, error, alUsarClave }: { clientId: 
         <div className="animate-sube">
           <h1 className="font-display text-5xl leading-none md:text-[72px]">Entrá a tu kiosco</h1>
           <p className="mt-3.5 max-w-[420px] text-[17px] leading-normal text-tenue">
-            Con la cuenta de Google con la que te dieron de alta. Después la tablet sigue andando aunque se corte internet.
+            Con tu cuenta de Google. Si todavía no tenés local, lo pedís adentro. Después la tablet sigue andando aunque se corte internet.
           </p>
         </div>
         <div className="flex flex-col gap-3">
@@ -160,19 +160,20 @@ function ConCuenta({ cuenta, alSalir, children }: { cuenta: Cuenta; alSalir: () 
   )
 }
 
-function AbrirLocal({ credencial, cuenta, alAbrir, alVencer }: Sesion & { alAbrir: (cuenta: Cuenta) => void; alVencer: () => void }) {
-  const [nombre, setNombre] = useState('')
-  const [direccion, setDireccion] = useState('')
+// Sin locales: pide uno. El admin lo da de alta, salvo con ALTA_AUTOMATICA, que vuelve abierto.
+function PedirLocal({ credencial, cuenta, alResponder, alVencer }: Sesion & { alResponder: (cuenta: Cuenta) => void; alVencer: () => void }) {
+  const [nombre, setNombre] = useState(cuenta.solicitud?.nombre ?? '')
+  const [direccion, setDireccion] = useState(cuenta.solicitud?.direccion ?? '')
+  const [editando, setEditando] = useState(!cuenta.solicitud)
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const abrir = async (evento: FormEvent) => {
-    evento.preventDefault()
-    if (!nombre.trim()) return
+  const enviar = async (pedido: () => Promise<Cuenta>) => {
     setEnviando(true)
     setError(null)
     try {
-      alAbrir(await abrirLocal(credencial, nombre.trim(), direccion.trim() || null))
+      alResponder(await pedido())
+      setEditando(false)
     } catch (e) {
       if (e instanceof ErrorApi && e.status === 401) return alVencer()
       setError(e instanceof ErrorApi && e.status === 409 ? extraerMensaje(e) : 'No hay conexión con el servidor.')
@@ -181,10 +182,41 @@ function AbrirLocal({ credencial, cuenta, alAbrir, alVencer }: Sesion & { alAbri
     }
   }
 
+  const pedir = (evento: FormEvent) => {
+    evento.preventDefault()
+    if (nombre.trim()) enviar(() => pedirLocal(credencial, nombre.trim(), direccion.trim() || null))
+  }
+
+  if (cuenta.solicitud && !editando) {
+    return (
+      <div className="animate-sube space-y-8">
+        <div>
+          <h1 className="font-display text-[40px] leading-tight">Ya lo pediste</h1>
+          <p className="mt-1 text-tenue">
+            Cuando demos de alta <span className="font-semibold text-tinta">{cuenta.solicitud.nombre}</span>, aparece acá al entrar con{' '}
+            <span className="font-semibold text-tinta-suave">{cuenta.usuario.email}</span>.
+          </p>
+        </div>
+        <div className="space-y-3">
+          {error && <p className="text-sm text-error">{error}</p>}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <button type="button" onClick={() => enviar(() => entrarConGoogle(credencial))} disabled={enviando} className={`${botonPrimario} px-5 py-3`}>
+              {enviando ? 'Fijándome…' : 'Fijarme si ya está'}
+            </button>
+            <button type="button" onClick={() => setEditando(true)} className={accionChica}>
+              Cambiar los datos
+            </button>
+          </div>
+        </div>
+        <AlPanel admin={cuenta.admin} />
+      </div>
+    )
+  }
+
   return (
-    <form onSubmit={abrir} className="space-y-8">
+    <form onSubmit={pedir} className="space-y-8">
       <div>
-        <h1 className="font-display text-[40px] leading-tight">Abrí tu local</h1>
+        <h1 className="font-display text-[40px] leading-tight">Pedí tu local</h1>
         <p className="mt-1 text-tenue">
           Si ya te invitaron a uno, fijate que sea con este email: <span className="font-semibold text-tinta-suave">{cuenta.usuario.email}</span>.
         </p>
@@ -201,11 +233,18 @@ function AbrirLocal({ credencial, cuenta, alAbrir, alVencer }: Sesion & { alAbri
 
       <div className="space-y-3">
         {error && <p className="text-sm text-error">{error}</p>}
-        <button type="submit" disabled={!nombre.trim() || enviando} className={`${botonPrimario} w-full px-5 py-3 sm:w-auto`}>
-          {enviando ? 'Abriendo…' : 'Abrir el local'}
-        </button>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <button type="submit" disabled={!nombre.trim() || enviando} className={`${botonPrimario} w-full px-5 py-3 sm:w-auto`}>
+            {enviando ? 'Pidiendo…' : 'Pedir acceso'}
+          </button>
+          {cuenta.solicitud && (
+            <button type="button" onClick={() => setEditando(false)} className={accionChica}>
+              Dejarlo como estaba
+            </button>
+          )}
+        </div>
         <p className="text-sm text-tenue">
-          Al abrirlo aceptás los{' '}
+          Al pedirlo aceptás los{' '}
           <Link to="/terminos" className="underline underline-offset-4 hover:text-tinta">
             términos
           </Link>{' '}
@@ -217,12 +256,17 @@ function AbrirLocal({ credencial, cuenta, alAbrir, alVencer }: Sesion & { alAbri
         </p>
       </div>
 
-      {cuenta.admin && (
-        <Link to="/sistema" className={`${accionChica} text-acento!`}>
-          Ir al panel del sistema →
-        </Link>
-      )}
+      <AlPanel admin={cuenta.admin} />
     </form>
+  )
+}
+
+function AlPanel({ admin }: { admin: boolean }) {
+  if (!admin) return null
+  return (
+    <Link to="/sistema" className={`${accionChica} text-acento!`}>
+      Ir al panel del sistema →
+    </Link>
   )
 }
 
