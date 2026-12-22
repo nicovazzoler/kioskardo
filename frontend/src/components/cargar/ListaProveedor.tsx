@@ -5,7 +5,7 @@ import { ErrorArchivo, MAX_ARCHIVOS, prepararArchivos } from '../../lib/archivos
 import { conNombreRecordado, cruzar, proponer, type Par } from '../../lib/cruceLista'
 import { db } from '../../lib/db'
 import { centavosATexto, formatearPesosCorto, parsearPesos } from '../../lib/dinero'
-import { accionChica, claseChip, rotulo } from '../../lib/estilos'
+import { accionChica, claseChip, escalon, rotulo } from '../../lib/estilos'
 import { ErrorGemini, leerLista, useClaveGemini, type FilaLeida } from '../../lib/gemini'
 import type { Producto } from '../../lib/modelos'
 import { guardarProducto } from '../../lib/productos'
@@ -383,7 +383,7 @@ function FilaRevision({ par, costoNuevo, rara, textoPrecio, precio, marcada, ind
   return (
     <li
       className={`grid grid-cols-[auto_1fr] items-start gap-x-4 gap-y-3 py-4 transition sm:grid-cols-[auto_1fr_300px] ${marcada ? '' : 'text-tenue'} ${animada ? 'animate-sube' : ''}`}
-      style={animada ? { animationDelay: `${indice * 30}ms` } : undefined}
+      style={animada ? escalon(indice) : undefined}
     >
       <button
         type="button"

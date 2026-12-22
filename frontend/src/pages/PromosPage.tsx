@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { FormularioPromo } from '../components/FormularioPromo'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { db } from '../lib/db'
-import { accionChica, claseChip } from '../lib/estilos'
+import { accionChica, claseChip, escalon } from '../lib/estilos'
 import { diaYMes, hoyArgentina } from '../lib/fechas'
 import type { Producto, Promo } from '../lib/modelos'
 import { describirRegla, estaVigente, usePromos } from '../lib/promos'
@@ -113,7 +113,7 @@ interface FilaPromoProps {
 // Como un renglón de la carta que ve el cliente: nombre, puntos y la regla en rojo.
 function FilaPromo({ promo, productos, estado, indice, elegida, alElegir }: FilaPromoProps) {
   return (
-    <li className={indice < 20 ? 'animate-sube' : undefined} style={indice < 20 ? { animationDelay: `${indice * 30}ms` } : undefined}>
+    <li className={indice < 20 ? 'animate-sube' : undefined} style={indice < 20 ? escalon(indice) : undefined}>
       <button
         onClick={alElegir}
         aria-current={elegida}

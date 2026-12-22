@@ -1,6 +1,7 @@
 import type { Empleado } from '../../lib/modelos'
 import { Avatar } from '../Avatar'
 import { IconoTilde } from '../Iconos'
+import { escalon } from '../../lib/estilos'
 
 interface Props {
   empleados: Empleado[]
@@ -18,7 +19,7 @@ export function ElegirEmpleados({ empleados, elegidos, alCambiar, compacto = fal
       {empleados.map((empleado, indice) => {
         const elegido = elegidos.includes(empleado.id)
         return (
-          <li key={empleado.id} className="animate-sube" style={{ animationDelay: `${indice * 50}ms` }}>
+          <li key={empleado.id} className="animate-sube" style={escalon(indice)}>
             <button
               type="button"
               onClick={() => alternar(empleado.id)}

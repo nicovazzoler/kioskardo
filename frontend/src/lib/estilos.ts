@@ -38,3 +38,6 @@ export function claseSegmento(elegido: boolean) {
 export function letraQueEntra(texto: string, maximo: number, ancho: string, em = 0.5) {
   return { fontSize: `min(${maximo}px, calc(${ancho} / ${(texto.length * em).toFixed(2)}))` }
 }
+
+// Escalón de entrada de una fila de lista: tope de 150 ms en total, para que la pantalla se vea entera enseguida.
+export const escalon = (indice: number) => ({ animationDelay: `${Math.min(indice, 6) * 25}ms` })

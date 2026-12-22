@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useCajaAbierta } from '../../lib/cajas'
 import { guardarEmpleado, ponerPin, useEmpleados } from '../../lib/empleados'
-import { accionChica, claseInput, rotulo } from '../../lib/estilos'
+import { accionChica, claseInput, escalon, rotulo } from '../../lib/estilos'
 import type { Empleado } from '../../lib/modelos'
 import { normalizar } from '../../lib/texto'
 import { usePresencias } from '../../lib/turnos'
@@ -57,7 +57,7 @@ export function ListaEmpleados() {
             {activos.map((empleado, indice) => {
               const marcado = empleado.id === elegido?.id
               return (
-                <li key={empleado.id} className="animate-sube" style={{ animationDelay: `${indice * 40}ms` }}>
+                <li key={empleado.id} className="animate-sube" style={escalon(indice)}>
                   <button
                     onClick={() => elegir(empleado.id)}
                     aria-pressed={marcado}

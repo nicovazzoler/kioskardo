@@ -3,7 +3,7 @@ import { useAhora } from '../../hooks/useAhora'
 import { pedirApi } from '../../lib/api'
 import { formatearPesosCorto } from '../../lib/dinero'
 import { useEmpleados } from '../../lib/empleados'
-import { claseSegmento, letraQueEntra, rotulo } from '../../lib/estilos'
+import { claseSegmento, escalon, letraQueEntra, rotulo } from '../../lib/estilos'
 import { formatearDia, formatearDuracion, formatearHora, minutosEntre, periodos, type Periodo } from '../../lib/fechas'
 import type { CajaConResumen } from '../../lib/modelos'
 import { colorDePersona } from '../../lib/personas'
@@ -112,7 +112,7 @@ function ListaTurnos({ cajas, ahora, nombre }: PropsTabla) {
             <li
               key={caja.id}
               className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 -mx-2 rounded-lg px-2 py-2.5 text-sm hover:bg-elevado md:grid-cols-[90px_130px_80px_minmax(0,1fr)_130px_130px] ${indice < 20 ? 'animate-sube' : ''}`}
-              style={indice < 20 ? { animationDelay: `${indice * 25}ms` } : undefined}
+              style={indice < 20 ? escalon(indice) : undefined}
             >
               <span className="font-semibold">{formatearDia(caja.abierta_en)}</span>
               <span className="text-right font-mono text-xs text-tenue md:text-left">

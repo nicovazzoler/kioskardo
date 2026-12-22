@@ -1,6 +1,7 @@
 import { USOS, type Uso } from '../../lib/dispositivo'
 import { IconoTilde } from '../Iconos'
 import { ESTILO_USO } from './estiloUso'
+import { escalon } from '../../lib/estilos'
 
 interface Props {
   titulo: string
@@ -40,7 +41,7 @@ export function ElegirUso({ valor, alCambiar }: { valor: Uso; alCambiar: (uso: U
             type="button"
             aria-pressed={elegido}
             onClick={() => alCambiar(uso)}
-            style={{ animationDelay: `${indice * 40}ms` }}
+            style={escalon(indice)}
             className={`flex min-h-[140px] animate-sube flex-col items-start justify-between gap-3 rounded-[14px] p-3.5 text-left transition ${
               elegido ? 'bg-papel text-papel-tinta' : 'text-tinta hover:bg-elevado'
             }`}
