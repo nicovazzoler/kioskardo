@@ -10,10 +10,12 @@ import { ModalMonto } from '../components/venta/ModalMonto'
 import { ModalPeso } from '../components/venta/ModalPeso'
 import { ModalVarios } from '../components/venta/ModalVarios'
 import { PanelVenta } from '../components/venta/PanelVenta'
+import { ListaVirtual } from '../components/ListaVirtual'
 import { ElegirQuienAtiende } from '../components/turnos/ElegirQuienAtiende'
 import { Modal } from '../components/Modal'
 import { useCarrito, type ItemCarrito } from '../hooks/useCarrito'
 import { useEscaner } from '../hooks/useEscaner'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useVivo } from '../hooks/useVivo'
 import { elegirQuienAtiende, useAtiende } from '../lib/atiende'
 import { useCajaAbierta } from '../lib/cajas'
@@ -71,6 +73,8 @@ function PuntoDeVenta({ cajaId }: { cajaId: string }) {
   const [codigosDelCelu, setCodigosDelCelu] = useState<string[]>([])
   const procesandoDelCelu = useRef(false)
   const inputBusqueda = useRef<HTMLInputElement>(null)
+  const seccionProductos = useRef<HTMLElement>(null)
+  const dosColumnas = useMediaQuery('(min-width: 1280px)')
   const atiende = useAtiende(cajaId)
   const empleados = useEmpleados()
   const { enviar: enviarEnVivo } = useVivo('caja', (mensaje) => {
@@ -273,7 +277,7 @@ function PuntoDeVenta({ cajaId }: { cajaId: string }) {
           </div>
         </div>
 
-        <section className="min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-4 md:px-8">
+        <section ref={seccionProductos} className="min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-4 md:px-8">
           {buscando && (
             <p className={`${rotulo} pt-2 pb-1 text-tenue`}>
               {visibles.length} {visibles.length === 1 ? 'resultado' : 'resultados'}
@@ -284,17 +288,22 @@ function PuntoDeVenta({ cajaId }: { cajaId: string }) {
               {!buscando ? 'Todavía no hay productos en esta categoría.' : pareceCodigoDeBarras(busqueda) ? 'Enter para buscar ese código.' : 'Ningún producto coincide.'}
             </p>
           )}
-          <ul className="grid grid-cols-1 gap-x-10 xl:grid-cols-2">
-            {visibles.map((producto, indice) => (
+          <ListaVirtual
+            elementos={visibles}
+            contenedor={seccionProductos}
+            clave={(producto) => producto.id}
+            columnas={dosColumnas ? 2 : 1}
+            alturaEstimada={48}
+            claseFila="grid grid-cols-1 gap-x-10 xl:grid-cols-2"
+            renderizar={(producto, indice) => (
               <FilaProducto
-                key={producto.id}
                 destacada={buscando && indice === 0 && tienePunteroFino}
                 producto={producto}
                 linea={lineaPorProducto.get(producto.id)}
                 alAgregar={() => agregar(producto)}
               />
-            ))}
-          </ul>
+            )}
+          />
         </section>
 
         <div className="shrink-0 px-3 lg:hidden">
@@ -437,25 +446,23 @@ function FilaProducto({ producto, destacada = false, linea, alAgregar }: FilaPro
   const stock = etiquetaStock(producto)
 
   return (
-    <li>
-      <button
-        onClick={alAgregar}
-        aria-label={`Agregar ${producto.nombre}`}
-        className={`flex min-h-12 w-full items-baseline gap-2.5 rounded-lg py-2 text-left transition hover:text-acento ${destacada ? '-mx-2 bg-elevado px-2' : ''} ${linea ? 'text-acento' : ''}`}
-      >
-        <span className="flex min-w-0 shrink flex-col">
-          <span className={`break-words ${linea ? 'font-display text-[20px] leading-tight italic' : 'text-base'}`}>{producto.nombre}</span>
-          {stock.alerta && <span className="font-mono text-[11px] text-error">{stock.texto}</span>}
+    <button
+      onClick={alAgregar}
+      aria-label={`Agregar ${producto.nombre}`}
+      className={`flex min-h-12 w-full items-baseline gap-2.5 rounded-lg py-2 text-left transition hover:text-acento ${destacada ? '-mx-2 bg-elevado px-2' : ''} ${linea ? 'text-acento' : ''}`}
+    >
+      <span className="flex min-w-0 shrink flex-col">
+        <span className={`break-words ${linea ? 'font-display text-[20px] leading-tight italic' : 'text-base'}`}>{producto.nombre}</span>
+        {stock.alerta && <span className="font-mono text-[11px] text-error">{stock.texto}</span>}
+      </span>
+      <span aria-hidden="true" className="puntos" />
+      <span className="shrink-0 font-mono text-sm whitespace-nowrap">{etiquetaPrecio(producto)}</span>
+      {linea && (
+        <span key={linea.cantidad} className="flex h-8 w-8 shrink-0 -rotate-12 animate-sella items-center justify-center self-center rounded-full bg-sello font-mono text-[11px] font-semibold text-sello-tinta">
+          ×{linea.cantidad}
         </span>
-        <span aria-hidden="true" className="puntos" />
-        <span className="shrink-0 font-mono text-sm whitespace-nowrap">{etiquetaPrecio(producto)}</span>
-        {linea && (
-          <span key={linea.cantidad} className="flex h-8 w-8 shrink-0 -rotate-12 animate-sella items-center justify-center self-center rounded-full bg-sello font-mono text-[11px] font-semibold text-sello-tinta">
-            ×{linea.cantidad}
-          </span>
-        )}
-      </button>
-    </li>
+      )}
+    </button>
   )
 }
 
