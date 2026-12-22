@@ -19,6 +19,7 @@ from app.rutas import (
     productos,
     promos,
     sesion,
+    sincronizar,
     sistema,
     ventas,
     vivo,
@@ -44,6 +45,7 @@ app.include_router(productos.router, dependencies=protegida)
 app.include_router(promos.router, dependencies=protegida)
 app.include_router(cajas.router, dependencies=protegida)
 app.include_router(ventas.router, dependencies=protegida)
+app.include_router(sincronizar.router, dependencies=protegida)
 app.include_router(kioskos.router, dependencies=protegida)
 app.include_router(empleados.router, dependencies=protegida)
 app.include_router(dispositivos.router, dependencies=protegida)

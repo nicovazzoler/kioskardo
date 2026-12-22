@@ -1,5 +1,7 @@
+import type { EntityTable, IDType } from 'dexie'
 import { ErrorApi, extraerMensaje, pedirApi } from './api'
 import { db, type Pendiente } from './db'
+import { iguales } from './iguales'
 import type { Caja, Empleado, Kiosko, MovimientoCaja, Presencia, Producto, Promo, Venta } from './modelos'
 
 const INTERVALO_MS = 15_000
@@ -62,51 +64,66 @@ async function subirPendientes(): Promise<boolean> {
   return (await db.pendientes.filter((p) => !p.error).count()) > 0
 }
 
-async function bajarDatos() {
-  const [kiosko, productos, promos, empleados, caja] = await Promise.all([
-    pedirApi<Kiosko>('/kiosko'),
-    pedirApi<Producto[]>('/productos'),
-    pedirApi<Promo[]>('/promos'),
-    pedirApi<Empleado[]>('/empleados'),
-    pedirApi<Caja | null>('/cajas/abierta'),
-  ])
-  // Localmente se guardan solo las ventas, movimientos y presencias de la caja abierta.
-  const [ventas, movimientos, presencias] = caja
-    ? await Promise.all([
-        pedirApi<Venta[]>(`/cajas/${caja.id}/ventas`),
-        pedirApi<MovimientoCaja[]>(`/cajas/${caja.id}/movimientos`),
-        pedirApi<Presencia[]>(`/cajas/${caja.id}/presencias`),
-      ])
-    : [[], [], []]
+interface Sincronizacion {
+  hasta: string
+  productos_completos: boolean
+  ventas_completas: boolean
+  kiosko: Kiosko
+  productos: Producto[]
+  promos: Promo[]
+  empleados: Empleado[]
+  caja: Caja | null
+  ventas: Venta[]
+  movimientos: MovimientoCaja[]
+  presencias: Presencia[]
+}
 
-  const tablas = [db.kiosko, db.productos, db.promos, db.empleados, db.cajas, db.ventas, db.movimientosCaja, db.presencias, db.pendientes]
+const HASTA = 'sincronizado_hasta'
+
+async function bajarDatos() {
+  const [hasta, caja] = await Promise.all([db.meta.get(HASTA), db.cajas.toCollection().first()])
+  const parametros = new URLSearchParams()
+  if (hasta) parametros.set('desde', hasta.valor)
+  if (caja) parametros.set('caja', caja.id)
+  const datos = await pedirApi<Sincronizacion>(`/sincronizar?${parametros}`)
+
+  const tablas = [db.kiosko, db.productos, db.promos, db.empleados, db.cajas, db.ventas, db.movimientosCaja, db.presencias, db.pendientes, db.meta]
   await db.transaction('rw', tablas, async () => {
     // Si mientras bajaban los datos se hizo un cambio local, no se pisa: se baja en el próximo ciclo.
     if ((await db.pendientes.filter((p) => !p.error).count()) > 0) return
-    // Una sola fila: si el servidor contesta por otro kiosko, la anterior no tiene que quedar.
-    await db.kiosko.clear()
-    await db.kiosko.put(kiosko)
-    await db.productos.clear()
-    await db.productos.bulkPut(productos)
-    await db.promos.clear()
-    await db.promos.bulkPut(promos)
-    await db.empleados.clear()
-    await db.empleados.bulkPut(empleados)
+    await reemplazar(db.kiosko, [datos.kiosko])
+    await (datos.productos_completos ? reemplazar : actualizar)(db.productos, datos.productos)
+    await reemplazar(db.promos, datos.promos)
+    await reemplazar(db.empleados, datos.empleados)
     // Localmente solo interesa la caja abierta; si se cerró en otro dispositivo, desaparece.
-    await db.cajas.clear()
-    if (caja) await db.cajas.put(caja)
-    await db.ventas.clear()
-    await db.ventas.bulkPut(ventas)
-    await db.movimientosCaja.clear()
-    await db.movimientosCaja.bulkPut(movimientos)
-    await db.presencias.clear()
-    await db.presencias.bulkPut(presencias)
+    await reemplazar(db.cajas, datos.caja ? [datos.caja] : [])
+    await (datos.ventas_completas ? reemplazar : actualizar)(db.ventas, datos.ventas)
+    await reemplazar(db.movimientosCaja, datos.movimientos)
+    await reemplazar(db.presencias, datos.presencias)
+    await db.meta.put({ clave: HASTA, valor: datos.hasta })
   })
+}
+
+// Escribe solo las filas distintas de las que ya hay: si no cambió nada, las pantallas no se vuelven a dibujar.
+async function actualizar<T extends { id: string }>(tabla: EntityTable<T, 'id'>, filas: T[]) {
+  const actuales = await tabla.bulkGet(filas.map((fila) => fila.id as IDType<T, 'id'>))
+  const distintas = filas.filter((fila, i) => !iguales(actuales[i], fila))
+  if (distintas.length > 0) await tabla.bulkPut(distintas)
+}
+
+// Como actualizar, y además borra las filas que ya no vienen.
+async function reemplazar<T extends { id: string }>(tabla: EntityTable<T, 'id'>, filas: T[]) {
+  const vienen = new Set(filas.map((fila) => fila.id))
+  const sobran = (await tabla.toCollection().primaryKeys()).filter((id) => !vienen.has(id))
+  if (sobran.length > 0) await tabla.bulkDelete(sobran)
+  await actualizar(tabla, filas)
 }
 
 // Vuelve a traer el catálogo para deshacer lo que se había aplicado localmente.
 export async function descartarRechazados() {
   await db.pendientes.filter((p) => !!p.error).delete()
+  // Lo aplicado localmente no cambió en el servidor: sin borrar el "hasta" no volvería.
+  await db.meta.delete(HASTA)
   await sincronizar()
 }
 

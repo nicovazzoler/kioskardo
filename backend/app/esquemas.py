@@ -533,3 +533,21 @@ class DispositivoLeer(BaseModel):
 class DispositivoVinculado(BaseModel):
     token: str
     dispositivo: DispositivoLeer
+
+
+class Sincronizacion(BaseModel):
+    """Lo que un dispositivo guarda local. Productos y ventas traen solo lo que cambió, salvo con
+    `productos_completos` o `ventas_completas`; lo demás es poco y viene siempre entero.
+    """
+
+    hasta: datetime
+    productos_completos: bool
+    ventas_completas: bool
+    kiosko: KioskoLeer
+    productos: list[ProductoLeer]
+    promos: list[PromoLeer]
+    empleados: list[EmpleadoLeer]
+    caja: CajaLeer | None
+    ventas: list[VentaLeer]
+    movimientos: list[MovimientoCajaLeer]
+    presencias: list[PresenciaLeer]

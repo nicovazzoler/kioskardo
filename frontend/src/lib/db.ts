@@ -14,6 +14,12 @@ export interface Pendiente {
   error?: string
 }
 
+// Datos sueltos del dispositivo, como hasta cuándo sincronizó. Se borran con el resto al cambiar de local.
+export interface Meta {
+  clave: string
+  valor: string
+}
+
 export const db = new Dexie('kioskardo') as Dexie & {
   productos: EntityTable<Producto, 'id'>
   pendientes: EntityTable<Pendiente, 'seq'>
@@ -24,6 +30,7 @@ export const db = new Dexie('kioskardo') as Dexie & {
   empleados: EntityTable<Empleado, 'id'>
   presencias: EntityTable<Presencia, 'id'>
   promos: EntityTable<Promo, 'id'>
+  meta: EntityTable<Meta, 'clave'>
 }
 
 // Solo se declaran las columnas por las que se busca (índices), no todas.
@@ -72,3 +79,6 @@ db.version(8)
         producto.nombres_en_listas ??= []
       }),
   )
+db.version(9).stores({
+  meta: 'clave',
+})

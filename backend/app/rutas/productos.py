@@ -1,8 +1,9 @@
 import uuid
+from datetime import datetime
 from decimal import Decimal
 
 from fastapi import APIRouter, HTTPException, Query
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -37,15 +38,29 @@ def buscar_producto(sesion: Session, kiosko_id: uuid.UUID, producto_id: uuid.UUI
 
 @router.get("")
 def listar_productos(sesion: SesionDep, kiosko_id: KioskoIdDep) -> list[ProductoLeer]:
+    return productos_de(sesion, kiosko_id)
+
+
+def productos_de(
+    sesion: Session, kiosko_id: uuid.UUID, cambiados_desde: datetime | None = None
+) -> list[ProductoLeer]:
+    """Con `cambiados_desde`, solo los que se editaron o movieron stock desde entonces."""
     stock = func.coalesce(func.sum(MovimientoStock.cantidad), 0)
-    filas = sesion.execute(
+    consulta = (
         select(Producto, stock)
         .outerjoin(MovimientoStock, MovimientoStock.producto_id == Producto.id)
         .where(Producto.kiosko_id == kiosko_id)
         .group_by(Producto.id)
         .order_by(Producto.nombre)
-    ).all()
-    return [a_lectura(producto, stock) for producto, stock in filas]
+    )
+    if cambiados_desde is not None:
+        con_movimientos = select(MovimientoStock.producto_id).where(
+            MovimientoStock.kiosko_id == kiosko_id, MovimientoStock.creado_en >= cambiados_desde
+        )
+        consulta = consulta.where(
+            or_(Producto.actualizado_en >= cambiados_desde, Producto.id.in_(con_movimientos))
+        )
+    return [a_lectura(producto, stock) for producto, stock in sesion.execute(consulta).all()]
 
 
 @router.put("/{producto_id}")
