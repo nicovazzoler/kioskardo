@@ -1,5 +1,6 @@
-"""Entrar con Google y vincular este dispositivo. No llevan token: cada pedido trae la credencial
-de Google, que dura una hora. Los locales los da de alta el admin del sistema (rutas/sistema.py).
+"""Entrar con Google, abrir el primer local y vincular este dispositivo. No llevan token: cada
+pedido trae la credencial de Google, que dura una hora. Los demás locales los da de alta el admin
+del sistema (rutas/sistema.py).
 """
 
 import uuid
@@ -16,10 +17,11 @@ from app.esquemas import (
     DispositivoLeer,
     DispositivoVinculado,
     DispositivoVincular,
+    LocalAbrir,
     LocalLeer,
 )
 from app.kiosko import SesionDep
-from app.modelos import Dispositivo, Invitacion, Kiosko, Miembro, Usuario
+from app.modelos import Dispositivo, Invitacion, Kiosko, Miembro, Rol, Usuario
 
 router = APIRouter(prefix="/api/cuenta", tags=["cuenta"])
 
@@ -65,6 +67,26 @@ def locales_de(sesion: Session, usuario: Usuario) -> list[LocalLeer]:
 @router.post("/google")
 def entrar(datos: ConGoogle, sesion: SesionDep) -> CuentaLeer:
     usuario = usuario_de(sesion, datos.credencial)
+    sesion.commit()
+    return CuentaLeer(
+        usuario=usuario, locales=locales_de(sesion, usuario), admin=es_admin(usuario.email)
+    )
+
+
+@router.post("/locales")
+def abrir_local(datos: LocalAbrir, sesion: SesionDep) -> CuentaLeer:
+    """Cada cuenta abre un local sola; más, los da de alta el admin. Uno de baja también cuenta."""
+    usuario = usuario_de(sesion, datos.credencial)
+    propios = sesion.scalar(
+        select(func.count()).where(Miembro.usuario_id == usuario.id, Miembro.rol == Rol.DUENIO)
+    )
+    if propios and not es_admin(usuario.email):
+        raise HTTPException(409, "Tu cuenta ya tiene un local. Para abrir otro, escribinos.")
+
+    kiosko = Kiosko(nombre=datos.nombre, direccion=datos.direccion)
+    sesion.add(kiosko)
+    sesion.flush()
+    sesion.add(Miembro(usuario_id=usuario.id, kiosko_id=kiosko.id, rol=Rol.DUENIO))
     sesion.commit()
     return CuentaLeer(
         usuario=usuario, locales=locales_de(sesion, usuario), admin=es_admin(usuario.email)

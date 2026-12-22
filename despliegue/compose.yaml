@@ -1,7 +1,8 @@
 # Kioskardo en el servidor: la portada, la demo y la app oficial, con bases separadas.
 # En el VPS esta carpeta es /srv/kioskardo y el código va en codigo/. Lo copia
 # servidor/actualizar.sh cuando cambia main en GitHub, o subir.sh a mano desde la PC.
-# La oficial no arranca salvo que se la pida: docker compose --profile oficial up -d
+# La oficial no arranca salvo que el .env del VPS tenga COMPOSE_PROFILES=oficial: así también
+# la actualiza el despliegue automático, que corre "docker compose up" sin más.
 name: kioskardo
 
 x-comun: &comun
@@ -106,7 +107,7 @@ services:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
       - ./sitio:/usr/share/nginx/html:ro
       - ./codigo/frontend/public:/usr/share/nginx/iconos:ro
-    networks: [default, demo]
+    networks: [default, demo, oficial]
     depends_on:
       app-demo:
         condition: service_healthy

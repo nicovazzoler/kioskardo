@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { ErrorApi } from '../../lib/api'
-import { entrarConGoogle, vincularDispositivo, type Cuenta } from '../../lib/cuenta'
+import { ErrorApi, extraerMensaje } from '../../lib/api'
+import { abrirLocal, entrarConGoogle, vincularDispositivo, type Cuenta } from '../../lib/cuenta'
 import { rutaDelUso, type Uso } from '../../lib/dispositivo'
 import { accionChica, botonPrimario, claseInput, rotulo } from '../../lib/estilos'
 import { cargarGoogle } from '../../lib/google'
@@ -46,7 +46,11 @@ export function EntrarConGoogle({ clientId, alUsarClave }: Props) {
       ) : (
         <ConCuenta cuenta={sesion.cuenta} alSalir={() => salir()}>
           {sesion.cuenta.locales.length === 0 ? (
-            <SinLocales cuenta={sesion.cuenta} />
+            <AbrirLocal
+              {...sesion}
+              alAbrir={(cuenta) => setSesion({ ...sesion, cuenta })}
+              alVencer={() => salir('Pasó mucho tiempo desde que entraste. Entrá de nuevo.')}
+            />
           ) : (
             <ElegirLocal {...sesion} alVencer={() => salir('Pasó mucho tiempo desde que entraste. Entrá de nuevo.')} />
           )}
@@ -156,19 +160,69 @@ function ConCuenta({ cuenta, alSalir, children }: { cuenta: Cuenta; alSalir: () 
   )
 }
 
-function SinLocales({ cuenta }: { cuenta: Cuenta }) {
+function AbrirLocal({ credencial, cuenta, alAbrir, alVencer }: Sesion & { alAbrir: (cuenta: Cuenta) => void; alVencer: () => void }) {
+  const [nombre, setNombre] = useState('')
+  const [direccion, setDireccion] = useState('')
+  const [enviando, setEnviando] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const abrir = async (evento: FormEvent) => {
+    evento.preventDefault()
+    if (!nombre.trim()) return
+    setEnviando(true)
+    setError(null)
+    try {
+      alAbrir(await abrirLocal(credencial, nombre.trim(), direccion.trim() || null))
+    } catch (e) {
+      if (e instanceof ErrorApi && e.status === 401) return alVencer()
+      setError(e instanceof ErrorApi && e.status === 409 ? extraerMensaje(e) : 'No hay conexión con el servidor.')
+    } finally {
+      setEnviando(false)
+    }
+  }
+
   return (
-    <div className="space-y-4">
-      <h1 className="font-display text-[40px] leading-tight">Tu cuenta no tiene locales</h1>
-      <p className="text-tinta-suave">
-        Kioskardo se usa por invitación. Si ya te dieron el alta, fijate que sea con este email: <span className="font-semibold text-tinta">{cuenta.usuario.email}</span>.
-      </p>
+    <form onSubmit={abrir} className="space-y-8">
+      <div>
+        <h1 className="font-display text-[40px] leading-tight">Abrí tu local</h1>
+        <p className="mt-1 text-tenue">
+          Si ya te invitaron a uno, fijate que sea con este email: <span className="font-semibold text-tinta-suave">{cuenta.usuario.email}</span>.
+        </p>
+      </div>
+
+      <div className="space-y-5">
+        <Campo etiqueta="Nombre del local" ayuda="Sale arriba del ticket. Se cambia después en Admin.">
+          <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Kiosco de la esquina" maxLength={120} autoFocus className={claseInput()} />
+        </Campo>
+        <Campo etiqueta="Dirección (opcional)">
+          <input value={direccion} onChange={(e) => setDireccion(e.target.value)} maxLength={200} className={claseInput()} />
+        </Campo>
+      </div>
+
+      <div className="space-y-3">
+        {error && <p className="text-sm text-error">{error}</p>}
+        <button type="submit" disabled={!nombre.trim() || enviando} className={`${botonPrimario} w-full px-5 py-3 sm:w-auto`}>
+          {enviando ? 'Abriendo…' : 'Abrir el local'}
+        </button>
+        <p className="text-sm text-tenue">
+          Al abrirlo aceptás los{' '}
+          <Link to="/terminos" className="underline underline-offset-4 hover:text-tinta">
+            términos
+          </Link>{' '}
+          y la{' '}
+          <Link to="/privacidad" className="underline underline-offset-4 hover:text-tinta">
+            política de privacidad
+          </Link>
+          .
+        </p>
+      </div>
+
       {cuenta.admin && (
-        <Link to="/sistema" className="inline-block font-semibold text-acento hover:text-tinta">
+        <Link to="/sistema" className={`${accionChica} text-acento!`}>
           Ir al panel del sistema →
         </Link>
       )}
-    </div>
+    </form>
   )
 }
 
