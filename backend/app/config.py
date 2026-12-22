@@ -19,6 +19,8 @@ class Config(BaseSettings):
     admin_emails: str | None = None
     # Mail que muestran las páginas de privacidad y términos para consultas y pedidos de borrado.
     contacto_email: str | None = None
+    # Con esto los locales pedidos se abren en el momento; sin esto, los aprueba el admin.
+    alta_automatica: bool = False
     # Demo pública: no pide clave y vuelve a los datos de muestra al arrancar y cada noche.
     modo_demo: bool = False
     # Carpeta del frontend compilado (npm run build). Sin ella, el backend sirve solo la API.

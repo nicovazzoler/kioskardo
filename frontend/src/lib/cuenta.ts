@@ -14,6 +14,17 @@ export interface Cuenta {
   usuario: { nombre: string; email: string }
   locales: Local[]
   admin: boolean
+  // El local que pidió y todavía no se dio de alta.
+  solicitud: { nombre: string; direccion: string | null } | null
+}
+
+export interface SolicitudDelSistema {
+  id: string
+  nombre: string
+  direccion: string | null
+  email: string
+  persona: string
+  creado_en: string
 }
 
 export interface LocalDelSistema {
@@ -33,9 +44,9 @@ export function entrarConGoogle(credencial: string): Promise<Cuenta> {
   return pedirApi<Cuenta>('/cuenta/google', { method: 'POST', body: JSON.stringify({ credencial }) })
 }
 
-// Cada cuenta abre un local sola; el servidor devuelve 409 si ya tiene uno.
-export function abrirLocal(credencial: string, nombre: string, direccion: string | null): Promise<Cuenta> {
-  return pedirApi<Cuenta>('/cuenta/locales', { method: 'POST', body: JSON.stringify({ credencial, nombre, direccion }) })
+// Una solicitud por cuenta: pedir de nuevo la actualiza. 409 si ya tiene un local.
+export function pedirLocal(credencial: string, nombre: string, direccion: string | null): Promise<Cuenta> {
+  return pedirApi<Cuenta>('/cuenta/solicitudes', { method: 'POST', body: JSON.stringify({ credencial, nombre, direccion }) })
 }
 
 export async function vincularDispositivo(credencial: string, kioskoId: string, nombre: string, uso: Uso): Promise<Dispositivo> {
@@ -60,4 +71,16 @@ export function cambiarBaja(credencial: string, kioskoId: string, deBaja: boolea
     method: 'POST',
     body: JSON.stringify({ credencial }),
   })
+}
+
+export function listarSolicitudes(credencial: string): Promise<SolicitudDelSistema[]> {
+  return pedirApi<SolicitudDelSistema[]>('/sistema/solicitudes/listar', { method: 'POST', body: JSON.stringify({ credencial }) })
+}
+
+export function aprobarSolicitud(credencial: string, id: string): Promise<LocalDelSistema> {
+  return pedirApi<LocalDelSistema>(`/sistema/solicitudes/${id}/aprobar`, { method: 'POST', body: JSON.stringify({ credencial }) })
+}
+
+export function descartarSolicitud(credencial: string, id: string): Promise<void> {
+  return pedirApi<void>(`/sistema/solicitudes/${id}/descartar`, { method: 'POST', body: JSON.stringify({ credencial }) })
 }

@@ -1,5 +1,5 @@
-"""Panel del sistema: solo para los emails de ADMIN_EMAILS. Da de alta los locales con el email
-del dueño, que los ve apenas entra con Google.
+"""Panel del sistema: solo para los emails de ADMIN_EMAILS. Da de alta los locales que piden las
+cuentas, o los crea con el email del dueño, que los ve apenas entra con Google.
 """
 
 import uuid
@@ -10,10 +10,10 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import es_admin
-from app.esquemas import ConGoogle, LocalCrear, LocalDelSistema
+from app.esquemas import ConGoogle, LocalCrear, LocalDelSistema, SolicitudDelSistema
 from app.kiosko import SesionDep
-from app.modelos import Dispositivo, Invitacion, Kiosko, Miembro, Rol, Usuario
-from app.rutas.cuenta import usuario_de
+from app.modelos import Dispositivo, Invitacion, Kiosko, Miembro, Rol, SolicitudAlta, Usuario
+from app.rutas.cuenta import abrir_local, usuario_de
 
 router = APIRouter(prefix="/api/sistema", tags=["sistema"])
 
@@ -97,3 +97,50 @@ def reactivar(kiosko_id: uuid.UUID, datos: ConGoogle, sesion: SesionDep) -> Loca
     kiosko.de_baja_en = None
     sesion.commit()
     return describir(sesion, kiosko)
+
+
+@router.post("/solicitudes/listar")
+def listar_solicitudes(datos: ConGoogle, sesion: SesionDep) -> list[SolicitudDelSistema]:
+    exigir_admin(sesion, datos.credencial)
+    filas = sesion.execute(
+        select(SolicitudAlta, Usuario)
+        .join(Usuario, Usuario.id == SolicitudAlta.usuario_id)
+        .order_by(SolicitudAlta.creado_en)
+    ).all()
+    return [
+        SolicitudDelSistema(
+            id=solicitud.id,
+            nombre=solicitud.nombre,
+            direccion=solicitud.direccion,
+            email=usuario.email,
+            persona=usuario.nombre,
+            creado_en=solicitud.creado_en,
+        )
+        for solicitud, usuario in filas
+    ]
+
+
+def solicitud_del_sistema(sesion: Session, solicitud_id: uuid.UUID) -> SolicitudAlta:
+    solicitud = sesion.get(SolicitudAlta, solicitud_id)
+    if solicitud is None:
+        raise HTTPException(404, "Solicitud no encontrada")
+    return solicitud
+
+
+@router.post("/solicitudes/{solicitud_id}/aprobar")
+def aprobar_solicitud(
+    solicitud_id: uuid.UUID, datos: ConGoogle, sesion: SesionDep
+) -> LocalDelSistema:
+    exigir_admin(sesion, datos.credencial)
+    solicitud = solicitud_del_sistema(sesion, solicitud_id)
+    usuario = sesion.get(Usuario, solicitud.usuario_id)
+    kiosko = abrir_local(sesion, usuario, solicitud.nombre, solicitud.direccion)
+    sesion.commit()
+    return describir(sesion, kiosko)
+
+
+@router.post("/solicitudes/{solicitud_id}/descartar", status_code=204)
+def descartar_solicitud(solicitud_id: uuid.UUID, datos: ConGoogle, sesion: SesionDep) -> None:
+    exigir_admin(sesion, datos.credencial)
+    sesion.delete(solicitud_del_sistema(sesion, solicitud_id))
+    sesion.commit()

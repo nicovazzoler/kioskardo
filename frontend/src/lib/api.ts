@@ -20,6 +20,7 @@ export async function pedirApi<T>(ruta: string, opciones?: RequestInit): Promise
   if (!respuesta.ok) {
     throw new ErrorApi(respuesta.status, await respuesta.text())
   }
+  if (respuesta.status === 204) return undefined as T
   return respuesta.json() as Promise<T>
 }
 

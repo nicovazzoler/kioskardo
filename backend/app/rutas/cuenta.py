@@ -1,6 +1,6 @@
-"""Entrar con Google, abrir el primer local y vincular este dispositivo. No llevan token: cada
-pedido trae la credencial de Google, que dura una hora. Los demás locales los da de alta el admin
-del sistema (rutas/sistema.py).
+"""Entrar con Google, pedir el primer local y vincular este dispositivo. No llevan token: cada
+pedido trae la credencial de Google, que dura una hora. Los locales pedidos y los demás los da de
+alta el admin del sistema (rutas/sistema.py).
 """
 
 import uuid
@@ -9,7 +9,7 @@ from fastapi import APIRouter, HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.config import es_admin
+from app.config import config, es_admin
 from app.cuentas import nuevo_token_de_dispositivo, verificar_google
 from app.esquemas import (
     ConGoogle,
@@ -19,9 +19,10 @@ from app.esquemas import (
     DispositivoVincular,
     LocalAbrir,
     LocalLeer,
+    SolicitudPropia,
 )
 from app.kiosko import SesionDep
-from app.modelos import Dispositivo, Invitacion, Kiosko, Miembro, Rol, Usuario
+from app.modelos import Dispositivo, Invitacion, Kiosko, Miembro, Rol, SolicitudAlta, Usuario
 
 router = APIRouter(prefix="/api/cuenta", tags=["cuenta"])
 
@@ -64,18 +65,40 @@ def locales_de(sesion: Session, usuario: Usuario) -> list[LocalLeer]:
     ]
 
 
+def cuenta_de(sesion: Session, usuario: Usuario) -> CuentaLeer:
+    solicitud = sesion.scalar(select(SolicitudAlta).where(SolicitudAlta.usuario_id == usuario.id))
+    return CuentaLeer(
+        usuario=usuario,
+        locales=locales_de(sesion, usuario),
+        admin=es_admin(usuario.email),
+        solicitud=solicitud
+        and SolicitudPropia(nombre=solicitud.nombre, direccion=solicitud.direccion),
+    )
+
+
 @router.post("/google")
 def entrar(datos: ConGoogle, sesion: SesionDep) -> CuentaLeer:
     usuario = usuario_de(sesion, datos.credencial)
     sesion.commit()
-    return CuentaLeer(
-        usuario=usuario, locales=locales_de(sesion, usuario), admin=es_admin(usuario.email)
-    )
+    return cuenta_de(sesion, usuario)
 
 
-@router.post("/locales")
-def abrir_local(datos: LocalAbrir, sesion: SesionDep) -> CuentaLeer:
-    """Cada cuenta abre un local sola; más, los da de alta el admin. Uno de baja también cuenta."""
+def abrir_local(sesion: Session, usuario: Usuario, nombre: str, direccion: str | None) -> Kiosko:
+    """Crea el local con esa cuenta de dueña y borra su solicitud, si tenía."""
+    kiosko = Kiosko(nombre=nombre, direccion=direccion)
+    sesion.add(kiosko)
+    sesion.flush()
+    sesion.add(Miembro(usuario_id=usuario.id, kiosko_id=kiosko.id, rol=Rol.DUENIO))
+    solicitud = sesion.scalar(select(SolicitudAlta).where(SolicitudAlta.usuario_id == usuario.id))
+    if solicitud is not None:
+        sesion.delete(solicitud)
+    sesion.flush()
+    return kiosko
+
+
+@router.post("/solicitudes")
+def pedir_local(datos: LocalAbrir, sesion: SesionDep) -> CuentaLeer:
+    """Una cuenta pide su primer local; más, los da de alta el admin. Uno de baja también cuenta."""
     usuario = usuario_de(sesion, datos.credencial)
     propios = sesion.scalar(
         select(func.count()).where(Miembro.usuario_id == usuario.id, Miembro.rol == Rol.DUENIO)
@@ -83,14 +106,17 @@ def abrir_local(datos: LocalAbrir, sesion: SesionDep) -> CuentaLeer:
     if propios and not es_admin(usuario.email):
         raise HTTPException(409, "Tu cuenta ya tiene un local. Para abrir otro, escribinos.")
 
-    kiosko = Kiosko(nombre=datos.nombre, direccion=datos.direccion)
-    sesion.add(kiosko)
-    sesion.flush()
-    sesion.add(Miembro(usuario_id=usuario.id, kiosko_id=kiosko.id, rol=Rol.DUENIO))
+    if config.alta_automatica:
+        abrir_local(sesion, usuario, datos.nombre, datos.direccion)
+    else:
+        solicitud = sesion.scalar(
+            select(SolicitudAlta).where(SolicitudAlta.usuario_id == usuario.id)
+        ) or SolicitudAlta(usuario_id=usuario.id)
+        solicitud.nombre = datos.nombre
+        solicitud.direccion = datos.direccion
+        sesion.add(solicitud)
     sesion.commit()
-    return CuentaLeer(
-        usuario=usuario, locales=locales_de(sesion, usuario), admin=es_admin(usuario.email)
-    )
+    return cuenta_de(sesion, usuario)
 
 
 @router.post("/dispositivos")

@@ -3,21 +3,33 @@ import { BotonGoogle } from '../components/cuenta/BotonGoogle'
 import { Campo } from '../components/Campos'
 import { ErrorApi } from '../lib/api'
 import { useConfig } from '../lib/config'
-import { cambiarBaja, crearLocal, listarLocalesDelSistema, type LocalDelSistema } from '../lib/cuenta'
-import { accionChica, botonPrimario, claseInput, escalon } from '../lib/estilos'
-import { cuandoSeUso } from '../lib/fechas'
+import {
+  aprobarSolicitud,
+  cambiarBaja,
+  crearLocal,
+  descartarSolicitud,
+  listarLocalesDelSistema,
+  listarSolicitudes,
+  type LocalDelSistema,
+  type SolicitudDelSistema,
+} from '../lib/cuenta'
+import { accionChica, botonPrimario, claseInput, escalon, rotulo } from '../lib/estilos'
+import { cuandoFue, cuandoSeUso } from '../lib/fechas'
 
-// Panel para los emails de ADMIN_EMAILS: dar de alta locales e invitar a sus dueños.
+// Panel para los emails de ADMIN_EMAILS: dar de alta los locales pedidos, crear otros e invitar a sus dueños.
 export function SistemaPage() {
   const config = useConfig()
   const [credencial, setCredencial] = useState<string | null>(null)
   const [locales, setLocales] = useState<LocalDelSistema[] | null>(null)
+  const [solicitudes, setSolicitudes] = useState<SolicitudDelSistema[]>([])
   const [error, setError] = useState<string | null>(null)
 
   const entrar = async (nueva: string) => {
     setError(null)
     try {
-      setLocales(await listarLocalesDelSistema(nueva))
+      const [todos, pedidos] = await Promise.all([listarLocalesDelSistema(nueva), listarSolicitudes(nueva)])
+      setLocales(todos)
+      setSolicitudes(pedidos)
       setCredencial(nueva)
     } catch (e) {
       setError(mensajeDeError(e))
@@ -29,6 +41,11 @@ export function SistemaPage() {
     setError('Pasó mucho tiempo desde que entraste. Entrá de nuevo.')
   }
 
+  const fallo = (e: unknown) => {
+    if (e instanceof ErrorApi && e.status === 401) vencida()
+    else setError(mensajeDeError(e))
+  }
+
   return (
     <div className="flex min-h-full flex-col">
       <header className="flex items-center gap-3 px-4 py-4 md:px-7">
@@ -38,7 +55,26 @@ export function SistemaPage() {
       </header>
       {credencial && locales ? (
         <div className="flex flex-1 flex-col lg:flex-row">
-          <main className="flex min-w-0 flex-1 flex-col gap-5 px-4 pb-8 md:px-7">
+          <main className="flex min-w-0 flex-1 flex-col gap-10 px-4 pb-8 md:px-7">
+            {solicitudes.length > 0 && (
+              <Pedidos
+                solicitudes={solicitudes}
+                alResolver={async (solicitud, aprobar) => {
+                  setError(null)
+                  try {
+                    if (aprobar) {
+                      const local = await aprobarSolicitud(credencial, solicitud.id)
+                      setLocales([local, ...locales])
+                    } else {
+                      await descartarSolicitud(credencial, solicitud.id)
+                    }
+                    setSolicitudes(solicitudes.filter((s) => s.id !== solicitud.id))
+                  } catch (e) {
+                    fallo(e)
+                  }
+                }}
+              />
+            )}
             <ListaLocales
               locales={locales}
               alCambiarBaja={async (local) => {
@@ -47,8 +83,7 @@ export function SistemaPage() {
                   const nuevo = await cambiarBaja(credencial, local.id, !local.de_baja_en)
                   setLocales(locales.map((l) => (l.id === nuevo.id ? nuevo : l)))
                 } catch (e) {
-                  if (e instanceof ErrorApi && e.status === 401) vencida()
-                  else setError(mensajeDeError(e))
+                  fallo(e)
                 }
               }}
             />
@@ -62,7 +97,7 @@ export function SistemaPage() {
         <main className="flex flex-1 items-center justify-center p-6">
           <div className="flex w-full max-w-sm animate-sube flex-col items-center gap-5 text-center">
             <h1 className="font-display text-5xl leading-none">Panel del sistema</h1>
-            <p className="text-sm text-tenue">Para dar de alta locales e invitar a sus dueños.</p>
+            <p className="text-sm text-tenue">Para dar de alta los locales que piden y crear otros.</p>
             {config?.google_client_id ? (
               <BotonGoogle clientId={config.google_client_id} alEntrar={entrar} />
             ) : (
@@ -80,6 +115,55 @@ function mensajeDeError(e: unknown): string {
   if (e instanceof ErrorApi && e.status === 403) return 'Esta cuenta no es admin del sistema.'
   if (e instanceof ErrorApi && e.status === 401) return 'Google no confirmó la cuenta. Probá de nuevo.'
   return 'No hay conexión con el servidor.'
+}
+
+interface PropsPedidos {
+  solicitudes: SolicitudDelSistema[]
+  alResolver: (solicitud: SolicitudDelSistema, aprobar: boolean) => Promise<void>
+}
+
+function Pedidos({ solicitudes, alResolver }: PropsPedidos) {
+  const [resolviendo, setResolviendo] = useState<string | null>(null)
+
+  const resolver = async (solicitud: SolicitudDelSistema, aprobar: boolean) => {
+    setResolviendo(solicitud.id)
+    await alResolver(solicitud, aprobar)
+    setResolviendo(null)
+  }
+
+  return (
+    <section className="flex flex-col gap-3">
+      <div>
+        <h1 className="font-display text-[34px] leading-tight">
+          Pedidos <span className="text-acento">{solicitudes.length}</span>
+        </h1>
+        <p className="text-sm text-tenue">Cuentas que pidieron abrir su local</p>
+      </div>
+      <ul className="flex flex-col gap-1">
+        {solicitudes.map((solicitud) => (
+          <li key={solicitud.id} className="flex animate-entra flex-wrap items-center gap-x-6 gap-y-1 rounded-lg px-3.5 py-3 hover:bg-elevado">
+            <span className="min-w-0 flex-1 basis-60">
+              <span className="block truncate font-display text-[22px] leading-tight">{solicitud.nombre}</span>
+              {solicitud.direccion && <span className="block truncate text-sm text-tenue">{solicitud.direccion}</span>}
+            </span>
+            <span className="min-w-0 flex-1 basis-60 text-sm">
+              <span className="block truncate">{solicitud.persona}</span>
+              <span className="block truncate text-tenue">{solicitud.email}</span>
+            </span>
+            <span className={`${rotulo} text-apagado`}>{cuandoFue(solicitud.creado_en)}</span>
+            <span className="flex gap-5 text-sm whitespace-nowrap">
+              <button onClick={() => void resolver(solicitud, false)} disabled={resolviendo === solicitud.id} className={accionChica}>
+                Descartar
+              </button>
+              <button onClick={() => void resolver(solicitud, true)} disabled={resolviendo === solicitud.id} className={`${accionChica} text-acento!`}>
+                Dar de alta
+              </button>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
 }
 
 interface PropsListaLocales {
