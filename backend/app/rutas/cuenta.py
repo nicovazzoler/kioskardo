@@ -5,10 +5,11 @@ alta el admin del sistema (rutas/sistema.py).
 
 import uuid
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, BackgroundTasks, HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.avisos import avisar_pedido
 from app.config import config, es_admin
 from app.cuentas import nuevo_token_de_dispositivo, verificar_google
 from app.esquemas import (
@@ -97,7 +98,7 @@ def abrir_local(sesion: Session, usuario: Usuario, nombre: str, direccion: str |
 
 
 @router.post("/solicitudes")
-def pedir_local(datos: LocalAbrir, sesion: SesionDep) -> CuentaLeer:
+def pedir_local(datos: LocalAbrir, sesion: SesionDep, tareas: BackgroundTasks) -> CuentaLeer:
     """Una cuenta pide su primer local; más, los da de alta el admin. Uno de baja también cuenta."""
     usuario = usuario_de(sesion, datos.credencial)
     propios = sesion.scalar(
@@ -111,10 +112,14 @@ def pedir_local(datos: LocalAbrir, sesion: SesionDep) -> CuentaLeer:
     else:
         solicitud = sesion.scalar(
             select(SolicitudAlta).where(SolicitudAlta.usuario_id == usuario.id)
-        ) or SolicitudAlta(usuario_id=usuario.id)
+        )
+        if solicitud is None:
+            pendientes = sesion.scalar(select(func.count()).select_from(SolicitudAlta)) + 1
+            tareas.add_task(avisar_pedido, datos.nombre, pendientes)
+            solicitud = SolicitudAlta(usuario_id=usuario.id)
+            sesion.add(solicitud)
         solicitud.nombre = datos.nombre
         solicitud.direccion = datos.direccion
-        sesion.add(solicitud)
     sesion.commit()
     return cuenta_de(sesion, usuario)
 

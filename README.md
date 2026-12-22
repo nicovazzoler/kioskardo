@@ -134,6 +134,8 @@ el frontend compilado. Backups: [backup/LEEME.md](backup/LEEME.md).
 | `GOOGLE_CLIENT_ID` | ID de cliente OAuth (tipo "Aplicación web") de Google Cloud. Activa el ingreso con Google |
 | `ADMIN_EMAILS` | emails de Google, separados por coma, que entran a `/sistema` para dar de alta los locales pedidos y crear otros |
 | `ALTA_AUTOMATICA` | `1` para que el local pedido se abra en el momento, sin pasar por `/sistema` |
+| `TELEGRAM_TOKEN` | token del bot de Telegram (lo da @BotFather) que avisa cada pedido de alta. Es secreto: solo en el `.env` |
+| `TELEGRAM_CHAT_ID` | chat al que llegan esos avisos (ver abajo cómo sacarlo) |
 | `CONTACTO_EMAIL` | mail de contacto que muestran `/privacidad` y `/terminos`, y donde se piden los borrados |
 | `CLAVE_ACCESO` | clave única del kiosco, alternativa a Google para un solo local |
 | `MODO_DEMO` | `1` para la demo pública: sin ingreso, con los datos de muestra al arrancar y todas las noches a las 05:00 (hora argentina). Código de admin fijo: 1234 |
@@ -142,6 +144,14 @@ el frontend compilado. Backups: [backup/LEEME.md](backup/LEEME.md).
 Fuera de la demo y con una base que no es local, hace falta `GOOGLE_CLIENT_ID` o `CLAVE_ACCESO`. Sin ninguna de las dos, la API no pide ingreso: sirve para desarrollar.
 
 En Google Cloud, el cliente OAuth necesita la URL de la app en "Orígenes autorizados de JavaScript".
+
+Aviso de pedidos por Telegram:
+
+1. En Telegram, hablarle a @BotFather, mandar `/newbot` y copiar el token que da → `TELEGRAM_TOKEN`.
+2. Mandarle cualquier mensaje al bot nuevo.
+3. Abrir `https://api.telegram.org/bot<TOKEN>/getUpdates`: el número en `"chat":{"id":…}` → `TELEGRAM_CHAT_ID`.
+
+El aviso dice solo el nombre del local y cuántos pedidos hay; quién lo pidió se ve en `/sistema`.
 
 ## Comandos útiles
 

@@ -91,6 +91,8 @@ services:
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
       CONTACTO_EMAIL: ${CONTACTO_EMAIL:-}
       ALTA_AUTOMATICA: ${ALTA_AUTOMATICA:-0}
+      TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
     volumes:
       - socket_oficial:/var/run/postgresql
     networks: [oficial]
