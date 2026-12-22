@@ -247,6 +247,7 @@ def vaciar_datos(sesion: Session, kiosko_id: uuid.UUID) -> None:
     # Los productos de cada promo se borran con la promo (ondelete CASCADE).
     for modelo in (Venta, MovimientoCaja, Presencia, Caja, Empleado, Promo, Producto):
         sesion.execute(delete(modelo).where(modelo.kiosko_id == kiosko_id))
+    sesion.get(Kiosko, kiosko_id).datos_vaciados_en = func.now()
     sesion.flush()
 
 

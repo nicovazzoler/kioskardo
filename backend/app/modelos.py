@@ -118,6 +118,8 @@ class Kiosko(Base):
     creado_en: Mapped[datetime] = columna_creado_en()
     # De baja no se borra: los datos quedan y se puede reactivar desde el panel del sistema.
     de_baja_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Lo pone vaciar_datos: los dispositivos que sincronizaron antes tienen que bajar todo de nuevo.
+    datos_vaciados_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Empleado(Base):
@@ -177,6 +179,7 @@ class MovimientoStock(Base):
     """El stock de un producto es la suma de sus movimientos: +24 compra, -2 venta, etc."""
 
     __tablename__ = "movimientos_stock"
+    __table_args__ = (Index("ix_movimientos_stock_kiosko_fecha", "kiosko_id", "creado_en"),)
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     kiosko_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("kioskos.id"))
@@ -289,6 +292,11 @@ class Venta(Base):
     total: Mapped[int] = mapped_column(BigInteger)
     anulada: Mapped[bool] = mapped_column(default=False)
     creado_en: Mapped[datetime] = columna_creado_en()
+    # creado_en lo manda el dispositivo (la hora en que se vendió); este es el del servidor, para
+    # que la sincronización traiga las ventas nuevas y las anuladas desde la última vez.
+    actualizado_en: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
 
     items: Mapped[list["VentaItem"]] = relationship(
         back_populates="venta", cascade="all, delete-orphan"
