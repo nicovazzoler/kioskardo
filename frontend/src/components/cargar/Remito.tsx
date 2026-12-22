@@ -3,12 +3,13 @@ import { useState, type KeyboardEvent } from 'react'
 import { Link } from 'react-router'
 import { useConCodigo } from '../../hooks/useConCodigo'
 import { useEscaner } from '../../hooks/useEscaner'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { formatearCantidad } from '../../lib/cantidad'
 import { db } from '../../lib/db'
 import { centavosATexto, formatearPesosCorto } from '../../lib/dinero'
-import { accionChica, letraQueEntra } from '../../lib/estilos'
+import { accionChica, escalon, letraQueEntra, rotulo } from '../../lib/estilos'
 import type { Producto } from '../../lib/modelos'
-import { buscarPorCodigo, guardarProducto, moverStock } from '../../lib/productos'
+import { buscarPorCodigo, guardarProducto, moverStock, tieneStockBajo } from '../../lib/productos'
 import { leerLinea, nuevaLinea, totalRemito, type LineaRemito } from '../../lib/remito'
 import { normalizar, pareceCodigoDeBarras } from '../../lib/texto'
 import { InputPesos } from '../Campos'
@@ -21,6 +22,7 @@ export function Remito() {
   const [cargados, setCargados] = useState<number | null>(null)
   const [guardando, setGuardando] = useState(false)
   const { conCodigo, modalCodigo } = useConCodigo()
+  const enPc = useMediaQuery('(min-width: 1024px)')
   const productos = useLiveQuery(() => db.productos.filter((p) => p.activo && !p.precio_libre).toArray(), []) ?? []
 
   const texto = normalizar(busqueda)
@@ -91,46 +93,50 @@ export function Remito() {
   if (cargados !== null) return <Cargado cantidad={cargados} alSeguir={() => setCargados(null)} />
 
   return (
-    <div className="flex flex-col gap-6">
-      <p className="text-sm text-tenue">Escaneá o buscá lo que llegó, poné cuánto entró y, si cambió, el costo. Suma al stock.</p>
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-start lg:gap-12">
+      <div className="flex flex-col gap-6 lg:sticky lg:top-0">
+        <p className="text-sm text-tenue">Escaneá o buscá lo que llegó, poné cuánto entró y, si cambió, el costo. Suma al stock.</p>
 
-      <div className="relative">
-        <input
-          type="search"
-          autoFocus
-          value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
-          onKeyDown={alPresionar}
-          placeholder="¿Qué llegó?"
-          aria-label="Buscar producto o escanear un código"
-          className="w-full border-b-2 border-linea bg-transparent pb-1 font-display text-[36px] leading-tight outline-none placeholder:text-apagado focus:border-tinta md:text-[44px]"
-        />
-        {coincidencias.length > 0 && (
-          <ul className="absolute inset-x-0 top-full z-10 mt-1 rounded-xl bg-elevado py-1 shadow-xl shadow-black/50">
-            {coincidencias.map((producto) => (
-              <li key={producto.id}>
-                <button type="button" onClick={() => agregar(producto)} className="flex min-h-11 w-full items-baseline gap-2.5 px-4 py-2 text-left hover:text-acento">
-                  <span className="min-w-0 shrink break-words">{producto.nombre}</span>
-                  <span aria-hidden="true" className="puntos" />
-                  <span className="shrink-0 font-mono text-sm text-tenue">quedan {formatearCantidad(producto.stock, producto.unidad)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+        <div className="relative">
+          <input
+            type="search"
+            autoFocus
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+            onKeyDown={alPresionar}
+            placeholder="¿Qué llegó?"
+            aria-label="Buscar producto o escanear un código"
+            className="w-full border-b-2 border-linea bg-transparent pb-1 font-display text-[36px] leading-tight outline-none placeholder:text-apagado focus:border-tinta md:text-[44px]"
+          />
+          {coincidencias.length > 0 && (
+            <ul className="absolute inset-x-0 top-full z-10 mt-1 rounded-xl bg-elevado py-1 shadow-xl shadow-black/50">
+              {coincidencias.map((producto) => (
+                <li key={producto.id}>
+                  <button type="button" onClick={() => agregar(producto)} className="flex min-h-11 w-full items-baseline gap-2.5 px-4 py-2 text-left hover:text-acento">
+                    <span className="min-w-0 shrink break-words">{producto.nombre}</span>
+                    <span aria-hidden="true" className="puntos" />
+                    <span className="shrink-0 font-mono text-sm text-tenue">quedan {formatearCantidad(producto.stock, producto.unidad)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        {aviso && <p className="-mt-3 animate-sacude text-sm text-error">{aviso}</p>}
+        {enPc && <ParaReponer productos={productos} enRemito={new Set(lineas.map((l) => l.producto.id))} alAgregar={agregar} />}
       </div>
-      {aviso && <p className="-mt-3 animate-sacude text-sm text-error">{aviso}</p>}
 
-      {lineas.length > 0 && (
+      {(lineas.length > 0 || enPc) && (
         <div className="flex flex-col">
-          <section aria-label="Remito" className="papel flex -rotate-[0.6deg] flex-col px-5 pt-5 pb-16 md:px-7">
+          <section aria-label="Remito" className="@container papel flex -rotate-[0.6deg] flex-col px-5 pt-5 pb-16 md:px-7">
             <h2 className="text-center font-mono text-[13px] font-semibold tracking-[0.12em]">REMITO</h2>
-            <div className="mt-3 hidden grid-cols-[1fr_88px_140px_140px_32px] gap-3 border-b-2 border-dashed border-linea pb-1.5 font-mono text-[11px] tracking-[0.08em] text-tenue md:grid">
+            <div className="mt-3 hidden grid-cols-[1fr_72px_120px_120px_32px] gap-3 border-b-2 border-dashed border-linea pb-1.5 font-mono text-[11px] tracking-[0.08em] text-tenue @xl:grid">
               <span>PRODUCTO</span>
               <span>ENTRARON</span>
               <span>COSTO C/U</span>
               <span>PRECIO</span>
             </div>
+            {lineas.length === 0 && <p className="py-16 text-center text-sm text-tenue">Escaneá o buscá lo que llegó y aparece acá.</p>}
             <ul className="flex flex-col">
               {lineas.map((linea, i) => (
                 <FilaRemito
@@ -177,17 +183,17 @@ function FilaRemito({ linea, leida, alCambiar, alSacar }: FilaRemitoProps) {
   const cantidadMala = leida.cantidad === null || leida.cantidad <= 0
 
   return (
-    <li className="grid animate-entra grid-cols-[1fr_32px] items-start gap-x-3 gap-y-2 border-b border-dotted border-linea py-3 md:grid-cols-[1fr_88px_140px_140px_32px] md:items-center">
+    <li className="grid animate-entra grid-cols-[1fr_32px] items-start gap-x-3 gap-y-2 border-b border-dotted border-linea py-3 @xl:grid-cols-[1fr_72px_120px_120px_32px] @xl:items-center">
       <div className="col-start-1 row-start-1 min-w-0">
         <p className="font-semibold break-words">{producto.nombre}</p>
         <p className="font-mono text-xs text-tenue">quedan {formatearCantidad(producto.stock, producto.unidad)}</p>
       </div>
-      <button type="button" onClick={alSacar} aria-label={`Sacar ${producto.nombre}`} className="col-start-2 row-start-1 flex h-8 w-8 items-center justify-center rounded-full text-lg text-tenue hover:bg-elevado hover:text-tinta md:col-start-5">
+      <button type="button" onClick={alSacar} aria-label={`Sacar ${producto.nombre}`} className="col-start-2 row-start-1 flex h-8 w-8 items-center justify-center rounded-full text-lg text-tenue hover:bg-elevado hover:text-tinta @xl:col-start-5">
         ×
       </button>
-      <div className="col-span-2 grid grid-cols-3 gap-3 md:col-span-3 md:col-start-2 md:row-start-1">
+      <div className="col-span-2 grid grid-cols-3 gap-3 @xl:col-span-3 @xl:col-start-2 @xl:row-start-1">
         <label className="flex flex-col">
-          <span className="font-mono text-[10px] tracking-[0.08em] text-tenue md:sr-only">ENTRARON</span>
+          <span className="font-mono text-[10px] tracking-[0.08em] text-tenue @xl:sr-only">ENTRARON</span>
           <input
             value={linea.cantidad}
             onChange={(e) => alCambiar({ cantidad: e.target.value })}
@@ -197,7 +203,7 @@ function FilaRemito({ linea, leida, alCambiar, alSacar }: FilaRemitoProps) {
           />
         </label>
         <label className="flex flex-col">
-          <span className="font-mono text-[10px] tracking-[0.08em] text-tenue md:sr-only">COSTO C/U</span>
+          <span className="font-mono text-[10px] tracking-[0.08em] text-tenue @xl:sr-only">COSTO C/U</span>
           <InputPesos
             valor={linea.costo}
             alCambiar={(costo) => alCambiar({ costo, precio: null })}
@@ -208,7 +214,7 @@ function FilaRemito({ linea, leida, alCambiar, alSacar }: FilaRemitoProps) {
           />
         </label>
         <label className="flex flex-col">
-          <span className="font-mono text-[10px] tracking-[0.08em] text-tenue md:sr-only">PRECIO</span>
+          <span className="font-mono text-[10px] tracking-[0.08em] text-tenue @xl:sr-only">PRECIO</span>
           {leida.cambiaCosto || linea.precio !== null ? (
             <InputPesos
               valor={textoPrecio}
@@ -224,6 +230,39 @@ function FilaRemito({ linea, leida, alCambiar, alSacar }: FilaRemitoProps) {
         </label>
       </div>
     </li>
+  )
+}
+
+// Lo que está por acabarse, para sumarlo al remito sin buscarlo.
+function ParaReponer({ productos, enRemito, alAgregar }: { productos: Producto[]; enRemito: Set<string>; alAgregar: (producto: Producto) => void }) {
+  const bajos = productos.filter(tieneStockBajo).sort((a, b) => a.stock - b.stock)
+  return (
+    <section aria-label="Para reponer" className="flex flex-col gap-1">
+      <h2 className={`${rotulo} text-tenue`}>
+        Para reponer <span className="text-apagado">{bajos.length}</span>
+      </h2>
+      {bajos.length === 0 ? (
+        <p className="text-sm text-apagado">Nada con stock bajo.</p>
+      ) : (
+        <ul className="flex flex-col">
+          {bajos.slice(0, 12).map((producto, indice) => (
+            <li key={producto.id} style={escalon(indice)} className="animate-sube">
+              <button
+                type="button"
+                onClick={() => alAgregar(producto)}
+                className={`flex min-h-10 w-full items-baseline gap-2.5 py-1.5 text-left hover:text-acento ${enRemito.has(producto.id) ? 'text-acento' : ''}`}
+              >
+                <span className="min-w-0 shrink truncate">{producto.nombre}</span>
+                <span aria-hidden="true" className="puntos" />
+                <span className={`shrink-0 font-mono text-sm ${producto.stock <= 0 ? 'text-error' : 'text-tenue'}`}>
+                  {producto.stock <= 0 ? 'sin stock' : `quedan ${formatearCantidad(producto.stock, producto.unidad)}`}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }
 

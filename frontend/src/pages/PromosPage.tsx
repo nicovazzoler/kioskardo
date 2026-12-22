@@ -1,13 +1,15 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router'
 import { FormularioPromo } from '../components/FormularioPromo'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { db } from '../lib/db'
-import { accionChica, claseChip, escalon } from '../lib/estilos'
+import { accionChica, claseChip, escalon, rotulo } from '../lib/estilos'
 import { diaYMes, hoyArgentina } from '../lib/fechas'
 import type { Producto, Promo } from '../lib/modelos'
 import { describirRegla, estaVigente, usePromos } from '../lib/promos'
 import { unirConY } from '../lib/texto'
+import { Hola } from './PantallaClientePage'
 
 type Filtro = 'vigentes' | 'resto'
 type Formulario = { modo: 'nueva' } | { modo: 'editar'; id: string }
@@ -89,10 +91,7 @@ export function PromosPage() {
       {conPanel && (
         <aside className="w-[420px] shrink-0 overflow-y-auto px-7 pt-7 pb-6">
           {formularioAbierto || (
-            <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-tenue">
-              <p className="font-display text-3xl text-tinta-suave italic">Elegí una promo</p>
-              <p className="text-sm">Tocala en la lista para editarla, pausarla o cambiarle la fecha.</p>
-            </div>
+            <VistaPantalla />
           )}
         </aside>
       )}
@@ -130,5 +129,25 @@ function FilaPromo({ promo, productos, estado, indice, elegida, alElegir }: Fila
         </span>
       </button>
     </li>
+  )
+}
+
+// La pantalla del cliente dibujada a 1280×720 y achicada para que entre en el costado.
+function VistaPantalla() {
+  return (
+    <div className="flex h-full animate-sube flex-col justify-center gap-4">
+      <div>
+        <p className={`${rotulo} text-tenue`}>Así la ve el cliente</p>
+        <p className="mt-1 text-sm text-apagado">Tocá una promo para editarla, pausarla o cambiarle la fecha.</p>
+      </div>
+      <div aria-hidden="true" className="pointer-events-none relative aspect-video w-full overflow-hidden rounded-lg bg-fondo ring-1 ring-linea">
+        <div className="absolute top-0 left-0 flex h-[720px] w-[1280px] origin-top-left scale-[0.285] p-12">
+          <Hola />
+        </div>
+      </div>
+      <Link to="/pantalla" target="_blank" className={`${accionChica} self-start`}>
+        Abrir la pantalla ↗
+      </Link>
+    </div>
   )
 }
