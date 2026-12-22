@@ -21,6 +21,9 @@ class Config(BaseSettings):
     contacto_email: str | None = None
     # Con esto los locales pedidos se abren en el momento; sin esto, los aprueba el admin.
     alta_automatica: bool = False
+    # Bot de Telegram (lo crea @BotFather) y el chat al que avisa los pedidos de alta.
+    telegram_token: str | None = None
+    telegram_chat_id: str | None = None
     # Demo pública: no pide clave y vuelve a los datos de muestra al arrancar y cada noche.
     modo_demo: bool = False
     # Carpeta del frontend compilado (npm run build). Sin ella, el backend sirve solo la API.
@@ -32,7 +35,14 @@ class Config(BaseSettings):
         # Railway la da como postgresql:// y SQLAlchemy, sin el "+psycopg", busca otro driver.
         return re.sub(r"^postgres(ql)?://", "postgresql+psycopg://", url)
 
-    @field_validator("clave_acceso", "google_client_id", "contacto_email", "frontend_dist")
+    @field_validator(
+        "clave_acceso",
+        "google_client_id",
+        "contacto_email",
+        "frontend_dist",
+        "telegram_token",
+        "telegram_chat_id",
+    )
     @classmethod
     def vacio_es_none(cls, valor: str | None) -> str | None:
         return valor or None

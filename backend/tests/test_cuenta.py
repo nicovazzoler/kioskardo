@@ -2,14 +2,18 @@
 la credencial es el nombre de la cuenta.
 """
 
+import io
+import json
 import uuid
 from datetime import UTC, datetime, timedelta
 
 from fastapi.testclient import TestClient
 
+from app import avisos
 from app.config import config
 from app.main import app
 from app.modelos import Dispositivo
+from app.rutas import cuenta as rutas_cuenta
 
 
 def crear_local(cliente, credencial="marcelo", nombre="Kiosco Lucho"):
@@ -93,6 +97,42 @@ def test_pedir_de_nuevo_actualiza_la_misma_solicitud(anonimo):
     pedir(anonimo, nombre="Kiosco Lucho")
     pedir(anonimo, nombre="Kiosco Lucho II")
     assert [s["nombre"] for s in solicitudes(anonimo)] == ["Kiosco Lucho II"]
+
+
+def test_cada_pedido_nuevo_avisa_al_admin_con_el_nombre_del_local(anonimo, monkeypatch):
+    avisos = []
+    monkeypatch.setattr(rutas_cuenta, "avisar_pedido", lambda *args: avisos.append(args))
+    pedir(anonimo, credencial="marcelo", nombre="Kiosco Lucho")
+    pedir(anonimo, credencial="marcelo", nombre="Kiosco Lucho II")
+    pedir(anonimo, credencial="ana", nombre="Almacén Ana")
+    assert avisos == [("Kiosco Lucho", 1), ("Almacén Ana", 2)]
+
+
+def test_el_aviso_va_a_telegram_sin_datos_de_la_persona(monkeypatch):
+    enviados = []
+    monkeypatch.setattr(config, "telegram_token", "123:abc")
+    monkeypatch.setattr(config, "telegram_chat_id", "42")
+    monkeypatch.setattr(
+        avisos.urllib.request, "urlopen", lambda p, timeout: enviados.append(p) or io.BytesIO()
+    )
+    avisos.avisar_pedido("Kiosco Lucho", 2)
+    [pedido] = enviados
+    assert pedido.full_url == "https://api.telegram.org/bot123:abc/sendMessage"
+    cuerpo = json.loads(pedido.data)
+    assert cuerpo["chat_id"] == "42"
+    assert "Kiosco Lucho" in cuerpo["text"] and "@" not in cuerpo["text"]
+
+
+def test_si_telegram_falla_el_pedido_igual_queda(anonimo, monkeypatch):
+    monkeypatch.setattr(config, "telegram_token", "123:abc")
+    monkeypatch.setattr(config, "telegram_chat_id", "42")
+
+    def caido(pedido, timeout):
+        raise OSError("sin red")
+
+    monkeypatch.setattr(avisos.urllib.request, "urlopen", caido)
+    assert pedir(anonimo).status_code == 200
+    assert [s["nombre"] for s in solicitudes(anonimo)] == ["Kiosco Lucho"]
 
 
 def test_descartar_borra_la_solicitud_sin_abrir_nada(anonimo):

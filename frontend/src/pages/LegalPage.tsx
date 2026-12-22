@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router'
 import { useConfig, type ConfigServidor } from '../lib/config'
 
-const ACTUALIZADO = '9 de diciembre de 2026'
+const ACTUALIZADO = '22 de diciembre de 2026'
 
 export function PrivacidadPage() {
   const config = useConfig()
@@ -51,7 +51,7 @@ export function TerminosPage() {
   return (
     <PaginaLegal titulo="Términos de uso">
       <Seccion titulo="Qué es">
-        <p>Kioskardo es un sistema de punto de venta para kioscos y almacenes. Se usa por invitación: Kioskardo da de alta cada local y su dueño entra con su cuenta de Google.</p>
+        <p>Kioskardo es un sistema de punto de venta para kioscos y almacenes. El dueño entra con su cuenta de Google y pide su local; Kioskardo lo da de alta.</p>
       </Seccion>
 
       <Seccion titulo="Quién responde por cada local">
