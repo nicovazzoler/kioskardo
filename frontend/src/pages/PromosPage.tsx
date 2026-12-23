@@ -118,10 +118,11 @@ function FilaPromo({ promo, productos, estado, indice, elegida, alElegir }: Fila
         aria-current={elegida}
         className={`flex w-full flex-col rounded-lg px-2 py-2.5 text-left transition hover:bg-tarjeta ${estado ? 'text-tenue' : ''} ${elegida ? 'text-acento' : ''}`}
       >
-        <span className={`flex items-baseline gap-4 font-display leading-tight ${estado ? 'text-[26px]' : 'text-[32px]'}`}>
+        {/* En el celu la regla va abajo del nombre: al costado no entran y cada uno se parte en varios renglones. */}
+        <span className={`flex flex-col font-display leading-tight sm:flex-row sm:items-baseline sm:gap-4 ${estado ? 'text-[24px] sm:text-[26px]' : 'text-[28px] sm:text-[32px]'}`}>
           <span className={`min-w-0 break-words ${elegida ? 'italic' : ''}`}>{promo.nombre}</span>
-          <span aria-hidden="true" className="puntos" />
-          <span className={`max-w-[45%] shrink-0 text-right italic ${estado ? '' : 'text-acento'}`}>{describirRegla(promo)}</span>
+          <span aria-hidden="true" className="puntos max-sm:hidden" />
+          <span className={`italic sm:max-w-[45%] sm:shrink-0 sm:text-right ${estado ? '' : 'text-acento'}`}>{describirRegla(promo)}</span>
         </span>
         <span className="mt-0.5 font-mono text-xs text-tenue">
           {unirConY(productos.map((p) => p.nombre)) || 'Sin productos'} · {estado ?? (promo.hasta ? `hasta el ${diaYMes(promo.hasta)}` : 'sin fecha de fin')}

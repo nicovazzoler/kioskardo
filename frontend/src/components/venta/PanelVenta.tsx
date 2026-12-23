@@ -199,7 +199,7 @@ function BotonLinea({ etiqueta, alTocar, children }: { etiqueta: string; alTocar
     <button
       onClick={alTocar}
       aria-label={etiqueta}
-      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-sans text-base leading-none text-papel-tenue hover:bg-papel-tinta/10 hover:text-papel-tinta"
+      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-sans text-base leading-none text-papel-tenue hover:bg-papel-tinta/10 hover:text-papel-tinta pointer-coarse:h-10 pointer-coarse:w-10"
     >
       {children}
     </button>

@@ -258,7 +258,12 @@ function PuntoDeVenta({ cajaId }: { cajaId: string }) {
             </div>
           )}
 
-          <div role="group" aria-label="Categorías" className="-mx-4 flex gap-x-6 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
+          {/* Buscando, las categorías no filtran: en el celu se esconden para que, con el teclado abierto, entren más resultados. */}
+          <div
+            role="group"
+            aria-label="Categorías"
+            className={`-mx-4 flex gap-x-6 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 ${buscando ? 'max-md:hidden' : ''}`}
+          >
             {opcionesCategoria.map((opcion) => {
               if (opcion.valor && opcion.cantidad === 0) return null
               const elegida = !buscando && categoria === opcion.valor
