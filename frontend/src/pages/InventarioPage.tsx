@@ -14,7 +14,7 @@ import { db } from '../lib/db'
 import { formatearPesosCorto } from '../lib/dinero'
 import { accionChica, claseChip, escalon, letraQueEntra, rotulo } from '../lib/estilos'
 import type { Categoria, Producto } from '../lib/modelos'
-import { buscarPorCodigo } from '../lib/productos'
+import { buscarPorCodigo, tieneStockBajo } from '../lib/productos'
 import { normalizar, pareceCodigoDeBarras } from '../lib/texto'
 
 type Filtro = 'todos' | 'stock-bajo' | 'sin-codigo' | 'inactivos'
@@ -26,11 +26,6 @@ const FILTROS: { valor: Filtro; nombre: string; cumple: (p: Producto) => boolean
   { valor: 'sin-codigo', nombre: 'Sin código', cumple: (p) => p.activo && !p.codigo_barras },
   { valor: 'inactivos', nombre: 'Inactivos', cumple: (p) => !p.activo },
 ]
-
-function tieneStockBajo(producto: Producto) {
-  if (producto.precio_libre) return false
-  return producto.stock <= 0 || producto.stock <= producto.stock_minimo
-}
 
 export function InventarioPage() {
   const productos = useLiveQuery(() => db.productos.orderBy('nombre').toArray(), [])

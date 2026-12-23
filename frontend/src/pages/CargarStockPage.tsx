@@ -9,7 +9,7 @@ export function CargarStockPage() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <section className="mx-auto flex max-w-4xl flex-col gap-5 px-4 py-5 md:px-8 md:py-7">
+      <section className={`mx-auto flex flex-col gap-5 px-4 py-5 md:px-8 md:py-7 ${conLista ? 'max-w-4xl' : 'max-w-6xl'}`}>
         <div>
           <Link to="/inventario" className={accionChica}>
             ← Stock

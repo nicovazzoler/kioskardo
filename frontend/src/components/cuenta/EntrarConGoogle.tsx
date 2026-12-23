@@ -62,7 +62,7 @@ export function EntrarConGoogle({ clientId, alUsarClave }: Props) {
 
 // Decorado del costado: un ticket de muestra, como el que se arma al vender.
 const MUESTRA: [string, string][] = [
-  ['Gaseosa cola 500 ml', '$ 1.800'],
+  ['Gaseosa 500 ml', '$ 1.800'],
   ['Alfajor triple', '$ 1.300'],
   ['Yerba 500 g', '$ 3.400'],
   ['Chicles menta', '$ 700'],
@@ -73,31 +73,14 @@ const MUESTRA: [string, string][] = [
 function PantallaEntrar({ clientId, alEntrar, error, alUsarClave }: { clientId: string; alEntrar: (credencial: string) => void; error: string | null; alUsarClave?: () => void }) {
   return (
     <div className="flex min-h-full">
-      <div aria-hidden="true" className="hidden w-[560px] shrink-0 items-center justify-center overflow-hidden bg-lateral p-12 lg:flex">
+      <Costado>
         <div className="relative">
-          <div className="papel w-[340px] -rotate-2 animate-sube px-7 pt-6 pb-16 font-mono text-[15px]">
-            <p className="text-center font-semibold tracking-[0.12em]">KIOSKARDO</p>
-            <div className="my-3 border-t-2 border-dashed border-papel-tenue/40" />
-            <ul className="flex flex-col gap-2">
-              {MUESTRA.map(([nombre, precio], indice) => (
-                <li key={nombre} style={{ animationDelay: `${150 + indice * 70}ms` }} className="flex animate-entra items-baseline gap-2">
-                  <span>1 {nombre}</span>
-                  <span className="puntos" />
-                  <span>{precio}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="my-3 border-t-2 border-dashed border-papel-tenue/40" />
-            <p className="flex items-baseline justify-between">
-              <span className="font-semibold tracking-[0.1em]">TOTAL</span>
-              <span className="font-display text-[44px] leading-none">$ 9.900</span>
-            </p>
-          </div>
+          <TicketDeMuestra titulo="Kioskardo" />
           <span className="sello absolute -right-8 -bottom-6 h-[130px] w-[130px] animate-sella">
             <span className="font-display text-[32px] leading-none italic">Cobrar</span>
           </span>
         </div>
-      </div>
+      </Costado>
 
       <div className="flex flex-1 flex-col justify-center gap-7 px-6 py-10 md:px-12 lg:px-[88px]">
         <Logo />
@@ -132,6 +115,39 @@ function PantallaEntrar({ clientId, alEntrar, error, alUsarClave }: { clientId: 
   )
 }
 
+function Costado({ children }: { children: ReactNode }) {
+  return (
+    <div aria-hidden="true" className="hidden w-[560px] shrink-0 items-center justify-center overflow-hidden bg-lateral p-12 lg:flex">
+      {children}
+    </div>
+  )
+}
+
+// El ticket como sale impreso: arriba el nombre del local y, si hay, la dirección.
+function TicketDeMuestra({ titulo, direccion }: { titulo: string | null; direccion?: string | null }) {
+  return (
+    <div className="papel w-[340px] -rotate-2 animate-sube px-7 pt-6 pb-16 font-mono text-[15px]">
+      <p className={`text-center font-semibold tracking-[0.12em] break-words uppercase ${titulo ? '' : 'text-tenue'}`}>{titulo || 'Tu kiosco'}</p>
+      {direccion && <p className="mt-0.5 text-center text-[13px] break-words">{direccion}</p>}
+      <div className="my-3 border-t-2 border-dashed border-papel-tenue/40" />
+      <ul className="flex flex-col gap-2">
+        {MUESTRA.map(([nombre, precio], indice) => (
+          <li key={nombre} style={{ animationDelay: `${150 + indice * 70}ms` }} className="flex animate-entra items-baseline gap-2">
+            <span>1 {nombre}</span>
+            <span className="puntos" />
+            <span>{precio}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="my-3 border-t-2 border-dashed border-papel-tenue/40" />
+      <p className="flex items-baseline justify-between">
+        <span className="font-semibold tracking-[0.1em]">TOTAL</span>
+        <span className="font-display text-[44px] leading-none">$ 9.900</span>
+      </p>
+    </div>
+  )
+}
+
 function Logo() {
   return (
     <span className="flex items-center gap-3 font-display text-[30px] italic">
@@ -143,7 +159,7 @@ function Logo() {
 
 function ConCuenta({ cuenta, alSalir, children }: { cuenta: Cuenta; alSalir: () => void; children: ReactNode }) {
   return (
-    <div className="min-h-full">
+    <div className="flex min-h-full flex-col">
       <header className="flex items-center justify-between gap-4 px-4 py-4 md:px-8 md:py-6">
         <Logo />
         <div className="flex min-w-0 items-center gap-4 text-sm">
@@ -155,8 +171,22 @@ function ConCuenta({ cuenta, alSalir, children }: { cuenta: Cuenta; alSalir: () 
           </button>
         </div>
       </header>
-      <main className="mx-auto max-w-2xl px-4 py-8 md:py-12">{children}</main>
+      <main className="flex flex-1">{children}</main>
     </div>
+  )
+}
+
+// En PC, el ticket a la izquierda y el formulario a la derecha; en el celu, solo el formulario.
+function ConTicket({ titulo, direccion, children }: { titulo: string | null; direccion?: string | null; children: ReactNode }) {
+  return (
+    <>
+      <Costado>
+        <TicketDeMuestra titulo={titulo} direccion={direccion} />
+      </Costado>
+      <div className="flex min-w-0 flex-1 flex-col px-4 py-8 md:px-12 md:py-12 lg:justify-center lg:px-[88px]">
+        <div className="w-full max-w-xl">{children}</div>
+      </div>
+    </>
   )
 }
 
@@ -189,75 +219,79 @@ function PedirLocal({ credencial, cuenta, alResponder, alVencer }: Sesion & { al
 
   if (cuenta.solicitud && !editando) {
     return (
-      <div className="animate-sube space-y-8">
-        <div>
-          <h1 className="font-display text-[40px] leading-tight">Ya lo pediste</h1>
-          <p className="mt-1 text-tenue">
-            Cuando demos de alta <span className="font-semibold text-tinta">{cuenta.solicitud.nombre}</span>, aparece acá al entrar con{' '}
-            <span className="font-semibold text-tinta-suave">{cuenta.usuario.email}</span>.
-          </p>
-        </div>
-        <div className="space-y-3">
-          {error && <p className="text-sm text-error">{error}</p>}
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <button type="button" onClick={() => enviar(() => entrarConGoogle(credencial))} disabled={enviando} className={`${botonPrimario} px-5 py-3`}>
-              {enviando ? 'Fijándome…' : 'Fijarme si ya está'}
-            </button>
-            <button type="button" onClick={() => setEditando(true)} className={accionChica}>
-              Cambiar los datos
-            </button>
+      <ConTicket titulo={cuenta.solicitud.nombre} direccion={cuenta.solicitud.direccion}>
+        <div className="animate-sube space-y-8">
+          <div>
+            <h1 className="font-display text-[40px] leading-tight">Ya lo pediste</h1>
+            <p className="mt-1 text-tenue">
+              Cuando demos de alta <span className="font-semibold text-tinta">{cuenta.solicitud.nombre}</span>, aparece acá al entrar con{' '}
+              <span className="font-semibold text-tinta-suave">{cuenta.usuario.email}</span>.
+            </p>
           </div>
+          <div className="space-y-3">
+            {error && <p className="text-sm text-error">{error}</p>}
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <button type="button" onClick={() => enviar(() => entrarConGoogle(credencial))} disabled={enviando} className={`${botonPrimario} px-5 py-3`}>
+                {enviando ? 'Fijándome…' : 'Fijarme si ya está'}
+              </button>
+              <button type="button" onClick={() => setEditando(true)} className={accionChica}>
+                Cambiar los datos
+              </button>
+            </div>
+          </div>
+          <AlPanel admin={cuenta.admin} />
         </div>
-        <AlPanel admin={cuenta.admin} />
-      </div>
+      </ConTicket>
     )
   }
 
   return (
-    <form onSubmit={pedir} className="space-y-8">
-      <div>
-        <h1 className="font-display text-[40px] leading-tight">Pedí tu local</h1>
-        <p className="mt-1 text-tenue">
-          Si ya te invitaron a uno, fijate que sea con este email: <span className="font-semibold text-tinta-suave">{cuenta.usuario.email}</span>.
-        </p>
-      </div>
-
-      <div className="space-y-5">
-        <Campo etiqueta="Nombre del local" ayuda="Sale arriba del ticket. Se cambia después en Admin.">
-          <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Kiosco de la esquina" maxLength={120} autoFocus className={claseInput()} />
-        </Campo>
-        <Campo etiqueta="Dirección (opcional)">
-          <input value={direccion} onChange={(e) => setDireccion(e.target.value)} maxLength={200} className={claseInput()} />
-        </Campo>
-      </div>
-
-      <div className="space-y-3">
-        {error && <p className="text-sm text-error">{error}</p>}
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <button type="submit" disabled={!nombre.trim() || enviando} className={`${botonPrimario} w-full px-5 py-3 sm:w-auto`}>
-            {enviando ? 'Pidiendo…' : 'Pedir acceso'}
-          </button>
-          {cuenta.solicitud && (
-            <button type="button" onClick={() => setEditando(false)} className={accionChica}>
-              Dejarlo como estaba
-            </button>
-          )}
+    <ConTicket titulo={nombre.trim()} direccion={direccion.trim()}>
+      <form onSubmit={pedir} className="space-y-8">
+        <div>
+          <h1 className="font-display text-[40px] leading-tight">Pedí tu local</h1>
+          <p className="mt-1 text-tenue">
+            Si ya te invitaron a uno, fijate que sea con este email: <span className="font-semibold text-tinta-suave">{cuenta.usuario.email}</span>.
+          </p>
         </div>
-        <p className="text-sm text-tenue">
-          Al pedirlo aceptás los{' '}
-          <Link to="/terminos" className="underline underline-offset-4 hover:text-tinta">
-            términos
-          </Link>{' '}
-          y la{' '}
-          <Link to="/privacidad" className="underline underline-offset-4 hover:text-tinta">
-            política de privacidad
-          </Link>
-          .
-        </p>
-      </div>
 
-      <AlPanel admin={cuenta.admin} />
-    </form>
+        <div className="space-y-5">
+          <Campo etiqueta="Nombre del local" ayuda="Sale arriba del ticket. Se cambia después en Admin.">
+            <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Kiosco de la esquina" maxLength={120} autoFocus className={claseInput()} />
+          </Campo>
+          <Campo etiqueta="Dirección (opcional)">
+            <input value={direccion} onChange={(e) => setDireccion(e.target.value)} maxLength={200} className={claseInput()} />
+          </Campo>
+        </div>
+
+        <div className="space-y-3">
+          {error && <p className="text-sm text-error">{error}</p>}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <button type="submit" disabled={!nombre.trim() || enviando} className={`${botonPrimario} w-full px-5 py-3 sm:w-auto`}>
+              {enviando ? 'Pidiendo…' : 'Pedir acceso'}
+            </button>
+            {cuenta.solicitud && (
+              <button type="button" onClick={() => setEditando(false)} className={accionChica}>
+                Dejarlo como estaba
+              </button>
+            )}
+          </div>
+          <p className="text-sm text-tenue">
+            Al pedirlo aceptás los{' '}
+            <Link to="/terminos" className="underline underline-offset-4 hover:text-tinta">
+              términos
+            </Link>{' '}
+            y la{' '}
+            <Link to="/privacidad" className="underline underline-offset-4 hover:text-tinta">
+              política de privacidad
+            </Link>
+            .
+          </p>
+        </div>
+
+        <AlPanel admin={cuenta.admin} />
+      </form>
+    </ConTicket>
   )
 }
 
@@ -302,41 +336,43 @@ function ElegirLocal({ credencial, cuenta, alVencer }: Sesion & { alVencer: () =
   }
 
   return (
-    <form onSubmit={vincular} className="space-y-8">
-      <div className="space-y-4">
-        <div>
-          <h1 className="font-display text-[40px] leading-tight">¿Qué local es este dispositivo?</h1>
-          <p className="mt-1 text-tenue">Lo que se venda acá queda en el que elijas.</p>
+    <ConTicket titulo={local?.nombre ?? null} direccion={local?.direccion}>
+      <form onSubmit={vincular} className="space-y-8">
+        <div className="space-y-4">
+          <div>
+            <h1 className="font-display text-[40px] leading-tight">¿Qué local es este dispositivo?</h1>
+            <p className="mt-1 text-tenue">Lo que se venda acá queda en el que elijas.</p>
+          </div>
+          <div className="space-y-2">
+            {cuenta.locales.map((l) => (
+              <FilaOpcion
+                key={l.id}
+                titulo={l.nombre}
+                detalle={[l.direccion, `${l.dispositivos} ${l.dispositivos === 1 ? 'dispositivo' : 'dispositivos'}`].filter(Boolean).join(' · ')}
+                elegida={l.id === localId}
+                alElegir={() => setLocalId(l.id)}
+              />
+            ))}
+          </div>
         </div>
-        <div className="space-y-2">
-          {cuenta.locales.map((l) => (
-            <FilaOpcion
-              key={l.id}
-              titulo={l.nombre}
-              detalle={[l.direccion, `${l.dispositivos} ${l.dispositivos === 1 ? 'dispositivo' : 'dispositivos'}`].filter(Boolean).join(' · ')}
-              elegida={l.id === localId}
-              alElegir={() => setLocalId(l.id)}
-            />
-          ))}
+
+        <div className="space-y-3">
+          <p className={`${rotulo} text-tenue`}>Este dispositivo va a ser</p>
+          <ElegirUso valor={uso} alCambiar={setUso} />
         </div>
-      </div>
 
-      <div className="space-y-3">
-        <p className={`${rotulo} text-tenue`}>Este dispositivo va a ser</p>
-        <ElegirUso valor={uso} alCambiar={setUso} />
-      </div>
+        <Campo etiqueta="Nombre del dispositivo" ayuda="Para reconocerlo en Admin → Dispositivos.">
+          <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder={sugerido} maxLength={80} className={claseInput()} />
+        </Campo>
 
-      <Campo etiqueta="Nombre del dispositivo" ayuda="Para reconocerlo en Admin → Dispositivos.">
-        <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder={sugerido} maxLength={80} className={claseInput()} />
-      </Campo>
-
-      <div className="space-y-3">
-        {error && <p className="text-sm text-error">{error}</p>}
-        <button type="submit" disabled={!local || enviando} className={`${botonPrimario} w-full px-5 py-3 sm:w-auto`}>
-          {local ? `Vincular a ${local.nombre}` : 'Elegí un local'}
-        </button>
-        <p className="text-sm text-tenue">El nombre y el uso se cambian después en Ajustes.</p>
-      </div>
-    </form>
+        <div className="space-y-3">
+          {error && <p className="text-sm text-error">{error}</p>}
+          <button type="submit" disabled={!local || enviando} className={`${botonPrimario} w-full px-5 py-3 sm:w-auto`}>
+            {local ? `Vincular a ${local.nombre}` : 'Elegí un local'}
+          </button>
+          <p className="text-sm text-tenue">El nombre y el uso se cambian después en Ajustes.</p>
+        </div>
+      </form>
+    </ConTicket>
   )
 }

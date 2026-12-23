@@ -161,7 +161,8 @@ function Gracias({ total, vuelto }: { total: number; vuelto: number }) {
   )
 }
 
-function Hola() {
+// Lo que ve el cliente mientras no hay una venta. Promos la muestra en chico como vista previa.
+export function Hola() {
   const productos = useLiveQuery(() => db.productos.filter((p) => p.activo).toArray(), [])
   const promos = usePromos()
   const hoy = hoyArgentina()

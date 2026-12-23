@@ -23,3 +23,8 @@ export async function moverStock(producto: Producto, motivo: MovimientoStockCrea
 export function buscarPorCodigo(codigo: string): Promise<Producto | undefined> {
   return db.productos.where('codigo_barras').equals(codigo.trim()).first()
 }
+
+export function tieneStockBajo(producto: Producto) {
+  if (producto.precio_libre) return false
+  return producto.stock <= 0 || producto.stock <= producto.stock_minimo
+}

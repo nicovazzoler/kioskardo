@@ -94,10 +94,10 @@ export function SistemaPage() {
           </aside>
         </div>
       ) : (
-        <main className="flex flex-1 items-center justify-center p-6">
-          <div className="flex w-full max-w-sm animate-sube flex-col items-center gap-5 text-center">
-            <h1 className="font-display text-5xl leading-none">Panel del sistema</h1>
-            <p className="text-sm text-tenue">Para dar de alta los locales que piden y crear otros.</p>
+        <main className="flex flex-1 items-center justify-center p-6 lg:gap-24 lg:px-16">
+          <div className="flex w-full max-w-md animate-sube flex-col items-center gap-5 text-center lg:items-start lg:text-left">
+            <h1 className="font-display text-5xl leading-none lg:text-[72px]">Panel del sistema</h1>
+            <p className="text-tenue lg:text-[17px]">Para dar de alta los locales que piden y crear otros. Solo entran los emails de ADMIN_EMAILS.</p>
             {config?.google_client_id ? (
               <BotonGoogle clientId={config.google_client_id} alEntrar={entrar} />
             ) : (
@@ -105,8 +105,32 @@ export function SistemaPage() {
             )}
             {error && <p className="text-sm text-error">{error}</p>}
           </div>
+          <QueSeHace />
         </main>
       )}
+    </div>
+  )
+}
+
+const TAREAS: [string, string][] = [
+  ['Pedidos', 'Dar de alta o descartar los locales que pidieron las cuentas.'],
+  ['Locales', 'Ver cuántos dispositivos usa cada uno; darlos de baja o reactivarlos.'],
+  ['Nuevo local', 'Crearlo con el email del dueño: lo ve apenas entra con Google.'],
+]
+
+function QueSeHace() {
+  return (
+    <div aria-hidden="true" className="papel hidden w-[360px] shrink-0 rotate-[1.2deg] animate-sube px-7 pt-6 pb-12 lg:block">
+      <p className="text-center font-mono text-[13px] font-semibold tracking-[0.12em]">ADENTRO</p>
+      <div className="my-3 border-t-2 border-dashed border-papel-tenue/40" />
+      <ul className="flex flex-col gap-4">
+        {TAREAS.map(([titulo, detalle], indice) => (
+          <li key={titulo} style={{ animationDelay: `${150 + indice * 70}ms` }} className="animate-entra">
+            <p className="font-display text-[26px] leading-tight">{titulo}</p>
+            <p className="text-sm text-tenue">{detalle}</p>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
