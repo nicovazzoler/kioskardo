@@ -1,0 +1,10 @@
+[Unit]
+Description=Backup de Kioskardo todas las noches a las 04:30 (hora argentina)
+
+[Timer]
+OnCalendar=*-*-* 04:30:00 America/Argentina/Buenos_Aires
+# Si el VPS estaba apagado a esa hora, lo hace apenas arranca.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

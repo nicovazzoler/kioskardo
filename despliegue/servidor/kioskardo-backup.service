@@ -1,0 +1,10 @@
+[Unit]
+Description=Backup de la base oficial de Kioskardo a Google Drive
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Environment=RCLONE_CONFIG=/root/.config/rclone/rclone.conf
+ExecStart=/usr/local/bin/backup-kioskardo
+TimeoutStartSec=1h
