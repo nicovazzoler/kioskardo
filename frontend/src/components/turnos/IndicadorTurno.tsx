@@ -49,7 +49,8 @@ export function AtiendeCompacto() {
 
   return (
     <>
-      <button onClick={cambiar ?? undefined} disabled={!cambiar} className="min-w-0 truncate text-sm">
+      {/* El padding agranda la zona para el dedo; el margen negativo evita que crezca el encabezado. */}
+      <button onClick={cambiar ?? undefined} disabled={!cambiar} className="-my-3 min-w-0 truncate py-3 text-sm">
         <span className="text-tenue">Atiende </span>
         <span className={atiende.empleadoId ? 'font-semibold' : 'text-acento'}>{atiende.empleadoId ? nombre : 'elegir'}</span>
       </button>
