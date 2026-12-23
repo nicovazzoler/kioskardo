@@ -31,5 +31,6 @@ export function BotonGoogle({ clientId, alEntrar }: Props) {
   }, [clientId])
 
   if (error) return <p className="text-sm text-error">No se pudo cargar el botón de Google. Revisá la conexión y recargá la página.</p>
-  return <div ref={contenedor} className="min-h-11" />
+  // El botón es un iframe claro: con el color-scheme oscuro de la página, el navegador le pinta un fondo blanco opaco.
+  return <div ref={contenedor} className="min-h-11 [color-scheme:light]" />
 }
