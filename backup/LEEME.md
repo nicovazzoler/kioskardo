@@ -39,7 +39,16 @@ Todo en el VPS, salvo lo que dice "en la PC".
 
    - Los tres renglones van a tu gestor de contraseñas (y mejor también impresos). **Sin la
      `AGE-SECRET-KEY` las copias de Drive no las abre nadie, ni vos.**
-   - En `/srv/kioskardo/.env` va solo la pública: `BACKUP_CLAVE_PUBLICA=age1...`
+   - En `/srv/kioskardo/.env` va solo la pública. Para no copiarla a mano, se saca de la secreta:
+     pegar el renglón `AGE-SECRET-KEY-1...`, Enter y Ctrl+D.
+
+     ```bash
+     PUB=$(age-keygen -y)
+     sudo sed -i '/^BACKUP_CLAVE_PUBLICA=/d' /srv/kioskardo/.env
+     echo "BACKUP_CLAVE_PUBLICA=$PUB" | sudo tee -a /srv/kioskardo/.env
+     ```
+
+     Si `age-keygen -y` da error, la secreta quedó mal copiada: generar un par nuevo.
 
 3. **Drive.** El VPS no tiene navegador, así que el permiso de Google se da desde la PC.
 

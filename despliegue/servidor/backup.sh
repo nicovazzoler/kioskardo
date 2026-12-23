@@ -10,8 +10,12 @@ TELEGRAM_API=${TELEGRAM_API:-https://api.telegram.org}
 DIAS_LOCAL=7
 DIAS_DRIVE=90
 
-# Lee una variable del .env sin ejecutarlo: un valor con espacios o $ no rompe nada.
-leer() { sed -n "s/^$1=//p" "$APP/.env" 2>/dev/null | tail -n 1 | sed 's/^["'\'']//; s/["'\'']$//'; }
+# Lee una variable del .env sin ejecutarlo. Descarta lo que no se ve al pegar (espacios, comillas,
+# el fin de línea de Windows) y que haría inválida una clave que a la vista está bien.
+leer() {
+  sed -n "s/^[[:space:]]*$1[[:space:]]*=//p" "$APP/.env" 2>/dev/null | tail -n 1 | tr -d '\r' |
+    sed 's/^[[:space:]]*//; s/[[:space:]]*$//; s/^["'\'']//; s/["'\'']$//'
+}
 
 CLAVE=$(leer BACKUP_CLAVE_PUBLICA)
 DESTINO=$(leer BACKUP_DESTINO)
@@ -48,6 +52,9 @@ case "$CLAVE" in
   age1*) ;;
   *) echo "falta BACKUP_CLAVE_PUBLICA en $APP/.env (empieza con age1)" >&2; exit 1 ;;
 esac
+# Se prueba antes de copiar: si no, recién falla al cifrar, después de todo el trabajo.
+age -r "$CLAVE" -o /dev/null /dev/null 2>/dev/null ||
+  { echo "BACKUP_CLAVE_PUBLICA no es una clave válida: sacala de nuevo de la secreta (backup/LEEME.md, paso 2)" >&2; exit 1; }
 
 cd "$APP"
 oficial() { docker compose exec -T db-oficial "$@"; }
