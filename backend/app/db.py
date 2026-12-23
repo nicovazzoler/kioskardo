@@ -19,7 +19,8 @@ class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=CONVENCION_NOMBRES)
 
 
-engine = create_engine(config.database_url)
+# Sin los valores en los mensajes de error: van a los logs y a Sentry.
+engine = create_engine(config.database_url, hide_parameters=True)
 SesionLocal = sessionmaker(engine, expire_on_commit=False)
 
 

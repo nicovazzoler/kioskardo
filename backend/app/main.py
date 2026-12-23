@@ -6,6 +6,7 @@ from fastapi import Depends, FastAPI
 
 from app.config import config, es_base_local, requiere_sesion
 from app.demo import mantener_demo
+from app.errores import iniciar_sentry
 from app.frontend import servir_frontend
 from app.kiosko import obtener_kiosko_id
 from app.rutas import (
@@ -29,6 +30,8 @@ if not requiere_sesion() and not config.modo_demo and not es_base_local(config.d
     raise RuntimeError(
         "Falta GOOGLE_CLIENT_ID o CLAVE_ACCESO: sin ellos cualquiera con la URL podría usar la API."
     )
+
+iniciar_sentry()
 
 
 @asynccontextmanager
@@ -71,6 +74,7 @@ def config_publica() -> dict[str, str | bool | None]:
         "clave": config.clave_acceso is not None,
         "demo": config.modo_demo,
         "contacto": config.contacto_email,
+        "sentry_dsn": config.sentry_dsn,
     }
 
 

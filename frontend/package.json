@@ -15,6 +15,7 @@
     "@fontsource-variable/instrument-sans": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
+    "@sentry/browser": "^11.29.0",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/react-virtual": "^3.15.4",
     "dexie": "^4.4.6",

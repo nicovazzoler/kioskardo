@@ -2,6 +2,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
+import sentry_sdk
 from fastapi import Depends, Header, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -90,7 +91,11 @@ def token_del_pedido(authorization: str | None) -> str:
 def obtener_kiosko_id(
     request: Request, sesion: SesionDep, authorization: Annotated[str | None, Header()] = None
 ) -> uuid.UUID:
-    return kiosko_de_la_sesion(sesion, token_del_pedido(authorization), request.method == "GET")
+    es_lectura = request.method == "GET"
+    kiosko_id = kiosko_de_la_sesion(sesion, token_del_pedido(authorization), es_lectura)
+    # Para saber de qué local es un error que llega a Sentry.
+    sentry_sdk.set_tag("kiosko", str(kiosko_id))
+    return kiosko_id
 
 
 KioskoIdDep = Annotated[uuid.UUID, Depends(obtener_kiosko_id)]

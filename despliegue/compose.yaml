@@ -93,6 +93,7 @@ services:
       ALTA_AUTOMATICA: ${ALTA_AUTOMATICA:-0}
       TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
       TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
     volumes:
       - socket_oficial:/var/run/postgresql
     networks: [oficial]

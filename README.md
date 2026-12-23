@@ -136,6 +136,7 @@ el frontend compilado. Backups: [backup/LEEME.md](backup/LEEME.md).
 | `ALTA_AUTOMATICA` | `1` para que el local pedido se abra en el momento, sin pasar por `/sistema` |
 | `TELEGRAM_TOKEN` | token del bot de Telegram (lo da @BotFather) que avisa cada pedido de alta. Es secreto: solo en el `.env` |
 | `TELEGRAM_CHAT_ID` | chat al que llegan esos avisos (ver abajo cómo sacarlo) |
+| `SENTRY_DSN` | a dónde van los errores del servidor y de los dispositivos (ver abajo). Sin ella no se manda nada |
 | `CONTACTO_EMAIL` | mail de contacto que muestran `/privacidad` y `/terminos`, y donde se piden los borrados |
 | `CLAVE_ACCESO` | clave única del kiosco, alternativa a Google para un solo local |
 | `MODO_DEMO` | `1` para la demo pública: sin ingreso, con los datos de muestra al arrancar y todas las noches a las 05:00 (hora argentina). Código de admin fijo: 1234 |
@@ -152,6 +153,17 @@ Aviso de pedidos por Telegram:
 3. Abrir `https://api.telegram.org/bot<TOKEN>/getUpdates`: el número en `"chat":{"id":…}` → `TELEGRAM_CHAT_ID`.
 
 El aviso dice solo el nombre del local y cuántos pedidos hay; quién lo pidió se ve en `/sistema`.
+
+Errores con Sentry:
+
+1. En [sentry.io](https://sentry.io), crear un proyecto de tipo "Browser JavaScript" (el plan gratis alcanza).
+2. Copiar el DSN que muestra (`https://…@….ingest.sentry.io/…`) → `SENTRY_DSN` en `/srv/kioskardo/.env`.
+3. `sudo docker compose up -d app-oficial` en `/srv/kioskardo` para que tome la variable.
+
+El mismo DSN sirve para el servidor y para los dispositivos, que lo reciben en `/api/config`. No es
+secreto: solo permite mandar errores, no leerlos. Cada error lleva el local o el dispositivo; no lleva
+el cuerpo de los pedidos, variables, cookies, el token ni emails. Sirve también GlitchTip o cualquier
+servicio compatible con Sentry.
 
 ## Comandos útiles
 
