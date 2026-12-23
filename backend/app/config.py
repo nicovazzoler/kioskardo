@@ -24,6 +24,8 @@ class Config(BaseSettings):
     # Bot de Telegram (lo crea @BotFather) y el chat al que avisa los pedidos de alta.
     telegram_token: str | None = None
     telegram_chat_id: str | None = None
+    # A dónde van los errores del servidor y de los dispositivos. El de Sentry o uno compatible.
+    sentry_dsn: str | None = None
     # Demo pública: no pide clave y vuelve a los datos de muestra al arrancar y cada noche.
     modo_demo: bool = False
     # Carpeta del frontend compilado (npm run build). Sin ella, el backend sirve solo la API.
@@ -42,6 +44,7 @@ class Config(BaseSettings):
         "frontend_dist",
         "telegram_token",
         "telegram_chat_id",
+        "sentry_dsn",
     )
     @classmethod
     def vacio_es_none(cls, valor: str | None) -> str | None:

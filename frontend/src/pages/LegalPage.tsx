@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router'
 import { useConfig, type ConfigServidor } from '../lib/config'
 
-const ACTUALIZADO = '22 de diciembre de 2026'
+const ACTUALIZADO = '23 de diciembre de 2026'
 
 export function PrivacidadPage() {
   const config = useConfig()
@@ -31,6 +31,7 @@ export function PrivacidadPage() {
       <Seccion titulo="Dónde quedan">
         <p>En un servidor contratado para alojar Kioskardo, al que solo accede quien lo administra.</p>
         <p>Cada dispositivo guarda además una copia de los datos de su local para poder vender sin internet, y la sesión con la que entra. No usamos cookies de seguimiento. El botón para entrar lo carga Google, con su propia política de privacidad.</p>
+        <p>Cuando algo falla, un informe técnico del error va a Sentry, un servicio para encontrar y arreglar fallas: qué falló, en qué pantalla, en qué dispositivo y con qué navegador. No incluye tu email ni lo que se carga en los formularios.</p>
       </Seccion>
 
       <Seccion titulo="Llevártelos o borrarlos">

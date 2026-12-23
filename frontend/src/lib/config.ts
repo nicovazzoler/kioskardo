@@ -5,6 +5,7 @@ export interface ConfigServidor {
   clave: boolean
   demo: boolean
   contacto: string | null
+  sentry_dsn: string | null
 }
 
 let pedido: Promise<ConfigServidor> | null = null

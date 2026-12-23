@@ -58,13 +58,17 @@ export function guardarEsteDispositivo(dispositivo: Dispositivo | null) {
   oyentes.forEach((oyente) => oyente())
 }
 
+export function esteDispositivo(): Dispositivo | null {
+  return esTokenDeDispositivo(leerToken()) ? guardado : null
+}
+
 export function useEsteDispositivo(): Dispositivo | null {
   return useSyncExternalStore(
     (oyente) => {
       oyentes.add(oyente)
       return () => oyentes.delete(oyente)
     },
-    () => (esTokenDeDispositivo(leerToken()) ? guardado : null),
+    esteDispositivo,
   )
 }
 

@@ -43,6 +43,7 @@ def test_la_config_dice_como_se_entra(anonimo):
         "clave": False,
         "demo": False,
         "contacto": None,
+        "sentry_dsn": None,
     }
 
 

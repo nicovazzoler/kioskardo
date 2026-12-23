@@ -6,6 +6,7 @@ import { AppLayout } from './layouts/AppLayout'
 import { SinMenuLayout } from './layouts/SinMenuLayout'
 import { AdminPage } from './pages/AdminPage'
 import { AjustesPage } from './pages/AjustesPage'
+import { iniciarReporteDeErrores, reportarError } from './lib/errores'
 import { iniciarSincronizacion } from './lib/sincronizacion'
 import { CajaPage } from './pages/CajaPage'
 import { CargarStockPage } from './pages/CargarStockPage'
@@ -43,9 +44,16 @@ const router = createBrowserRouter([
   { path: '/terminos', element: <TerminosPage /> },
 ])
 
+iniciarReporteDeErrores()
 iniciarSincronizacion()
 
-createRoot(document.getElementById('root')!).render(
+// Con estas funciones React ya no muestra el error en la consola: lo hacen ellas.
+function alFallarReact(error: unknown) {
+  console.error(error)
+  reportarError(error)
+}
+
+createRoot(document.getElementById('root')!, { onCaughtError: alFallarReact, onUncaughtError: alFallarReact }).render(
   <StrictMode>
     <RouterProvider router={router} />
   </StrictMode>,
