@@ -53,7 +53,8 @@ case "$CLAVE" in
   *) echo "falta BACKUP_CLAVE_PUBLICA en $APP/.env (empieza con age1)" >&2; exit 1 ;;
 esac
 # Se prueba antes de copiar: si no, recién falla al cifrar, después de todo el trabajo.
-age -r "$CLAVE" -o /dev/null /dev/null 2>/dev/null ||
+# A stdout y no con -o: así no depende de qué hace age con un archivo de salida que ya existe.
+age -r "$CLAVE" < /dev/null > /dev/null ||
   { echo "BACKUP_CLAVE_PUBLICA no es una clave válida: sacala de nuevo de la secreta (backup/LEEME.md, paso 2)" >&2; exit 1; }
 
 cd "$APP"
